@@ -365,7 +365,7 @@ install -m 0644 "$OUTPUT_DIR/bzImage" "$ISO_ROOT/boot/bzImage"
 install -m 0644 "$OUTPUT_DIR/initramfs.img" "$ISO_ROOT/boot/initramfs.img"
 cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'EOF'
 set default=0
-set timeout=0
+set timeout=10
 serial --unit=0 --speed=115200 --word=8 --parity=no --stop=1
 terminal_input serial console
 terminal_output serial console
@@ -375,6 +375,18 @@ menuentry 'Tender Safeguard - mainline Linux (kernel only)' {
 	# Under UEFI Secure Boot, lock the kernel down so only CTER-signed
 	# modules and kexec images are accepted.  On plain BIOS boots the
 	# lockdown is omitted so the existing test suite keeps running.
+	if [ "${secureboot}" = "true" ]; then
+		set cmdline="${cmdline} lockdown=integrity"
+	fi
+	linux /boot/bzImage ${cmdline}
+	initrd /boot/initramfs.img
+}
+
+menuentry 'VMware compatibility (VGA console, USB/NIC/SMP off)' {
+	# tty0 is last so /dev/console and the interactive shell use the VGA
+	# screen instead of serial.  The remaining options avoid device probe
+	# paths observed to stall VMware guests; PS/2 keyboard stays available.
+	set cmdline="console=ttyS0 console=tty0 crashkernel=512M ima_appraise=enforce usbcore.nousb initcall_blacklist=e1000_init_module nosmp pci=nomsi edd=off intel_idle.max_cstate=0 i8042.noaux"
 	if [ "${secureboot}" = "true" ]; then
 		set cmdline="${cmdline} lockdown=integrity"
 	fi
