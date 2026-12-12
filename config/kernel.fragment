@@ -1,0 +1,177 @@
+# Tender Safeguard: x86_64 kernel-only recovery distribution
+CONFIG_64BIT=y
+CONFIG_SMP=y
+CONFIG_ACPI=y
+CONFIG_PCI=y
+CONFIG_RELOCATABLE=y
+CONFIG_PHYSICAL_ALIGN=0x200000
+CONFIG_RANDOMIZE_BASE=y
+CONFIG_LOCALVERSION="-tender-safeguard"
+CONFIG_LOCALVERSION_AUTO=n
+CONFIG_CC_OPTIMIZE_FOR_SIZE=y
+CONFIG_DEBUG_INFO_NONE=y
+
+# Early userspace and in-kernel configuration inspection
+CONFIG_BLK_DEV_INITRD=y
+CONFIG_RD_GZIP=y
+CONFIG_RD_XZ=y
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_PROC_FS=y
+CONFIG_SYSFS=y
+CONFIG_TMPFS=y
+CONFIG_BINFMT_ELF=y
+CONFIG_BINFMT_SCRIPT=y
+CONFIG_IKCONFIG=y
+CONFIG_IKCONFIG_PROC=y
+CONFIG_KALLSYMS=y
+
+# kexec crash-kernel path used by linux-panic
+CONFIG_KEXEC=y
+CONFIG_KEXEC_FILE=y
+CONFIG_CRASH_DUMP=y
+CONFIG_PROC_VMCORE=y
+CONFIG_MAGIC_SYSRQ=y
+CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1
+# CONFIG_MODULES is not set
+
+# Panic log persistence and recovery
+CONFIG_PSTORE=y
+CONFIG_PSTORE_CONSOLE=y
+CONFIG_PSTORE_RAM=y
+
+# Serial and local consoles; no desktop userspace is installed
+CONFIG_TTY=y
+CONFIG_VT=y
+CONFIG_VT_CONSOLE=y
+CONFIG_HW_CONSOLE=y
+CONFIG_VGA_CONSOLE=y
+CONFIG_UNIX98_PTYS=y
+CONFIG_SERIAL_8250=y
+CONFIG_SERIAL_8250_CONSOLE=y
+CONFIG_SERIAL_8250_PNP=y
+CONFIG_PRINTK=y
+CONFIG_EARLY_PRINTK=y
+
+# Firmware framebuffer support is built into both normal and crash kernels
+CONFIG_SYSFB=y
+CONFIG_SYSFB_SIMPLEFB=y
+CONFIG_FB=y
+CONFIG_FB_VESA=y
+CONFIG_FB_EFI=y
+CONFIG_DRM=y
+CONFIG_DRM_SIMPLEDRM=y
+CONFIG_DRM_FBDEV_EMULATION=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_FRAMEBUFFER_CONSOLE_DETECT_PRIMARY=y
+
+# The same bzImage can also be started by UEFI firmware later
+CONFIG_EFI=y
+CONFIG_EFI_STUB=y
+
+# ---------------------------------------------------------------------------
+# Consumer tuning for later desktop releases
+#
+# The base is x86_64_defconfig.  The changes below target three things:
+# interactive latency, memory footprint, and build-time debug facilities that
+# a shipped personal-computer kernel does not need.  Every entry is asserted
+# in scripts/build.sh, so a silent kconfig drop fails the build instead of
+# shipping a surprise kernel.
+# ---------------------------------------------------------------------------
+
+# Speed over image size: -O2 for the hot paths, and a fully preemptible
+# kernel for desktop responsiveness.  PREEMPT_DYNAMIC stays enabled so a
+# battery-sensitive boot can still pass preempt=voluntary.  EXPERT only
+# exposes the prompts that the trimming below needs; defaults are unchanged.
+CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y
+CONFIG_PREEMPT=y
+CONFIG_PREEMPT_DYNAMIC=y
+# CONFIG_PREEMPT_LAZY is not set
+CONFIG_EXPERT=y
+
+# Laptops: schedutil scales frequency with the scheduler instead of waiting
+# for a userspace governor that this distribution never runs.
+CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y
+
+# Memory: keep swapped-out pages compressed in RAM so low-memory machines
+# avoid disk round trips.  Huge pages stay opt-in through madvise(), which
+# keeps anonymous memory from inflating on small machines.
+CONFIG_ZSWAP=y
+CONFIG_ZSWAP_DEFAULT_ON=y
+CONFIG_ZSWAP_COMPRESSOR_DEFAULT_LZ4=y
+CONFIG_TRANSPARENT_HUGEPAGE=y
+CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
+
+# Debug and tracing infrastructure is not shipped to end users: it costs
+# kernel text, per-allocation checks in the SLUB fast path, and memory.
+# CONFIG_SLUB_DEBUG is not set
+# CONFIG_FTRACE is not set
+# CONFIG_KPROBES is not set
+# CONFIG_UPROBES is not set
+# CONFIG_FPROBE is not set
+
+# Features that only make sense on servers, hypervisor hosts, or lab setups
+# CONFIG_NET_9P is not set
+# CONFIG_NETCONSOLE is not set
+
+# Consumer security defaults.  dmesg_restrict and Yama keep kernel pointers
+# and cross-process ptrace out of ordinary user sessions; IO_STRICT_DEVMEM
+# closes the raw /dev/mem ioport hole that would undermine the Ring 0
+# boundary enforced by tender-privd.
+CONFIG_SECURITY_DMESG_RESTRICT=y
+CONFIG_SECURITY_YAMA=y
+CONFIG_IO_STRICT_DEVMEM=y
+
+# ---------------------------------------------------------------------------
+# Trusted boot and code integrity
+#
+# The CTER root CA and its three signing leaves (kernel module, virtualization
+# module, userspace program) are compiled into the kernel's .system keyring.
+# CONFIG_SYSTEM_TRUSTED_KEYS points at the PEM bundle and its path is set at
+# build time by scripts/build.sh (it varies per build directory, so it cannot
+# live in this fragment).  That makes modules and kexec images signed by CTER
+# trusted once Secure Boot lockdown is active (lockdown=integrity on the
+# command line, added by grub.cfg when ${secureboot} is true).
+#
+# The userspace signing leaf is additionally loaded onto the .ima keyring at
+# boot from CONFIG_IMA_X509_PATH.  Every executable shipped in the initramfs
+# carries an appended IMA modsig (kernel scripts/sign-file format) generated at
+# build time, so with ima_appraise=enforce only CTER-signed programs can run.
+# ---------------------------------------------------------------------------
+CONFIG_SECURITY_LOCKDOWN_LSM=y
+CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
+CONFIG_INTEGRITY=y
+CONFIG_INTEGRITY_SIGNATURE=y
+CONFIG_INTEGRITY_ASYMMETRIC_KEYS=y
+CONFIG_INTEGRITY_TRUSTED_KEYRING=y
+CONFIG_INTEGRITY_AUDIT=y
+CONFIG_SYSTEM_TRUSTED_KEYRING=y
+CONFIG_SYSTEM_BLACKLIST_KEYRING=y
+CONFIG_SECONDARY_TRUSTED_KEYRING=y
+CONFIG_INTEGRITY_PLATFORM_KEYRING=y
+CONFIG_ASYMMETRIC_PUBLIC_KEY_SUBTYPE=y
+CONFIG_X509_CERTIFICATE_PARSER=y
+CONFIG_PKCS7_MESSAGE_PARSER=y
+CONFIG_SYSTEM_DATA_VERIFICATION=y
+CONFIG_SIGNED_PE_FILE_VERIFICATION=y
+CONFIG_KEYS=y
+CONFIG_SECURITYFS=y
+
+CONFIG_IMA=y
+CONFIG_IMA_APPRAISE=y
+CONFIG_IMA_APPRAISE_MODSIG=y
+CONFIG_IMA_WRITE_POLICY=y
+CONFIG_IMA_READ_POLICY=y
+CONFIG_IMA_APPRAISE_BOOTPARAM=y
+CONFIG_IMA_LOAD_X509=y
+CONFIG_IMA_X509_PATH="/etc/keys/x509_ima.der"
+CONFIG_IMA_KEYRINGS_PERMIT_SIGNED_BY_BUILTIN_OR_SECONDARY=y
+CONFIG_IMA_QUEUE_EARLY_BOOT_KEYS=y
+
+# Verify the bzImage Authenticode signature on kexec_file_load() against the
+# trusted keyrings.  Under lockdown the legacy kexec_load syscall is blocked and
+# a valid signature is required, so the crash kernel must be signed (it is,
+# with the CTER root key, in scripts/build.sh).
+CONFIG_KEXEC_SIG=y
+CONFIG_KEXEC_BZIMAGE_VERIFY_SIG=y
+

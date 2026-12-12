@@ -1,0 +1,30 @@
+Fix center() reading beyond a single-space string when padding a title.
+The garbage bytes were visible on the rendered crash screen.
+---
+ a/crash/crash_init.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/crash/crash_init.c b/crash/crash_init.c
+index 7561b70..a2c4ca0 100644
+--- a/crash/crash_init.c
++++ b/crash/crash_init.c
+@@ -7,6 +7,9 @@
+  * full-screen blue panic screen on the firmware framebuffer or VGA text
+  * console.  It then halts the machine; nothing restarts.
+  *
++ * Modified 2026-12-12 by Tender Safeguard: write title padding without
++ * reading beyond the single-space string in center().
++ *
+  * The crash kernel is started with the distribution kernel image and a tiny
+  * initramfs built by build-initramfs.sh.  That initramfs carries:
+  *
+@@ -76,7 +79,8 @@ static void center(const char *s)
+ 
+ 	if (pad < 0)
+ 		pad = 0;
+-	write_all(" ", (size_t)pad);
++	while (pad-- > 0)
++		write_all(" ", 1);
+ 	out(s);
+ 	nl();
+ }

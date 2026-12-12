@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Boot the distribution, preload linux-panic, and verify a real QEMU panic."""
+
+import os
+from pathlib import Path
+import re
+import select
+import socket
+import struct
+import subprocess
+import sys
+import time
+import zlib
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+LOG = DIST / "qemu-boot.log"
+PPM = Path(f"/tmp/tender-safeguard-panic-{os.getpid()}.ppm")
+PNG = DIST / "panic-screen.png"
+MONITOR = Path(f"/tmp/tender-safeguard-qemu-{os.getpid()}.monitor")
+transcript = bytearray()
+
+
+def read_output(process):
+    while True:
+        ready, _, _ = select.select([process.stdout], [], [], 0)
+        if not ready:
+            return
+        chunk = os.read(process.stdout.fileno(), 65536)
+        if not chunk:
+            return
+        transcript.extend(chunk)
+        sys.stdout.buffer.write(chunk)
+        sys.stdout.buffer.flush()
+
+
+def wait_for(process, marker, timeout):
+    deadline = time.monotonic() + timeout
+    marker = marker.encode()
+    while time.monotonic() < deadline:
+        read_output(process)
+        if marker in transcript:
+            return
+        if process.poll() is not None:
+            raise RuntimeError(f"QEMU exited with status {process.returncode}")
+        time.sleep(0.05)
+    raise TimeoutError(f"timed out waiting for {marker!r}")
+
+
+def wait_pattern(process, pattern, timeout):
+    """Wait for a regex that appears after the current transcript position."""
+    start = len(transcript)
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        read_output(process)
+        match = re.search(pattern, transcript[start:])
+        if match:
+            return match
+        if process.poll() is not None:
+            raise RuntimeError(f"QEMU exited with status {process.returncode}")
+        time.sleep(0.05)
+    raise TimeoutError(f"timed out waiting for pattern {pattern!r}")
+
+
+def send(process, command):
+    process.stdin.write(command.encode() + b"\n")
+    process.stdin.flush()
+
+
+def screendump():
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        client.settimeout(5)
+        client.connect(str(MONITOR))
+        client.recv(4096)
+        client.sendall(f"screendump {PPM}\n".encode())
+        time.sleep(1)
+        client.recv(4096)
+
+
+def save_png_and_check():
+    data = PPM.read_bytes()
+    header = re.match(rb"P6\s+(\d+)\s+(\d+)\s+(\d+)\s", data)
+    if not header:
+        raise RuntimeError("QEMU did not produce a valid PPM screenshot")
+    width, height, depth = map(int, header.groups())
+    if depth != 255:
+        raise RuntimeError("unexpected screenshot color depth")
+    pixels = data[header.end():]
+    if len(pixels) != width * height * 3:
+        raise RuntimeError("truncated screenshot")
+
+    blue = 0
+    white = 0
+    rows = []
+    for y in range(height):
+        row = pixels[y * width * 3:(y + 1) * width * 3]
+        rows.append(b"\0" + row)
+        for x in range(0, len(row), 3):
+            red, green, blue_value = row[x:x + 3]
+            if blue_value > 80 and blue_value > red * 1.5 and blue_value > green * 1.5:
+                blue += 1
+            if red > 180 and green > 180 and blue_value > 180:
+                white += 1
+
+    def chunk(kind, payload):
+        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload))
+
+    png = b"\x89PNG\r\n\x1a\n"
+    png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    png += chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
+    png += chunk(b"IEND", b"")
+    PNG.write_bytes(png)
+
+    blue_ratio = blue / (width * height)
+    if blue_ratio < 0.30 or white < 100:
+        raise RuntimeError(f"panic screen not detected: blue={blue_ratio:.1%}, white_pixels={white}")
+    print(f"\nPASS: panic screen detected ({blue_ratio:.1%} blue, {white} white pixels)")
+
+
+def main():
+    for name in ("bzImage", "initramfs.img", "crash-initramfs.img"):
+        if not (DIST / name).is_file():
+            raise RuntimeError(f"missing {DIST / name}; run make first")
+
+    MONITOR.unlink(missing_ok=True)
+    PPM.unlink(missing_ok=True)
+    PNG.unlink(missing_ok=True)
+    command = [
+        "qemu-system-x86_64", "-m", "1536M", "-smp", "2", "-vga", "std",
+        "-display", "none", "-serial", "stdio", "-monitor", f"unix:{MONITOR},server,nowait",
+        "-no-reboot", "-kernel", str(DIST / "bzImage"), "-initrd", str(DIST / "initramfs.img"),
+        "-append", "console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce",
+    ]
+    process = subprocess.Popen(
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        bufsize=0,
+    )
+    try:
+        wait_for(process, "Commands: linux-panic status", 120)
+        wait_for(process, "restricted# ", 20)
+        print("\nPASS: mainline kernel booted into a restricted shell")
+
+        send(process, "linux-panic status")
+        wait_for(process, "READY=yes", 20)
+        if b"KERNEL_RELEASE=7.4.0-rc6-tender-safeguard" not in transcript:
+            raise RuntimeError("unexpected mainline kernel release")
+        print("PASS: linux-panic crash kernel is preloaded")
+
+        # 1. The interactive session holds no capability at all.
+        send(process, "awk '/^CapEff/{print ($2==\"0000000000000000\")?\"ZERO_OK_STEP1\":\"ZERO_BAD_STEP1\"}' "
+                      "/proc/self/status")
+        wait_for(process, "ZERO_OK_STEP1", 15)
+        print("PASS: restricted root has an empty capability set")
+
+        # 2. The policy file cannot be rewritten from the restricted session.
+        send(process, "sed -i s/root/guest/ /etc/tender-safeguard/admins 2>/dev/null; echo TAMPER_SED=$?")
+        tamper = wait_pattern(process, rb"TAMPER_SED=(\d+)", 10)
+        if tamper.group(1) == b"0":
+            raise RuntimeError("the admin list was rewritten from the restricted shell")
+        send(process, "cat /etc/tender-safeguard/admins")
+        wait_pattern(process, rb"\nroot\r?\n", 10)
+        print("PASS: the admin list cannot be rewritten by the restricted root")
+
+        # 3. Ring 0 entry points are refused.
+        send(process, "mount -t tmpfs probe /mnt 2>/dev/null; echo MOUNT_RC=$?")
+        mount_result = wait_pattern(process, rb"MOUNT_RC=(\d+)", 10)
+        if mount_result.group(1) == b"0":
+            raise RuntimeError("mount was not blocked in the restricted shell")
+        send(process, "kexec -p -u 2>/dev/null; echo KEXEC_RC=$?")
+        kexec_result = wait_pattern(process, rb"KEXEC_RC=(\d+)", 10)
+        if kexec_result.group(1) == b"0":
+            raise RuntimeError("kexec was not blocked in the restricted shell")
+        print("PASS: mount and kexec are blocked for the restricted root")
+
+        # 3. An administrator gets a temporary full root session.
+        send(process, "tender-root")
+        wait_for(process, "full-root# ", 20)
+        send(process, "awk '/^CapEff/{print ($2==\"0000000000000000\")?\"FULL_BAD_STEP3\":\"FULL_OK_STEP3\"}' "
+                      "/proc/self/status")
+        wait_for(process, "FULL_OK_STEP3", 15)
+        print("PASS: tender-root granted a full root session to the administrator")
+
+        # 4. A non-administrator account is refused by the same command.
+        send(process, "chpst -u guest tender-root; echo DENY_RC=$?")
+        wait_pattern(process, rb"DENY_RC=\d+", 20)
+        if "refused" not in transcript[-4096:].decode(errors="replace"):
+            raise RuntimeError("a non-administrator account was not refused")
+        print("PASS: guest account is refused by tender-root")
+
+        # 5. Leaving the elevated shell returns to the restricted session.
+        send(process, "exit")
+        send(process, "awk '/^CapEff/{print ($2==\"0000000000000000\")?\"ZERO_OK_STEP5\":\"ZERO_BAD_STEP5\"}' "
+                      "/proc/self/status")
+        wait_for(process, "ZERO_OK_STEP5", 20)
+        print("PASS: exiting the full root session drops privileges again")
+
+        # 6. IMA enforce: only CTER-signed programs may execute.  An unsigned
+        #    script created in /tmp must be refused: its BPRM_CHECK appraisal
+        #    finds no security.ima imasig, so IMA denies exec.  The typed
+        #    command itself echoes the string "UNSIGNED_RAN" (it is the script
+        #    body), so we cannot just grep the transcript; instead we require an
+        #    explicit IMA appraisal denial and a non-zero shell exit code.
+        start = len(transcript)
+        send(process, "printf '#!/bin/sh\\necho UNSIGNED_RAN\\n' > /tmp/u.sh")
+        send(process, "chmod +x /tmp/u.sh; /tmp/u.sh; echo URC=$?")
+        urc = wait_pattern(process, rb"URC=(\d+)", 10)
+        window = transcript[start:]
+        if urc.group(1) == b"0":
+            raise RuntimeError("an unsigned script executed (rc=0) despite ima_appraise=enforce")
+        if b"IMA-signature-required" not in window or b"/tmp/u.sh" not in window:
+            raise RuntimeError("no IMA appraisal denial recorded for the unsigned script")
+        print("PASS: unsigned programs are refused under IMA enforce")
+
+        # 7. Panic from the full root session reaches the crash kernel.
+        send(process, "tender-root")
+        wait_for(process, "full-root# ", 20)
+        send(process, "echo c > /proc/sysrq-trigger")
+        wait_for(process, "Kernel panic", 20)
+        deadline = time.monotonic() + 12
+        while time.monotonic() < deadline:
+            read_output(process)
+            time.sleep(0.05)
+        screendump()
+        save_png_and_check()
+        print("PASS: QEMU panic and crash-kernel handoff completed")
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+        read_output(process)
+        LOG.write_bytes(transcript)
+        MONITOR.unlink(missing_ok=True)
+        PPM.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        LOG.write_bytes(transcript)
+        print(f"\nFAIL: {error}", file=sys.stderr)
+        sys.exit(1)

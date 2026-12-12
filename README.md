@@ -1,1 +1,125 @@
-# Tender-Safeguard
+# Tender Safeguard
+
+基于 Linux 主线 **7.4-rc6** 的 x86_64 最小发行版，当前仅包含内核与命令行早期用户空间，不包含桌面或 systemd，不启动网络服务，也不使用持久化根分区。
+
+集成 [CTER-372/Linux-panic-config](https://github.com/CTER-372/Linux-panic-config) 的 **linux-panic 2.0.0**（GPL-2.0-only，固定提交 `c62644f67e92f87613961fa93fcc3aa6efe472e2`）。正常内核启动后自动通过 kexec 预载崩溃内核；发生 panic 时，崩溃内核使用独立 initramfs 显示蓝屏并停机。`patches/linux-panic-crash-init.patch` 修复了上游标题居中时空格填充的越界读取。
+
+> **授权备注**：linux-panic 2.0.0 已获得完整授权，可以完整版本内置载入本发行版。
+
+## 构建
+
+需要 GCC、GNU Make、bc、bison、flex、libelf、OpenSSL 开发头文件、cpio、GRUB PC、xorriso 和 curl。在 Debian/Ubuntu 上可安装：
+
+```sh
+apt-get update
+apt-get install -y build-essential bc bison flex libelf-dev libssl-dev \
+  cpio gzip bzip2 xz-utils patch grub-pc-bin grub-common xorriso curl ca-certificates
+make
+```
+
+源码缓存和中间构建目录默认位于 `/tmp/tender-safeguard-cache` 与 `/tmp/tender-safeguard-build`。所有下载均固定版本并校验 SHA-256。
+
+构建产物位于 `dist/`：
+
+- `bzImage`：主线 Linux 内核，kexec、pstore、VGA、simpledrm 和串口支持均内置；
+- `initramfs.img`：静态 BusyBox、kexec-tools 与自动预载 `/init`；
+- `crash-initramfs.img`：上游 `crash_init.c` 静态编译的蓝屏环境；
+- `tender-safeguard-x86_64.iso`：BIOS 可启动 ISO；
+- `kernel.config` 与 `SHA256SUMS`：实际内核配置和产物校验值。
+
+## 启动
+
+直接用 QEMU 加载内核：
+
+```sh
+make run
+```
+
+或验证 ISO 启动：
+
+```sh
+make run-iso
+```
+
+默认分配 1536 MiB 内存，其中启动参数 `crashkernel=512M` 为崩溃内核预留 512 MiB。可通过 `MEMORY=2G CPUS=2 make run` 调整。启动后为受限 root 命令行，无密码，所有修改仅保存在内存中。QEMU 串口模式下可按 `Ctrl-a` 后按 `x` 退出。
+
+```sh
+linux-panic status
+tender-root        # 打开临时完整 root 会话，exit 返回
+```
+
+`READY=yes` 表示 kexec、崩溃内存、崩溃 initramfs 和预载状态均正常。
+
+## 内核优化
+
+配置以 `x86_64_defconfig` 为基线，由 `config/kernel.fragment` 覆盖，全部关键项在 `scripts/build.sh` 中做构建期断言——kconfig 静默丢弃任何一项都会直接构建失败。
+
+**性能**
+
+| 项目 | 取值 | 说明 |
+| --- | --- | --- |
+| 编译优化 | `CC_OPTIMIZE_FOR_PERFORMANCE` | 由 `-Os` 改为 `-O2`，优先热路径执行效率 |
+| 抢占模型 | `PREEMPT` + `PREEMPT_DYNAMIC` | 桌面交互延迟优先；需要省电时可用 `preempt=voluntary` 启动 |
+| 调频默认 | `CPU_FREQ_DEFAULT_GOV_SCHEDUTIL` | 原基线是 `userspace`，本发行版没有用户态调速进程，会导致 CPU 固定在某个频率 |
+| 时钟 | `HZ_1000` + `NO_HZ_IDLE` | 空闲时停滴答省电，负载下保持响应 |
+| 大页 | `TRANSPARENT_HUGEPAGE` + `MADVISE` | 仅对显式 `madvise()` 的应用启用，避免小内存机器被撑大 |
+
+**内存**
+
+| 项目 | 取值 | 说明 |
+| --- | --- | --- |
+| 压缩交换缓存 | `ZSWAP` + `ZSWAP_DEFAULT_ON` + lz4 | 换出的页先在内存里压缩，减少低内存机器的磁盘往返 |
+| 分配器调试 | `SLUB_DEBUG` 关闭 | 去掉每次分配的调试校验与 `STACKDEPOT` 追踪开销 |
+| 跟踪设施 | `FTRACE`、`KPROBES`、`UPROBES`、`FPROBE` 关闭 | 普通用户用不到，且占用内核 text 与内存 |
+
+**移除的个人电脑不需要的功能**：`NET_9P`/`9P_FS`（虚拟机共享目录）、`NETCONSOLE`（服务器远程内核日志）。
+
+**默认开启的安全选项**：`SECURITY_DMESG_RESTRICT`（隐藏内核指针）、`SECURITY_YAMA`（限制跨进程 ptrace）、`IO_STRICT_DEVMEM`（关闭 `/dev/mem` 的 ioport 后门，与上文 Ring 0 边界一致）。
+
+实测对比（同一 QEMU 配置，1536 MiB 内存，含 512 MiB crashkernel 预留）：
+
+| 指标 | 优化前 | 优化后 | 说明 |
+| --- | --- | --- | --- |
+| `bzImage` | 12.77 MB | 13.07 MB | `-O2` 使 text 增长约 1.7 MB |
+| 内核初始化到 `/init` | 4.03 s | 2.25 s | 内核时间戳，去掉跟踪设施收益明显 |
+| 启动到可用提示符 | 6.8 s | 4.3 s | 墙钟时间，多次采样一致 |
+| `Slab` | 7.8 MiB | 6.7 MiB | 主要用于内核对象缓存 |
+| 内核可用内存（dmesg） | 965.5 MiB | 966.4 MiB | 静态占用，text 增大被 rodata/data 缩减抵消 |
+
+`MemFree` 在同一镜像多次运行间的波动约 15 MB，大于本次改动带来的差异，因此不作为优化结论；上表的 `Slab`、内核时间戳与 dmesg 内存行都是低噪声指标。
+
+## 权限模型
+
+交互会话虽然是 `uid 0`，但不持有任何 capability：
+
+- `tender-restricted-shell` 会清空 ambient、inheritable、permitted、effective，并清空 **bounding set**、锁定 `SECBIT_NOROOT`。仅清空 capability 集不够——实验表明 uid 0 在 `execve(2)` 时会按 bounding set 重新获得全部能力，因此必须同时清空 bounding set。
+- 结果是 `mount`、`kexec`、`reboot`/`poweroff`、`insmod`、`/dev/mem`、`ptrace`、改时间、BPF 等所有 Ring 0 入口在该进程树中返回 `EPERM`，且无法通过 setuid 程序恢复。
+- 受限 root 没有 `CAP_DAC_OVERRIDE`，因此系统目录在构建时统一去掉写权限（`/`、`/etc`、`/boot`、`/usr` 等为只读），只有 `/tmp`、`/run`、`/dev`、`/root`、`/home` 可写。否则 `sed -i`、`mv`、`rename(2)` 只要目录可写就能替换只读文件。
+- 启动时的 `linux-panic load` 在丢弃能力之前完成，所以崩溃内核预载不受影响；之后 `linux-panic load/unload` 与 `poweroff` 需要先 `tender-root`。
+
+完整 root 令牌由开机时以完整能力启动的常驻进程 `tender-privd` 保留（它不执行用户输入），只在下列条件全部满足时临时交出：
+
+1. 请求方通过 `/run/tender-root.sock` 连接，`SO_PEERCRED` 给出的 uid 列在 `/etc/tender-safeguard/admins` 中（默认仅 `root`，只读 `0444`）；其他账户可以发起请求，但一律被拒绝；
+2. 校验通过后，`tender-privd` 在控制台前台启动**一个**全能力 `sh`，提示符为 `full-root# `；
+3. 该会话执行 `exit` 后自动结束，控制台回到受限 shell，`tender-root` 以同样的状态码返回。
+
+`guest`（uid 1000）不在名单中，任何提升请求都会被拒绝。授予与拒绝都会写入 `/dev/kmsg`，并实时出现在控制台上；由于默认开启 `SECURITY_DMESG_RESTRICT`，完整历史需要在 `tender-root` 会话内查看：
+
+```sh
+tender-root          # 进入 full-root 会话后执行：
+dmesg | grep tender-root
+```
+
+管理员名单在构建时写入且运行时只读，增删管理员需修改 `scripts/build.sh` 中 `/etc/tender-safeguard/admins` 的内容后重新构建。权限相关代码位于 `src/tender-restricted-shell.c`、`src/tender-privd.c` 与 `src/tender-root.c`。
+
+## 自动验证
+
+安装 `qemu-system-x86` 后运行：
+
+```sh
+make test
+```
+
+测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
+
+注意：测试会故意使虚拟机崩溃，但不会影响宿主机。实体机启动前应确认固件 framebuffer、显卡和 crashkernel 内存布局兼容，并先保留可恢复介质。

@@ -1,0 +1,88 @@
+#!/bin/sh
+# Distribution integration for linux-panic 2.0.0 (GPL-2.0-only).
+
+set -u
+
+VERSION=2.0.0
+KERNEL=/boot/bzImage
+INITRD=/boot/crash-initramfs.img
+APPEND="console=tty0 console=ttyS0 nosmp nokaslr loglevel=3"
+
+loaded() {
+	[ "$(cat /sys/kernel/kexec_crash_loaded 2>/dev/null)" = 1 ]
+}
+
+config_enabled() {
+	zcat /proc/config.gz 2>/dev/null | grep -q "^$1=y$"
+}
+
+load() {
+	if loaded; then
+		echo "linux-panic: crash kernel already loaded"
+		return 0
+	fi
+	if [ ! -r /proc/config.gz ] || ! config_enabled CONFIG_KEXEC || ! config_enabled CONFIG_CRASH_DUMP; then
+		echo "linux-panic: kernel lacks kexec crash-dump support" >&2
+		return 1
+	fi
+	if ! grep -q 'crashkernel=' /proc/cmdline; then
+		echo "linux-panic: add crashkernel=512M to the kernel command line" >&2
+		return 1
+	fi
+	if [ ! -s "$KERNEL" ] || [ ! -s "$INITRD" ]; then
+		echo "linux-panic: crash kernel or initramfs is missing" >&2
+		return 1
+	fi
+
+	echo "linux-panic: loading crash kernel"
+	# -s forces the kexec_file_load() syscall.  Under Secure Boot lockdown the
+	# legacy kexec_load() is blocked; the file syscall verifies the bzImage
+	# Authenticode signature against the trusted keyrings (CONFIG_KEXEC_SIG /
+	# CONFIG_KEXEC_BZIMAGE_VERIFY_SIG), and our bzImage is signed with the CTER
+	# root key which is compiled into .system.
+	kexec -p -s "$KERNEL" --initrd="$INITRD" --append="$APPEND" || return 1
+	if ! loaded; then
+		echo "linux-panic: kexec did not report a loaded crash kernel" >&2
+		return 1
+	fi
+	echo "linux-panic: crash kernel loaded"
+}
+
+unload() {
+	kexec -p -u >/dev/null 2>&1 || true
+	echo "linux-panic: crash kernel unloaded"
+}
+
+status() {
+	local ready=yes
+
+	config_enabled CONFIG_KEXEC || ready=no
+	config_enabled CONFIG_CRASH_DUMP || ready=no
+	grep -q 'crashkernel=' /proc/cmdline || ready=no
+	[ -s "$INITRD" ] || ready=no
+	loaded || ready=no
+
+	printf 'VERSION=%s\n' "$VERSION"
+	printf 'KERNEL_RELEASE=%s\n' "$(uname -r)"
+	printf 'CONFIG_KEXEC=%s\n' "$(config_enabled CONFIG_KEXEC && echo yes || echo no)"
+	printf 'CONFIG_CRASH_DUMP=%s\n' "$(config_enabled CONFIG_CRASH_DUMP && echo yes || echo no)"
+	printf 'CRASHKERNEL=%s\n' "$(grep -o 'crashkernel=[^ ]*' /proc/cmdline 2>/dev/null || echo missing)"
+	printf 'CRASH_MEMORY=%s\n' "$(cat /sys/kernel/kexec_crash_size 2>/dev/null || echo 0)"
+	printf 'PRELOADED=%s\n' "$(loaded && echo yes || echo no)"
+	printf 'READY=%s\n' "$ready"
+	[ "$ready" = yes ]
+}
+
+case "${1:-status}" in
+	load|enable) load ;;
+	unload|disable) unload ;;
+	status) status ;;
+	version|--version) echo "$VERSION" ;;
+	help|-h|--help)
+		echo "usage: linux-panic {load|enable|unload|disable|status|version}"
+		;;
+	*)
+		echo "linux-panic: unknown command: $1" >&2
+		exit 1
+		;;
+esac

@@ -1,0 +1,68 @@
+#!/bin/sh
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root
+export TERM=linux
+
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+mount -t proc proc /proc 2>/dev/null || true
+mount -t sysfs sysfs /sys 2>/dev/null || true
+mount -t tmpfs tmpfs /run 2>/dev/null || true
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+
+# Apply the shipped imasig blobs as security.ima xattrs on the rootfs.  cpio
+# initramfs archives cannot preserve xattrs, so the blobs are generated at
+# build time, shipped in /etc/ima/sigs, and installed here — before the
+# appraisal policy is loaded, while no enforcement is active.  Fail closed: if
+# any blob cannot be applied, refuse to load the enforcement policy, since
+# under ima_appraise=enforce a missing signature would otherwise deny every
+# subsequent exec and brick the boot.
+mount -t securityfs securityfs /sys/kernel/security 2>/dev/null || true
+apply_failed=0
+if [ -r /etc/ima/sigs/manifest ]; then
+	while IFS=' ' read -r rel blob; do
+		[ -z "$rel" ] && continue
+		/sbin/xset "/$rel" "/etc/ima/sigs/$blob" || {
+			echo "ima: FAILED to apply security.ima for /$rel" >&2
+			apply_failed=1
+		}
+	done < /etc/ima/sigs/manifest
+fi
+if [ "$apply_failed" != "0" ]; then
+	echo "ima: xattr apply failed; refusing to load enforcement policy" >&2
+	exit 1
+fi
+# Now load the IMA appraisal policy while we still hold the full root token.
+# CONFIG_IMA_WRITE_POLICY allows writing the policy, and the unsigned policy
+# is accepted because we did not enable IMA_APPRAISE_REQUIRE_POLICY_SIGS.
+# After this write, with ima_appraise=enforce on the command line, only
+# CTER-signed executables may execute.
+if [ -r /etc/ima/policy ]; then
+	cat /etc/ima/policy > /sys/kernel/security/ima/policy 2>/dev/null \
+		|| echo "ima: failed to load appraisal policy" >&2
+fi
+
+hostname tender-safeguard
+echo 1 > /proc/sys/kernel/sysrq
+clear
+echo "Tender Safeguard - kernel-only mainline Linux"
+echo "Kernel: $(uname -r)"
+echo
+
+if /usr/bin/linux-panic load; then
+	echo "linux-panic: ready"
+else
+	echo "linux-panic: crash kernel was not loaded" >&2
+fi
+
+# The supervisor keeps the full root token that the interactive session drops.
+/usr/libexec/tender-privd &
+
+echo
+echo "Commands: linux-panic status | tender-root | poweroff -f"
+echo "Mode: restricted root, Ring 0 operations blocked (ID=$(id -u))"
+echo "No desktop or network service is started; no persistent root disk is used."
+echo
+
+exec /usr/libexec/tender-restricted-shell

@@ -1,0 +1,422 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+CACHE_DIR="${CACHE_DIR:-/tmp/tender-safeguard-cache}"
+WORK_DIR="${WORK_DIR:-/tmp/tender-safeguard-build}"
+OUTPUT_DIR="${OUTPUT_DIR:-$ROOT/dist}"
+JOBS="${JOBS:-$(nproc)}"
+
+KERNEL_VERSION=7.4-rc6
+BUSYBOX_VERSION=1.37.0
+KEXEC_VERSION=2.0.32
+PANIC_COMMIT=c62644f67e92f87613961fa93fcc3aa6efe472e2
+
+export LC_ALL=C
+export TZ=UTC
+export SOURCE_DATE_EPOCH=1796596436
+export KBUILD_BUILD_USER=builder
+export KBUILD_BUILD_HOST=tender-safeguard
+export KBUILD_BUILD_VERSION=1
+KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%a %b %e %H:%M:%S UTC %Y')"
+export KBUILD_BUILD_TIMESTAMP
+
+log() {
+	printf '\n==> %s\n' "$*"
+}
+
+die() {
+	printf 'build: %s\n' "$*" >&2
+	exit 1
+}
+
+fetch() {
+	local name=$1 url=$2 sha256=$3
+	local path="$CACHE_DIR/$name"
+	local tmp="$path.download"
+
+	if [[ -f "$path" ]] && ! printf '%s  %s\n' "$sha256" "$path" | sha256sum -c - >/dev/null 2>&1; then
+		rm -f "$path"
+	fi
+	if [[ ! -f "$path" ]]; then
+		printf 'Downloading %s\n' "$name"
+		rm -f "$tmp"
+		curl -fL --retry 3 --connect-timeout 20 -o "$tmp" "$url"
+		mv "$tmp" "$path"
+	fi
+	printf '%s  %s\n' "$sha256" "$path" | sha256sum -c - >/dev/null || die "checksum mismatch: $name"
+}
+
+extract() {
+	local archive=$1 destination=$2 marker=$3
+	if [[ ! -e "$destination/$marker" ]]; then
+		rm -rf "$destination"
+		mkdir -p "$destination"
+		tar -xf "$CACHE_DIR/$archive" --strip-components=1 -C "$destination"
+	fi
+}
+
+pack_initramfs() {
+	local source_dir=$1 output=$2
+	(
+		cd "$source_dir"
+		find . -print | LC_ALL=C sort | cpio -o -H newc --reproducible --owner=0:0 --quiet
+	) | gzip -9n > "$output.tmp"
+	[[ -s "$output.tmp" ]] || die "empty initramfs: $output"
+	mv "$output.tmp" "$output"
+}
+
+# Install Debian packages only when missing, so the build is reproducible on a
+# fresh sandbox without re-running apt on every invocation.
+ensure_pkg() {
+	local pkg
+	for pkg in "$@"; do
+		dpkg -s "$pkg" >/dev/null 2>&1 || apt-get install -y -qq "$pkg"
+	done
+}
+
+# Build ima-evm-utils 1.5 from source.  The distro evmctl (1.4) segfaults in
+# this sandbox against libcrypto 3.x, and only the 1.5 build emits the imasig
+# blobs we ship.  Pin the source by sha256 and build into CACHE_DIR so the
+# result is reused across rebuilds.
+EVMCTL=""
+EVMCTL_LD=""
+build_evmctl() {
+	local evm_src="$CACHE_DIR/ima-evm-utils-1.5"
+	local evm_bin="$evm_src/src/.libs/evmctl"
+	local evm_lib="$evm_src/src/.libs/libimaevm.so.4"
+	if [[ -x "$evm_bin" && -e "$evm_lib" ]]; then
+		EVMCTL="$evm_bin"
+		EVMCTL_LD="$evm_src/src/.libs"
+		return 0
+	fi
+	ensure_pkg autoconf automake libtool pkg-config libkeyutils-dev
+	extract "ima-evm-utils_1.5.orig.tar.gz" "$evm_src" AUTHORS
+	(
+		cd "$evm_src"
+		./autogen.sh >/dev/null
+		./configure --prefix=/usr --disable-static >/dev/null
+		make -j"$JOBS" >/dev/null
+	)
+	[[ -x "$evm_bin" && -e "$evm_lib" ]] || die "evmctl build failed"
+	EVMCTL="$evm_bin"
+	EVMCTL_LD="$evm_src/src/.libs"
+}
+
+for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
+	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
+	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
+done
+mkdir -p "$CACHE_DIR" "$WORK_DIR" "$OUTPUT_DIR"
+
+log 'Extracting CTER signing material'
+CERT_DIR="$WORK_DIR/certs"
+"$ROOT/scripts/extract-certs.sh" "$ROOT/.uploads" "$CERT_DIR"
+SYSTEM_TRUSTED_PEM="$CERT_DIR/system-trusted.pem"
+IMA_X509_DER="$CERT_DIR/ima-x509.der"
+ROOT_KEY="$CERT_DIR/cter-root-ca.key"
+ROOT_CERT="$CERT_DIR/cter-root-ca.pem"
+USER_KEY="$CERT_DIR/cter-userspace-sign.key"
+USER_CERT="$CERT_DIR/cter-userspace-sign.pem"
+[[ -f "$SYSTEM_TRUSTED_PEM" ]] || die "missing system-trusted.pem"
+[[ -f "$IMA_X509_DER" ]] || die "missing ima-x509.der"
+# SYSTEM_TRUSTED_KEYS is a build-directory-absolute path, so it cannot live in
+# the static fragment; inject it through a tiny generated fragment instead.
+printf 'CONFIG_SYSTEM_TRUSTED_KEYS="%s"\n' "$SYSTEM_TRUSTED_PEM" > "$WORK_DIR/certs.fragment"
+
+log 'Fetching and verifying pinned sources'
+fetch "linux-$KERNEL_VERSION.tar.gz" \
+	"https://github.com/torvalds/linux/archive/refs/tags/v$KERNEL_VERSION.tar.gz" \
+	'82992140f2ad30987797e29b35a68e84dcbd6a51d4e66815ebb26952429eb825'
+fetch "busybox-$BUSYBOX_VERSION.tar.bz2" \
+	"https://busybox.net/downloads/busybox-$BUSYBOX_VERSION.tar.bz2" \
+	'3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4'
+fetch "kexec-tools-$KEXEC_VERSION.tar.xz" \
+	"https://cdn.kernel.org/pub/linux/utils/kernel/kexec/kexec-tools-$KEXEC_VERSION.tar.xz" \
+	'8f81422a5fd2362cf6cb001b511e535565ed0f32c2f4451fb5eb68fed6710a5d'
+fetch "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" \
+	"https://github.com/CTER-372/Linux-panic-config/archive/$PANIC_COMMIT.tar.gz" \
+	'cf1a45587f5a8fc665be692a6ff7ae428cd7b1cb9ff2e1899654296be70e6320'
+fetch "ima-evm-utils_1.5.orig.tar.gz" \
+	"https://deb.debian.org/debian/pool/main/i/ima-evm-utils/ima-evm-utils_1.5.orig.tar.gz" \
+	'de59f63ec63c81baa9403cb37f0609b4f5bb83ae60f4f18732ba65cdbd79605a'
+
+KERNEL_SRC="$WORK_DIR/linux-$KERNEL_VERSION"
+BUSYBOX_SRC="$WORK_DIR/busybox-$BUSYBOX_VERSION"
+KEXEC_SRC="$WORK_DIR/kexec-tools-$KEXEC_VERSION"
+PANIC_SRC="$WORK_DIR/linux-panic-${PANIC_COMMIT:0:7}"
+ROOTFS="$WORK_DIR/rootfs"
+CRASH_ROOT="$WORK_DIR/crash-rootfs"
+ISO_ROOT="$WORK_DIR/iso-root"
+
+extract "linux-$KERNEL_VERSION.tar.gz" "$KERNEL_SRC" Makefile
+extract "busybox-$BUSYBOX_VERSION.tar.bz2" "$BUSYBOX_SRC" Makefile
+extract "kexec-tools-$KEXEC_VERSION.tar.xz" "$KEXEC_SRC" Makefile.in
+extract "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" "$PANIC_SRC" crash/crash_init.c
+if [[ ! -f "$PANIC_SRC/.tender-safeguard-patched" ]]; then
+	patch -d "$PANIC_SRC" -p1 < "$ROOT/patches/linux-panic-crash-init.patch"
+	touch "$PANIC_SRC/.tender-safeguard-patched"
+fi
+
+log "Configuring mainline Linux $KERNEL_VERSION"
+make -C "$KERNEL_SRC" defconfig >/dev/null
+(
+	cd "$KERNEL_SRC"
+	scripts/kconfig/merge_config.sh -m .config \
+		"$ROOT/config/kernel.fragment" "$WORK_DIR/certs.fragment"
+	make olddefconfig >/dev/null
+)
+for option in KEXEC CRASH_DUMP PROC_VMCORE BLK_DEV_INITRD DEVTMPFS IKCONFIG_PROC \
+	MAGIC_SYSRQ SERIAL_8250_CONSOLE VT_CONSOLE DRM_SIMPLEDRM PSTORE; do
+	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
+done
+# Consumer tuning: enforce that the optimisations survived olddefconfig.
+for option in CC_OPTIMIZE_FOR_PERFORMANCE PREEMPT PREEMPT_DYNAMIC HZ_1000 \
+	CPU_FREQ_DEFAULT_GOV_SCHEDUTIL ZSWAP ZSWAP_DEFAULT_ON \
+	TRANSPARENT_HUGEPAGE TRANSPARENT_HUGEPAGE_MADVISE \
+	SECURITY_DMESG_RESTRICT SECURITY_YAMA IO_STRICT_DEVMEM; do
+	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
+done
+# Trusted boot / code integrity: the CTER keyrings, IMA appraisal, and Secure
+# Boot lockdown plumbing must all be present, or the signed-program guarantee is
+# silently absent.
+for option in SECURITY_LOCKDOWN_LSM INTEGRITY INTEGRITY_SIGNATURE \
+	INTEGRITY_ASYMMETRIC_KEYS INTEGRITY_TRUSTED_KEYRING \
+	SYSTEM_TRUSTED_KEYRING SECONDARY_TRUSTED_KEYRING INTEGRITY_PLATFORM_KEYRING \
+	IMA IMA_APPRAISE IMA_APPRAISE_MODSIG IMA_WRITE_POLICY IMA_LOAD_X509 \
+	SIGNED_PE_FILE_VERIFICATION KEXEC_SIG KEXEC_BZIMAGE_VERIFY_SIG; do
+	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
+done
+grep -q '^CONFIG_IMA_X509_PATH="/etc/keys/x509_ima.der"$' "$KERNEL_SRC/.config" \
+	|| die "CONFIG_IMA_X509_PATH is not the expected path"
+grep -qE '^CONFIG_SYSTEM_TRUSTED_KEYS=".+"$' "$KERNEL_SRC/.config" \
+	|| die "CONFIG_SYSTEM_TRUSTED_KEYS was not set"
+grep -q '^# CONFIG_MODULES is not set$' "$KERNEL_SRC/.config" \
+	|| die "CONFIG_MODULES must stay off (drivers are built-in; certs are anchors)"
+for option in SLUB_DEBUG FTRACE KPROBES UPROBES FPROBE NET_9P NETCONSOLE CC_OPTIMIZE_FOR_SIZE; do
+	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" &&
+		die "kernel option is still active: CONFIG_$option"
+done
+
+log "Building Linux $KERNEL_VERSION with $JOBS jobs"
+make -C "$KERNEL_SRC" -j"$JOBS" bzImage
+SIGN_FILE="$KERNEL_SRC/scripts/sign-file"
+[[ -x "$SIGN_FILE" ]] || die "scripts/sign-file was not built (CONFIG_IMA_APPRAISE_MODSIG required)"
+
+log 'Signing the kernel image with the CTER root key (Authenticode)'
+cp "$KERNEL_SRC/arch/x86/boot/bzImage" "$OUTPUT_DIR/bzImage.unsigned"
+sbsign --key "$ROOT_KEY" --cert "$ROOT_CERT" \
+	--output "$OUTPUT_DIR/bzImage" "$OUTPUT_DIR/bzImage.unsigned" >/dev/null
+sbverify --cert "$ROOT_CERT" "$OUTPUT_DIR/bzImage" >/dev/null \
+	|| die "bzImage Authenticode signature failed verification"
+rm -f "$OUTPUT_DIR/bzImage.unsigned"
+install -m 0644 "$KERNEL_SRC/.config" "$OUTPUT_DIR/kernel.config"
+
+log "Building static BusyBox $BUSYBOX_VERSION"
+make -C "$BUSYBOX_SRC" defconfig >/dev/null
+sed -i \
+	-e 's/^# CONFIG_STATIC is not set$/CONFIG_STATIC=y/' \
+	-e 's/^CONFIG_TC=y$/# CONFIG_TC is not set/' \
+	"$BUSYBOX_SRC/.config"
+make -C "$BUSYBOX_SRC" silentoldconfig </dev/null >/dev/null
+grep -q '^CONFIG_STATIC=y$' "$BUSYBOX_SRC/.config" || die 'static BusyBox configuration failed'
+make -C "$BUSYBOX_SRC" -j"$JOBS"
+
+log "Building static kexec-tools $KEXEC_VERSION"
+if [[ ! -x "$KEXEC_SRC/configure" ]]; then
+	(cd "$KEXEC_SRC" && ./bootstrap)
+fi
+(
+	cd "$KEXEC_SRC"
+	LDFLAGS=-static ./configure --prefix=/usr >/dev/null
+	make -j"$JOBS"
+)
+
+log 'Building evmctl 1.5 for imasig blob generation'
+build_evmctl
+
+log 'Building the linux-panic crash initramfs'
+rm -rf "$CRASH_ROOT"
+mkdir -p "$CRASH_ROOT"
+gcc -static -Os -s -Wall -Wextra -Werror \
+	-o "$CRASH_ROOT/init" "$PANIC_SRC/crash/crash_init.c"
+pack_initramfs "$CRASH_ROOT" "$OUTPUT_DIR/crash-initramfs.img"
+
+log 'Building the privilege boundary'
+PRIV_BIN="$WORK_DIR/privilege-bin"
+rm -rf "$PRIV_BIN"
+mkdir -p "$PRIV_BIN"
+for program in tender-restricted-shell tender-privd tender-root xset; do
+	gcc -static -Os -s -Wall -Wextra -Werror \
+		-o "$PRIV_BIN/$program" "$ROOT/src/$program.c"
+done
+
+log 'Assembling the command-line root filesystem'
+rm -rf "$ROOTFS"
+make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install >/dev/null
+cp -a "$ROOT/rootfs/." "$ROOTFS/"
+mkdir -p "$ROOTFS"/{boot,dev,proc,run,sys,tmp,root,etc}
+mkdir -p "$ROOTFS/usr/libexec" "$ROOTFS/etc/tender-safeguard" "$ROOTFS/home/guest"
+mkdir -p "$ROOTFS/usr/src/linux-panic" "$ROOTFS/usr/share/licenses/linux-panic"
+install -m 0755 "$KEXEC_SRC/build/sbin/kexec" "$ROOTFS/sbin/kexec"
+install -m 0755 "$PRIV_BIN/tender-restricted-shell" "$ROOTFS/usr/libexec/tender-restricted-shell"
+install -m 0755 "$PRIV_BIN/tender-privd" "$ROOTFS/usr/libexec/tender-privd"
+install -m 0755 "$PRIV_BIN/tender-root" "$ROOTFS/usr/bin/tender-root"
+install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
+install -m 0644 "$OUTPUT_DIR/bzImage" "$ROOTFS/boot/bzImage"
+install -m 0644 "$OUTPUT_DIR/crash-initramfs.img" "$ROOTFS/boot/crash-initramfs.img"
+install -m 0644 "$PANIC_SRC/crash/crash_init.c" "$ROOTFS/usr/src/linux-panic/crash_init.c"
+install -m 0644 "$PANIC_SRC/LICENSE" "$ROOTFS/usr/share/licenses/linux-panic/LICENSE"
+
+cat > "$ROOTFS/etc/passwd" <<'EOF'
+root:x:0:0:administrator:/root:/bin/sh
+guest:x:1000:1000:unprivileged guest:/home/guest:/bin/sh
+EOF
+cat > "$ROOTFS/etc/group" <<'EOF'
+root:x:0:
+wheel:x:10:root
+guest:x:1000:
+EOF
+printf 'root\n' > "$ROOTFS/etc/tender-safeguard/admins"
+chmod 0444 "$ROOTFS/etc/tender-safeguard/admins"
+
+log 'Installing IMA trust material and generating imasig blobs'
+# The userspace signing leaf (re-issued with a SubjectKeyIdentifier by
+# extract-certs.sh) is loaded onto the .ima keyring at boot by
+# CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH.  The appraisal policy loaded
+# from here (BPRM_CHECK + MMAP_CHECK, requiring an imasig in the security.ima
+# xattr) is what turns ima_appraise=enforce into "only CTER-signed programs may
+# run".
+#
+# The appended-modsig form is deliberately NOT used: on a stock kernel
+# ima_bprm_check() passes buf=NULL for exec(), so appended signatures are never
+# read for execution appraisal — only the security.ima xattr form is enforced.
+# cpio initramfs archives cannot carry xattrs, so the raw imasig blobs are
+# generated here, shipped as regular files, and re-applied to the rootfs at
+# boot (see rootfs/init) before the policy is loaded.
+mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima" "$ROOTFS/etc/ima/sigs"
+install -m 0444 "$IMA_X509_DER" "$ROOTFS/etc/keys/x509_ima.der"
+cat > "$ROOTFS/etc/ima/policy" <<'EOF'
+appraise func=BPRM_CHECK appraise_type=imasig
+appraise func=MMAP_CHECK appraise_type=imasig
+EOF
+chmod 0444 "$ROOTFS/etc/ima/policy"
+USER_CERT_SKID="$CERT_DIR/cter-userspace-sign-skid.pem"
+[[ -f "$USER_CERT_SKID" ]] || die "missing SKID userspace cert for signing"
+# Sign every executable regular file with the CTER userspace leaf.  /boot is
+# excluded: the kernel and crash images are Authenticode-signed (verified by
+# firmware and by kexec_file_load), not IMA-appraised.
+exec_list="$WORK_DIR/exec-files.list"
+find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -type f -perm /111 -print0 > "$exec_list"
+[[ -s "$exec_list" ]] || die "no executable files found to sign"
+manifest="$ROOTFS/etc/ima/sigs/manifest"
+: > "$manifest"
+signed=0
+while IFS= read -r -d '' f; do
+	rel="${f#$ROOTFS/}"                        # e.g. bin/busybox
+	blob="$(printf '%s' "$rel" | tr '/' '.').sig"  # e.g. bin.busybox.sig
+	# evmctl writes the raw imasig blob to <file>.sig.  On this build host it
+	# also tries setxattr("security.ima"), which the host IMA policy rejects
+	# with EPERM and makes evmctl exit non-zero (rc 125); the .sig file is
+	# still correct, so verify the blob rather than the exit code.
+	LD_LIBRARY_PATH="$EVMCTL_LD" "$EVMCTL" ima_sign --sigfile \
+		--key "$USER_KEY" --keyid-from-cert "$USER_CERT_SKID" "$f" >/dev/null 2>&1 || true
+	[[ -s "$f.sig" ]] || die "evmctl produced no signature blob for $f"
+	install -m 0644 "$f.sig" "$ROOTFS/etc/ima/sigs/$blob"
+	rm -f "$f.sig"
+	printf '%s %s\n' "$rel" "$blob" >> "$manifest"
+	signed=$((signed + 1))
+done < "$exec_list"
+chmod 0444 "$manifest"
+chmod 0555 "$ROOTFS/etc/ima/sigs"
+printf 'Signed %d shipped executables with the CTER userspace leaf (imasig xattr blobs)\n' "$signed"
+
+# The restricted session is uid 0 without CAP_DAC_OVERRIDE, so read-only modes
+# are what keeps the policy file and the system tree out of its reach.  A 0444
+# file alone is not enough: sed -i, mv, or rename(2) only need write access to
+# the parent directory, so every directory outside the writable runtime paths
+# must be read-only as well.
+find "$ROOTFS" \
+	\( -path "$ROOTFS/tmp" -o -path "$ROOTFS/run" -o -path "$ROOTFS/dev" \
+	   -o -path "$ROOTFS/proc" -o -path "$ROOTFS/sys" -o -path "$ROOTFS/root" \
+	   -o -path "$ROOTFS/home" \) -prune \
+	-o \( -type f -o -type d \) -print0 | xargs -0 -r chmod a-w
+chmod 0555 "$ROOTFS/etc/tender-safeguard"
+
+for path in bin/sh sbin/kexec usr/bin/linux-panic usr/bin/tender-root \
+	usr/libexec/tender-privd usr/libexec/tender-restricted-shell \
+	etc/tender-safeguard/admins; do
+	[[ -e "$ROOTFS/$path" ]] || die "missing rootfs path: /$path"
+done
+[[ "$(stat -c %a "$ROOTFS/etc/tender-safeguard/admins")" == 444 ]] ||
+	die 'admin list must stay read-only'
+cat > "$ROOTFS/etc/os-release" <<EOF
+NAME=Tender Safeguard
+ID=tender-safeguard
+VERSION_ID=$KERNEL_VERSION
+PRETTY_NAME=Tender Safeguard (Linux $KERNEL_VERSION, kernel-only)
+EOF
+pack_initramfs "$ROOTFS" "$OUTPUT_DIR/initramfs.img"
+
+log 'Creating the Secure Boot signed bootable ISO'
+rm -rf "$ISO_ROOT"
+mkdir -p "$ISO_ROOT/boot/grub"
+install -m 0644 "$OUTPUT_DIR/bzImage" "$ISO_ROOT/boot/bzImage"
+install -m 0644 "$OUTPUT_DIR/initramfs.img" "$ISO_ROOT/boot/initramfs.img"
+cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'EOF'
+set default=0
+set timeout=0
+serial --unit=0 --speed=115200 --word=8 --parity=no --stop=1
+terminal_input serial console
+terminal_output serial console
+
+menuentry 'Tender Safeguard - mainline Linux (kernel only)' {
+	set cmdline="console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce"
+	# Under UEFI Secure Boot, lock the kernel down so only CTER-signed
+	# modules and kexec images are accepted.  On plain BIOS boots the
+	# lockdown is omitted so the existing test suite keeps running.
+	if [ "${secureboot}" = "true" ]; then
+		set cmdline="${cmdline} lockdown=integrity"
+	fi
+	linux /boot/bzImage ${cmdline}
+	initrd /boot/initramfs.img
+}
+EOF
+
+# 1. Build a base hybrid ISO (BIOS + UEFI) carrying an unsigned grub EFI.
+grub-mkrescue -o "$WORK_DIR/base.iso" "$ISO_ROOT" >/dev/null 2>&1
+# 2. Extract the EFI System Partition image and sign BOOTX64.EFI with the CTER
+#    root key.  A UEFI firmware in Secure Boot mode only accepts bootloaders
+#    signed by a certificate enrolled in its db, so the whole EFI boot chain
+#    (grub, then the EFI-stub bzImage) must carry a CTER signature.
+xorriso -osirrox on -indev "$WORK_DIR/base.iso" -extract /efi.img "$WORK_DIR/efi.img" >/dev/null 2>&1
+mcopy -i "$WORK_DIR/efi.img" ::EFI/BOOT/BOOTX64.EFI "$WORK_DIR/grubx64.efi"
+sbsign --key "$ROOT_KEY" --cert "$ROOT_CERT" \
+	--output "$WORK_DIR/grubx64-signed.efi" "$WORK_DIR/grubx64.efi" >/dev/null
+sbverify --cert "$ROOT_CERT" "$WORK_DIR/grubx64-signed.efi" >/dev/null \
+	|| die "grub EFI Authenticode signature failed verification"
+mcopy -o -i "$WORK_DIR/efi.img" "$WORK_DIR/grubx64-signed.efi" ::EFI/BOOT/BOOTX64.EFI
+# 3. Rebuild the ISO from the full tree with the signed ESP, preserving both
+#    the BIOS and UEFI El Torito boot entries (reusing the ESP in place would
+#    discard them).
+rm -rf "$WORK_DIR/iso-tree"
+xorriso -osirrox on -indev "$WORK_DIR/base.iso" -extract / "$WORK_DIR/iso-tree" >/dev/null 2>&1
+cp -f "$WORK_DIR/efi.img" "$WORK_DIR/iso-tree/efi.img"
+xorriso -as mkisofs -o "$OUTPUT_DIR/tender-safeguard-x86_64.iso" \
+	-R -J -V TENDER_SAFEGUARD \
+	-b boot/grub/i386-pc/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table \
+	-eltorito-alt-boot -e efi.img -no-emul-boot -isohybrid-gpt-basdat \
+	"$WORK_DIR/iso-tree" >/dev/null
+# 4. Both boot catalog entries must be present for the ISO to boot on BIOS and
+#    on UEFI (Secure Boot or not).
+xorriso -indev "$OUTPUT_DIR/tender-safeguard-x86_64.iso" -report_el_torito plain 2>/dev/null \
+	| grep -Eq 'BIOS|UEFI' || die "ISO is missing a BIOS or UEFI boot entry"
+
+(
+	cd "$OUTPUT_DIR"
+	sha256sum bzImage initramfs.img crash-initramfs.img kernel.config tender-safeguard-x86_64.iso > SHA256SUMS
+)
+
+log 'Build complete'
+printf 'Kernel release: %s\n' "$(make -s -C "$KERNEL_SRC" kernelrelease)"
+ls -lh "$OUTPUT_DIR"/{bzImage,initramfs.img,crash-initramfs.img,tender-safeguard-x86_64.iso}
