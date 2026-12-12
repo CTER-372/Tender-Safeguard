@@ -1,0 +1,16 @@
+#!/bin/bash
+# HPYC postrm：清理安装时生成的二进制
+set -u
+
+case "${1:-}" in
+remove|purge)
+	systemctl daemon-reload >/dev/null 2>&1 || true
+	rm -rf /usr/lib/hpyc
+	rm -f /run/hpyc/hpyc.sock
+	rmdir /run/hpyc >/dev/null 2>&1 || true
+	if [ "${1:-}" = "purge" ]; then
+		rm -rf /etc/hpyc /var/lib/hpyc /var/log/hpyc
+	fi
+	;;
+esac
+exit 0

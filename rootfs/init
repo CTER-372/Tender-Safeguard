@@ -56,11 +56,23 @@ else
 	echo "linux-panic: crash kernel was not loaded" >&2
 fi
 
+# HPYC starts after the IMA policy and while /init still has full privileges.
+# Its event log, quarantine and SDK socket live under /run/hpyc (tmpfs).
+mkdir -p /run/hpyc/logs /run/hpyc/lib
+/usr/sbin/hpycd -f >/dev/kmsg 2>&1 &
+sleep 1
+if /usr/bin/hpycctl ping >/dev/null 2>&1; then
+	echo "hpycd: ready (kernel sensors + file scanner + SDK)"
+else
+	echo "hpycd: not ready; see dmesg for details" >&2
+fi
+
 # The supervisor keeps the full root token that the interactive session drops.
 /usr/libexec/tender-privd &
 
 echo
-echo "Commands: linux-panic status | tender-root | poweroff -f"
+echo "Commands: hpycctl status | hpycctl events | linux-panic status"
+echo "          tender-root (then: hpycctl scan /tmp | poweroff -f)"
 echo "Mode: restricted root, Ring 0 operations blocked (ID=$(id -u))"
 echo "No desktop or network service is started; no persistent root disk is used."
 echo

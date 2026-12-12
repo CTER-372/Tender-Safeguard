@@ -1,0 +1,4 @@
+obj-m := hpyc_kmod.o
+hpyc_kmod-y := hpyc_main.o hpyc_hooks.o hpyc_scan.o
+
+ccflags-y += -I$(src)/../include

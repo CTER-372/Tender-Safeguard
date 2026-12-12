@@ -1,0 +1,27 @@
+[Unit]
+Description=HPYC Endpoint Security Agent
+Documentation=https://example.invalid/hpyc
+After=network.target
+ConditionPathExists=/etc/hpyc/hpyc.conf
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/hpycd -c /etc/hpyc/hpyc.conf -f
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=10
+LimitNOFILE=65535
+# 需要 root：内核 Generic Netlink 命令带 GENL_ADMIN_PERM
+User=root
+Group=root
+
+# 最小化权限：保留读取 /proc 与 netlink 的能力
+NoNewPrivileges=no
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

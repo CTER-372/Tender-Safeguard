@@ -1,0 +1,21 @@
+Package: hpyc
+Version: 1.1.0
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: Pikachu Code Signer <x12345pinfan@outlook.com>
+Depends: kmod, systemd, libc6
+Recommends: dkms, linux-headers-generic, build-essential
+Description: HPYC endpoint security agent (signed installer)
+ HPYC is a layered Linux host security agent with a kernel sensor and a
+ userspace service.
+ It combines a kernel sensor (ptrace / process_vm / pidfd / /proc/pid/mem
+ interception and memory scanning) with a userspace daemon that provides
+ file scanning, quarantine, integrity checks, real-time inotify monitoring
+ and a JSON/Unix-socket SDK.
+ .
+ The userspace binaries and kernel modules ship pre-built and signed by the
+ publisher; installation requires no private key. When the running kernel
+ does not match the bundled module, DKMS builds a local copy instead.
+ With Secure Boot enabled the bundled MOK certificate must be enrolled
+ before the kernel module can be loaded.

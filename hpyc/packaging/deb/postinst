@@ -1,0 +1,61 @@
+#!/bin/bash
+# HPYC .deb postinst：优先使用已签名的预编译组件，缺失时回退源码编译
+set -e
+
+VERSION="1.1.0"
+SRC="/usr/share/hpyc/src"
+LIB="/usr/lib/hpyc"
+LOG="/var/log/hpyc"
+QDIR="/var/lib/hpyc/quarantine"
+
+echo "[HPYC] 创建运行目录"
+mkdir -p "$LIB" "$LOG" "$QDIR" /run/hpyc
+chmod 0750 "$LOG" "$QDIR" 2>/dev/null || true
+
+if [ -x "$LIB/hpycd" ] && [ -x "$LIB/hpycctl" ]; then
+	echo "[HPYC] 使用已签名的预编译用户态组件"
+	install -d /usr/include/hpyc
+	install -m 0644 "$SRC/sdk/hpyc_sdk.h" /usr/include/hpyc/hpyc_sdk.h
+	if [ -f "$LIB/libhpyc_sdk.a" ]; then
+		install -m 0644 "$LIB/libhpyc_sdk.a" /usr/lib/libhpyc_sdk.a
+	fi
+else
+	if ! command -v gcc >/dev/null 2>&1 || ! command -v make >/dev/null 2>&1; then
+		echo "[HPYC] 错误：缺少 gcc/make，且包内没有预编译组件。" >&2
+		echo "[HPYC] 请先安装 build-essential 后重新配置：sudo apt install -f" >&2
+		exit 1
+	fi
+
+	echo "[HPYC] 构建 SDK"
+	make -C "$SRC/sdk" clean >/dev/null 2>&1 || true
+	make -C "$SRC/sdk"
+
+	echo "[HPYC] 构建 hpycd"
+	make -C "$SRC/src" clean >/dev/null 2>&1 || true
+	make -C "$SRC/src"
+
+	echo "[HPYC] 构建 hpycctl"
+	make -C "$SRC/cli" clean >/dev/null 2>&1 || true
+	make -C "$SRC/cli"
+
+	install -m 0755 "$SRC/src/hpycd" "$LIB/hpycd"
+	install -m 0755 "$SRC/cli/hpycctl" "$LIB/hpycctl"
+	make -C "$SRC/sdk" install
+
+	echo "[HPYC] 清理构建中间文件"
+	make -C "$SRC/src" clean >/dev/null 2>&1 || true
+	make -C "$SRC/cli" clean >/dev/null 2>&1 || true
+	make -C "$SRC/sdk" clean >/dev/null 2>&1 || true
+fi
+
+echo "[HPYC] 构建内核模块（失败不影响用户态运行）"
+"$LIB/build-kmod.sh" || true
+
+systemctl daemon-reload >/dev/null 2>&1 || true
+systemctl enable hpycd.service >/dev/null 2>&1 || true
+systemctl restart hpycd.service >/dev/null 2>&1 || true
+
+echo "[HPYC] 安装完成"
+echo "[HPYC]   查看状态: hpycctl status"
+echo "[HPYC]   若内核模块未加载: sudo hpyc-build-kmod"
+exit 0

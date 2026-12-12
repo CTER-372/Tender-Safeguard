@@ -136,9 +136,21 @@ def main():
         bufsize=0,
     )
     try:
-        wait_for(process, "Commands: linux-panic status", 120)
+        wait_for(process, "hpycd: ready", 120)
         wait_for(process, "restricted# ", 20)
         print("\nPASS: mainline kernel booted into a restricted shell")
+
+        send(process, "hpycctl status")
+        status = wait_pattern(process, rb'\{"ok":true.*"kernel":true.*"rules":\d+', 20)
+        if b'"mode":"enforce"' not in status.group(0):
+            raise RuntimeError("HPYC is not in enforce mode")
+        print("PASS: HPYC daemon, built-in kernel control plane and rules are active")
+
+        send(process, "hpycctl scan /tmp")
+        denied = wait_pattern(process, rb'\{"ok":false[^}]*\}', 15)
+        if b'tender-root' not in denied.group(0):
+            raise RuntimeError("unexpected HPYC denial response")
+        print("PASS: restricted HPYC queries are allowed but management scans are denied")
 
         send(process, "linux-panic status")
         wait_for(process, "READY=yes", 20)
@@ -179,6 +191,10 @@ def main():
                       "/proc/self/status")
         wait_for(process, "FULL_OK_STEP3", 15)
         print("PASS: tender-root granted a full root session to the administrator")
+
+        send(process, "hpycctl scan /tmp")
+        wait_pattern(process, rb'\{"ok":true[^}]*"scanned":\d+[^}]*\}', 30)
+        print("PASS: full-root HPYC management scan is allowed")
 
         # 4. A non-administrator account is refused by the same command.
         send(process, "chpst -u guest tender-root; echo DENY_RC=$?")

@@ -1,0 +1,3 @@
+obj-m += hpyc_hv_probe.o
+obj-m += hpyc_hv_vmm.o
+hpyc_hv_vmm-y := hpyc_hv_vmm_main.o hpyc_hv_ept.o hpyc_hv_vmx.o hpyc_hv_exit.o

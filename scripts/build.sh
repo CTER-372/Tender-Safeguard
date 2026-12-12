@@ -153,6 +153,34 @@ extract "linux-$KERNEL_VERSION.tar.gz" "$KERNEL_SRC" Makefile
 extract "busybox-$BUSYBOX_VERSION.tar.bz2" "$BUSYBOX_SRC" Makefile
 extract "kexec-tools-$KEXEC_VERSION.tar.xz" "$KEXEC_SRC" Makefile.in
 extract "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" "$PANIC_SRC" crash/crash_init.c
+
+# HPYC's non-HV sensor is compiled into the kernel image.  The source stays
+# in hpyc/kmod and is copied into an ephemeral kernel build tree here, so a
+# clean mainline tarball remains sufficient to reproduce the build.
+HPYC_KERNEL_DIR="$KERNEL_SRC/drivers/hpyc"
+mkdir -p "$HPYC_KERNEL_DIR/include"
+cp "$ROOT/hpyc/kmod/hpyc_main.c" "$ROOT/hpyc/kmod/hpyc_hooks.c" \
+	"$ROOT/hpyc/kmod/hpyc_scan.c" "$ROOT/hpyc/kmod/hpyc_kmod.h" \
+	"$HPYC_KERNEL_DIR/"
+cp "$ROOT/hpyc/include/hpyc_proto.h" "$HPYC_KERNEL_DIR/include/"
+cat > "$HPYC_KERNEL_DIR/Kconfig" <<'EOF'
+config HPYC_KMOD
+	bool "HPYC endpoint security sensors (built-in)"
+	depends on NET && KPROBES
+	help
+	  Generic Netlink control plane and syscall sensors for HPYC.
+	  This is the non-hypervisor part of HPYC.
+EOF
+cat > "$HPYC_KERNEL_DIR/Makefile" <<'EOF'
+obj-$(CONFIG_HPYC_KMOD) += hpyc_kmod.o
+hpyc_kmod-y := hpyc_main.o hpyc_hooks.o hpyc_scan.o
+ccflags-y += -I$(src)/include
+EOF
+grep -q 'source "drivers/hpyc/Kconfig"' "$KERNEL_SRC/drivers/Kconfig" ||
+	printf '\nsource "drivers/hpyc/Kconfig"\n' >> "$KERNEL_SRC/drivers/Kconfig"
+grep -q 'obj-$(CONFIG_HPYC_KMOD)' "$KERNEL_SRC/drivers/Makefile" ||
+	printf 'obj-$(CONFIG_HPYC_KMOD) += hpyc/\n' >> "$KERNEL_SRC/drivers/Makefile"
+
 if [[ ! -f "$PANIC_SRC/.tender-safeguard-patched" ]]; then
 	patch -d "$PANIC_SRC" -p1 < "$ROOT/patches/linux-panic-crash-init.patch"
 	touch "$PANIC_SRC/.tender-safeguard-patched"
@@ -167,7 +195,8 @@ make -C "$KERNEL_SRC" defconfig >/dev/null
 	make olddefconfig >/dev/null
 )
 for option in KEXEC CRASH_DUMP PROC_VMCORE BLK_DEV_INITRD DEVTMPFS IKCONFIG_PROC \
-	MAGIC_SYSRQ SERIAL_8250_CONSOLE VT_CONSOLE DRM_SIMPLEDRM PSTORE; do
+	MAGIC_SYSRQ SERIAL_8250_CONSOLE VT_CONSOLE DRM_SIMPLEDRM PSTORE \
+	NET KPROBES KRETPROBES HPYC_KMOD; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
 # Consumer tuning: enforce that the optimisations survived olddefconfig.
@@ -193,7 +222,7 @@ grep -qE '^CONFIG_SYSTEM_TRUSTED_KEYS=".+"$' "$KERNEL_SRC/.config" \
 	|| die "CONFIG_SYSTEM_TRUSTED_KEYS was not set"
 grep -q '^# CONFIG_MODULES is not set$' "$KERNEL_SRC/.config" \
 	|| die "CONFIG_MODULES must stay off (drivers are built-in; certs are anchors)"
-for option in SLUB_DEBUG FTRACE KPROBES UPROBES FPROBE NET_9P NETCONSOLE CC_OPTIMIZE_FOR_SIZE; do
+for option in SLUB_DEBUG FTRACE UPROBES FPROBE NET_9P NETCONSOLE CC_OPTIMIZE_FOR_SIZE; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" &&
 		die "kernel option is still active: CONFIG_$option"
 done
@@ -251,6 +280,24 @@ for program in tender-restricted-shell tender-privd tender-root xset; do
 		-o "$PRIV_BIN/$program" "$ROOT/src/$program.c"
 done
 
+log 'Building HPYC userspace and SDK (non-HV)'
+HPYC_SRC="$WORK_DIR/hpyc"
+rm -rf "$HPYC_SRC"
+mkdir -p "$HPYC_SRC"
+cp -a "$ROOT/hpyc/src" "$ROOT/hpyc/cli" "$ROOT/hpyc/sdk" \
+	"$ROOT/hpyc/include" "$ROOT/hpyc/config" "$ROOT/hpyc/rules" \
+	"$ROOT/hpyc/LICENSE" "$HPYC_SRC/"
+HPYC_CFLAGS='-O2 -Os -Wall -Wextra -std=c11 -D_GNU_SOURCE -pthread -static'
+make -C "$HPYC_SRC/sdk" clean >/dev/null
+make -C "$HPYC_SRC/sdk" -j"$JOBS" \
+	CFLAGS='-O2 -Os -Wall -Wextra -std=c11 -static' all >/dev/null
+make -C "$HPYC_SRC/src" clean >/dev/null
+make -C "$HPYC_SRC/src" -j"$JOBS" CFLAGS="$HPYC_CFLAGS" \
+	LDFLAGS='-static -pthread' hpycd >/dev/null
+make -C "$HPYC_SRC/cli" clean >/dev/null
+make -C "$HPYC_SRC/cli" -j"$JOBS" \
+	CFLAGS='-O2 -Os -Wall -Wextra -std=c11 -D_GNU_SOURCE -static' hpycctl >/dev/null
+
 log 'Assembling the command-line root filesystem'
 rm -rf "$ROOTFS"
 make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install >/dev/null
@@ -263,6 +310,21 @@ install -m 0755 "$PRIV_BIN/tender-restricted-shell" "$ROOTFS/usr/libexec/tender-
 install -m 0755 "$PRIV_BIN/tender-privd" "$ROOTFS/usr/libexec/tender-privd"
 install -m 0755 "$PRIV_BIN/tender-root" "$ROOTFS/usr/bin/tender-root"
 install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
+install -m 0755 "$HPYC_SRC/src/hpycd" "$ROOTFS/usr/sbin/hpycd"
+install -m 0755 "$HPYC_SRC/cli/hpycctl" "$ROOTFS/usr/bin/hpycctl"
+install -m 0755 "$HPYC_SRC/sdk/example_client" "$ROOTFS/usr/bin/hpyc-sdk-example"
+mkdir -p "$ROOTFS/etc/hpyc/rules" "$ROOTFS/usr/include/hpyc" "$ROOTFS/usr/lib"
+mkdir -p "$ROOTFS/var/log" "$ROOTFS/var/lib"
+ln -s /run/hpyc/logs "$ROOTFS/var/log/hpyc"
+ln -s /run/hpyc/lib "$ROOTFS/var/lib/hpyc"
+install -m 0644 "$ROOT/hpyc/config/hpyc.conf" "$ROOTFS/etc/hpyc/hpyc.conf"
+install -m 0644 "$ROOT/hpyc/rules/default.rules" "$ROOTFS/etc/hpyc/rules/default.rules"
+# The main config points at this stable rules path.
+ln -s rules/default.rules "$ROOTFS/etc/hpyc/rules.hpyc"
+install -m 0644 "$HPYC_SRC/sdk/hpyc_sdk.h" "$ROOTFS/usr/include/hpyc/hpyc_sdk.h"
+install -m 0644 "$HPYC_SRC/include/hpyc_proto.h" "$ROOTFS/usr/include/hpyc/hpyc_proto.h"
+install -m 0644 "$HPYC_SRC/sdk/libhpyc_sdk.a" "$ROOTFS/usr/lib/libhpyc_sdk.a"
+install -m 0644 "$ROOT/hpyc/LICENSE" "$ROOTFS/usr/share/licenses/HPYC-LICENSE"
 install -m 0644 "$OUTPUT_DIR/bzImage" "$ROOTFS/boot/bzImage"
 install -m 0644 "$OUTPUT_DIR/crash-initramfs.img" "$ROOTFS/boot/crash-initramfs.img"
 install -m 0644 "$PANIC_SRC/crash/crash_init.c" "$ROOTFS/usr/src/linux-panic/crash_init.c"
@@ -344,6 +406,9 @@ find "$ROOTFS" \
 chmod 0555 "$ROOTFS/etc/tender-safeguard"
 
 for path in bin/sh sbin/kexec usr/bin/linux-panic usr/bin/tender-root \
+	usr/sbin/hpycd usr/bin/hpycctl usr/bin/hpyc-sdk-example \
+	etc/hpyc/hpyc.conf etc/hpyc/rules.hpyc usr/lib/libhpyc_sdk.a \
+	usr/include/hpyc/hpyc_sdk.h \
 	usr/libexec/tender-privd usr/libexec/tender-restricted-shell \
 	etc/tender-safeguard/admins; do
 	[[ -e "$ROOTFS/$path" ]] || die "missing rootfs path: /$path"

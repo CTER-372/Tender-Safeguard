@@ -106,9 +106,14 @@ CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
 # kernel text, per-allocation checks in the SLUB fast path, and memory.
 # CONFIG_SLUB_DEBUG is not set
 # CONFIG_FTRACE is not set
-# CONFIG_KPROBES is not set
 # CONFIG_UPROBES is not set
 # CONFIG_FPROBE is not set
+
+# HPYC's built-in syscall sensors use kprobes/kretprobes.  This does not enable
+# loadable modules: CONFIG_MODULES remains disabled above.
+CONFIG_KPROBES=y
+CONFIG_KRETPROBES=y
+CONFIG_HPYC_KMOD=y
 
 # Features that only make sense on servers, hypervisor hosts, or lab setups
 # CONFIG_NET_9P is not set

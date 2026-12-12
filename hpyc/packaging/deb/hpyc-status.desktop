@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=HPYC Status
+Comment=查看 HPYC 主机安全 Agent 状态
+Exec=/usr/lib/hpyc/status-ui.sh
+Terminal=true
+Icon=security-high
+Categories=System;Security;
+Keywords=hpyc;security;antivirus;

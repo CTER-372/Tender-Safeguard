@@ -1,0 +1,70 @@
+# ===== 敏感材料：私钥、证书包、含私钥的源码包（绝不入库）=====
+*.key
+*.pem
+*.pfx
+*.p12
+*.p8
+dist/hpyc-build-src-*.tar.gz
+dist/lace-build-src-*.tar.gz
+
+# 保留公钥证书（覆盖上面 *.pem 的误伤）
+!packaging/signing/*.crt
+!packaging/signing/*.der
+
+# ===== 构建产物 =====
+*.o
+*.ko
+*.ko.*
+*.mod
+*.mod.c
+*.a
+*.so
+*.dwo
+*.dSYM
+.*.cmd
+*.symvers
+Module.symvers
+modules.order
+.tmp_versions/
+
+# 构建机生成的预签名模块（可由源码重建，不入库）
+packaging/prebuilt/
+
+# 编译出的用户态二进制（随 deb 分发，不在源码树保留）
+src/hpycd
+cli/hpycctl
+cli/example_client
+sdk/example_client
+
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# ===== 已签名安装包（保留在 dist/，但排除同名源码包与临时文件）=====
+# hpyc_1.1.0_amd64.deb / .p7s / .sha256 保留
+dist/*.tmp
+dist/*.tar
+
+# ===== 编辑器 / IDE / AI 工具 =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.trae/
+.claude/
+.copilot/
+
+# ===== 操作系统 =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ===== 日志 / 临时 =====
+*.log
+*.log.*
+*.tmp
+*.bak

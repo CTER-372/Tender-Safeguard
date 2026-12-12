@@ -4,6 +4,8 @@
 
 集成 [CTER-372/Linux-panic-config](https://github.com/CTER-372/Linux-panic-config) 的 **linux-panic 2.0.0**（GPL-2.0-only，固定提交 `c62644f67e92f87613961fa93fcc3aa6efe472e2`）。正常内核启动后自动通过 kexec 预载崩溃内核；发生 panic 时，崩溃内核使用独立 initramfs 显示蓝屏并停机。`patches/linux-panic-crash-init.patch` 修复了上游标题居中时空格填充的越界读取。
 
+同时集成 [CTER-372/HPYC](https://github.com/CTER-372/HPYC) 的非虚拟化能力（上游提交 `37cb3b6d484e9409a9b0d01eb8488899fc9c0d76`）：内建 syscall/进程与内存访问传感器、Generic Netlink 控制面、文件/内存扫描、完整性巡检、隔离、事件日志、`hpycctl` 和 C SDK。**HV/EPT/VMX 虚拟化部分未构建、未接入 ISO、未启动**（`hpyc/hv` 仅作为上游源码快照保留）。
+
 > **授权备注**：linux-panic 2.0.0 已获得完整授权，可以完整版本内置载入本发行版。
 
 ## 构建
@@ -50,6 +52,33 @@ tender-root        # 打开临时完整 root 会话，exit 返回
 
 `READY=yes` 表示 kexec、崩溃内存、崩溃 initramfs 和预载状态均正常。
 
+### HPYC 使用
+
+`hpycd` 在 IMA 策略加载后以完整 root 启动，内核传感器直接内建，不需要也不能执行 `modprobe`/`insmod`。
+
+受限会话可直接查询：
+
+```sh
+hpycctl status
+hpycctl ping
+hpycctl version
+hpycctl events 20
+hpycctl quarantine list
+```
+
+扫描、保护进程、内存搜索、模式切换、规则重载以及隔离恢复/删除属于管理操作，需先进入完整 root：
+
+```sh
+tender-root
+hpycctl scan /tmp
+hpycctl protect /usr/sbin/hpycd
+hpycctl mode enforce
+hpycctl reload
+exit
+```
+
+HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件位于 `/run/hpyc`（内存 tmpfs），重启后清空；只读配置与规则位于 `/etc/hpyc/`。C SDK 静态库、头文件和示例分别安装在 `/usr/lib/libhpyc_sdk.a`、`/usr/include/hpyc/` 与 `/usr/bin/hpyc-sdk-example`。HPYC 的 `hv*` 命令和 VMX/EPT 模块不属于本发行版。
+
 ## 内核优化
 
 配置以 `x86_64_defconfig` 为基线，由 `config/kernel.fragment` 覆盖，全部关键项在 `scripts/build.sh` 中做构建期断言——kconfig 静默丢弃任何一项都会直接构建失败。
@@ -70,7 +99,7 @@ tender-root        # 打开临时完整 root 会话，exit 返回
 | --- | --- | --- |
 | 压缩交换缓存 | `ZSWAP` + `ZSWAP_DEFAULT_ON` + lz4 | 换出的页先在内存里压缩，减少低内存机器的磁盘往返 |
 | 分配器调试 | `SLUB_DEBUG` 关闭 | 去掉每次分配的调试校验与 `STACKDEPOT` 追踪开销 |
-| 跟踪设施 | `FTRACE`、`KPROBES`、`UPROBES`、`FPROBE` 关闭 | 普通用户用不到，且占用内核 text 与内存 |
+| 跟踪设施 | `FTRACE`、`UPROBES`、`FPROBE` 关闭；`KPROBES` 仅供 HPYC 内建传感器使用 | 保留 HPYC 必需的 syscall 探针，不开放其他跟踪设施；`CONFIG_MODULES` 仍关闭 |
 
 **移除的个人电脑不需要的功能**：`NET_9P`/`9P_FS`（虚拟机共享目录）、`NETCONSOLE`（服务器远程内核日志）。
 
