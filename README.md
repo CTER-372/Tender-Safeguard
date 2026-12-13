@@ -1,8 +1,8 @@
 # Tender Safeguard
 
-基于 Linux 主线 **7.4-rc6** 的 x86_64 最小发行版，当前仅包含内核与命令行早期用户空间，不包含桌面或 systemd，不启动网络服务，也不使用持久化根分区。
+基于 Linux 主线 **7.4-rc6** 的 x86_64 最小发行版，包含命令行与轻量 X11/Openbox 桌面，不运行 systemd，不启动网络服务，也不使用持久化根分区。
 
-集成 [CTER-372/Linux-panic-config](https://github.com/CTER-372/Linux-panic-config) 的 **linux-panic 2.0.0**（GPL-2.0-only，固定提交 `c62644f67e92f87613961fa93fcc3aa6efe472e2`）。正常内核启动后自动通过 kexec 预载崩溃内核；发生 panic 时，崩溃内核使用独立 initramfs 显示蓝屏并停机。`patches/linux-panic-crash-init.patch` 修复了上游标题居中时空格填充的越界读取。
+集成 [CTER-372/Linux-panic-config](https://github.com/CTER-372/Linux-panic-config) 的 **linux-panic 2.0.0**（GPL-2.0-only，固定提交 `c62644f67e92f87613961fa93fcc3aa6efe472e2`）。正常内核启动后自动通过 kexec 预载崩溃内核；发生 panic 时，崩溃内核使用独立 initramfs 显示并保持蓝屏。`patches/linux-panic-crash-init.patch` 修复了上游标题居中时空格填充的越界读取。
 
 同时集成 [CTER-372/HPYC](https://github.com/CTER-372/HPYC) 的非虚拟化能力（上游提交 `37cb3b6d484e9409a9b0d01eb8488899fc9c0d76`）：内建 syscall/进程与内存访问传感器、Generic Netlink 控制面、文件/内存扫描、完整性巡检、隔离、事件日志、`hpycctl` 和 C SDK。**HV/EPT/VMX 虚拟化部分未构建、未接入 ISO、未启动**（`hpyc/hv` 仅作为上游源码快照保留）。
 
@@ -10,24 +10,29 @@
 
 ## 构建
 
-需要 GCC、GNU Make、bc、bison、flex、libelf、OpenSSL 开发头文件、cpio、GRUB PC、xorriso 和 curl。在 Debian/Ubuntu 上可安装：
+需要 GCC、GNU Make、bc、bison、flex、libelf、OpenSSL 开发头文件、cpio、GRUB、xorriso、mtools、dosfstools、sbsigntool 和 curl。在 Debian/Ubuntu 上可安装：
 
 ```sh
 apt-get update
 apt-get install -y build-essential bc bison flex libelf-dev libssl-dev \
-  cpio gzip bzip2 xz-utils patch grub-pc-bin grub-common xorriso curl ca-certificates
+  cpio gzip bzip2 xz-utils patch grub-pc-bin grub-common xorriso curl \
+  ca-certificates mtools dosfstools sbsigntool
 make
 ```
 
-源码缓存和中间构建目录默认位于 `/tmp/tender-safeguard-cache` 与 `/tmp/tender-safeguard-build`。所有下载均固定版本并校验 SHA-256。
+xterm 构建所需的 X11/utempter 开发包由构建脚本自动安装。桌面依赖闭包固定在 `config/desktop-packages.txt`；需要从 `config/desktop-roots.txt` 重新解析时使用 `DESKTOP_REFRESH=1 make`，刷新后应重新完整构建和测试。
+
+源码缓存和中间构建目录默认位于 `/tmp/tender-safeguard-cache` 与 `/tmp/tender-safeguard-build`。上游源码及 shim/GRUB 引导包固定版本并校验 SHA-256；桌面 deb 依赖固定为 `config/desktop-packages.txt` 中的版本，并由 APT 仓库签名验证。
 
 构建产物位于 `dist/`：
 
-- `bzImage`：主线 Linux 内核，kexec、pstore、VGA、simpledrm 和串口支持均内置；
-- `initramfs.img`：静态 BusyBox、kexec-tools 与自动预载 `/init`；
+- `bzImage`：主线 Linux 内核，kexec、pstore、VGA、simpledrm、VMware 虚拟设备和串口支持均内置；
+- `initramfs.img`：BusyBox、kexec-tools、X11/Openbox、xterm、VMware Tools、vmwgfx 模块与自动启动 `/init`；
 - `crash-initramfs.img`：上游 `crash_init.c` 静态编译的蓝屏环境；
-- `tender-safeguard-x86_64.iso`：BIOS 可启动 ISO；
+- `tender-safeguard-x86_64.iso`：BIOS 与 UEFI 可启动 ISO，UEFI 引导链使用 Microsoft 签名 shim 和 CTER 签名 GRUB；
 - `kernel.config` 与 `SHA256SUMS`：实际内核配置和产物校验值。
+
+`initramfs.img`（约 115 MB）和 `tender-safeguard-x86_64.iso`（约 139 MB）超过 GitHub 单文件 100 MB 限制，因此不纳入 Git；它们由 `make` 在本地生成，需要分发时作为 Release 附件上传。其余产物仍随仓库跟踪。
 
 ## 启动
 
@@ -43,18 +48,32 @@ make run
 make run-iso
 ```
 
-默认分配 1536 MiB 内存，其中启动参数 `crashkernel=512M` 为崩溃内核预留 512 MiB。可通过 `MEMORY=2G CPUS=2 make run` 调整。启动后为受限 root 命令行，无密码，所有修改仅保存在内存中。QEMU 串口模式下可按 `Ctrl-a` 后按 `x` 退出。
+默认分配 1536 MiB 内存，其中启动参数 `crashkernel=512M` 为崩溃内核预留 512 MiB。可通过 `MEMORY=2G CPUS=2 make run` 调整。`make run` 默认使用 `desktop=0` 进入文本控制台；ISO 首项在 VMware 中自动启动桌面，其他环境可用 `desktop=1` 强制启用。所有修改仅保存在内存中。QEMU 串口模式下可按 `Ctrl-a` 后按 `x` 退出。
 
 ```sh
 linux-panic status
 tender-root        # 打开临时完整 root 会话，exit 返回
+tender-root -c 'hpycctl scan /tmp'  # 执行一次提权命令并转发输出/状态码
+tender-desktop-toggle               # 在文本控制台启动桌面
 ```
+
+桌面提供 Openbox 右键菜单、tint2 任务栏、xterm 和电源操作；选择“文本控制台”会关闭 Xorg 及桌面客户端。VMware 客户机启动 `VGAuthService`、`vmtoolsd`、vmblock FUSE 与桌面 `vmware-user`，用于分辨率自适应、剪贴板、拖放和主机集成；这些功能仍需在真实 VMware 主机上验证。
 
 `READY=yes` 表示 kexec、崩溃内存、崩溃 initramfs 和预载状态均正常。
 
+### 程序与驱动签名策略
+
+四张 CTER 证书保留在内核信任根中，用于标识和验证本项目的引导链、内核模块及用户态程序，但**不是默认运行白名单**：
+
+- 默认启动为 `ima_appraise=log`，不加载要求 `imasig` 的 IMA 评估规则；其他签名、未签名及第三方用户程序默认可以运行。
+- 高安全模式的签名清单覆盖可执行文件和 ELF 共享库，避免动态链接程序因 `MMAP_CHECK` 缺少库签名而无法启动。
+- `CONFIG_MODULE_SIG_FORCE` 关闭，且没有内置签名强制 IMA 策略；普通第三方模块通过正常 ELF、 vermagic 和模块检查后可以加载、卸载。
+- UEFI Secure Boot 验证 CTER 引导链，但不会仅因 Secure Boot 把普通用户程序或模块限制为 CTER 签名。
+- 只有独立的 **High security** 启动项同时传入 `ima_appraise=enforce tender_ima=enforce desktop=0`，才加载原有的 BPRM/MMAP 签名评估规则。需要更严格的内核锁定时，也可由管理员显式启用相应 lockdown 策略。
+
 ### HPYC 使用
 
-`hpycd` 在 IMA 策略加载后以完整 root 启动，内核传感器直接内建，不需要也不能执行 `modprobe`/`insmod`。
+`hpycd` 在 IMA 策略处理后以完整 root 启动，其内核传感器直接内建，自身不需要执行 `modprobe`/`insmod`。
 
 受限会话可直接查询：
 
@@ -99,7 +118,7 @@ HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件
 | --- | --- | --- |
 | 压缩交换缓存 | `ZSWAP` + `ZSWAP_DEFAULT_ON` + lz4 | 换出的页先在内存里压缩，减少低内存机器的磁盘往返 |
 | 分配器调试 | `SLUB_DEBUG` 关闭 | 去掉每次分配的调试校验与 `STACKDEPOT` 追踪开销 |
-| 跟踪设施 | `FTRACE`、`UPROBES`、`FPROBE` 关闭；`KPROBES` 仅供 HPYC 内建传感器使用 | 保留 HPYC 必需的 syscall 探针，不开放其他跟踪设施；`CONFIG_MODULES` 仍关闭 |
+| 跟踪设施 | `FTRACE`、`UPROBES`、`FPROBE` 关闭；`KPROBES` 仅供 HPYC 内建传感器使用 | 保留 HPYC 必需的 syscall 探针，不开放其他跟踪设施；可加载模块保留，但不强制 CTER 签名 |
 
 **移除的个人电脑不需要的功能**：`NET_9P`/`9P_FS`（虚拟机共享目录）、`NETCONSOLE`（服务器远程内核日志）。
 
@@ -124,13 +143,14 @@ HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件
 - `tender-restricted-shell` 会清空 ambient、inheritable、permitted、effective，并清空 **bounding set**、锁定 `SECBIT_NOROOT`。仅清空 capability 集不够——实验表明 uid 0 在 `execve(2)` 时会按 bounding set 重新获得全部能力，因此必须同时清空 bounding set。
 - 结果是 `mount`、`kexec`、`reboot`/`poweroff`、`insmod`、`/dev/mem`、`ptrace`、改时间、BPF 等所有 Ring 0 入口在该进程树中返回 `EPERM`，且无法通过 setuid 程序恢复。
 - 受限 root 没有 `CAP_DAC_OVERRIDE`，因此系统目录在构建时统一去掉写权限（`/`、`/etc`、`/boot`、`/usr` 等为只读），只有 `/tmp`、`/run`、`/dev`、`/root`、`/home` 可写。否则 `sed -i`、`mv`、`rename(2)` 只要目录可写就能替换只读文件。
+- `/tmp/.X11-unix`、`/tmp/VMwareDnD`、`/run/lock` 和 `/run/user/0` 由 `/init` 在丢弃能力前创建；桌面启动时拒绝符号链接、非目录或非 root 所有的运行路径。提权会话锁同样由 `/init` 预建为 root-only，`tender-privd` 拒绝非普通文件、非 root 属主或符号链接锁。构建还会移除发行版程序的 setuid/setgid 位，避免额外的身份切换入口。
 - 启动时的 `linux-panic load` 在丢弃能力之前完成，所以崩溃内核预载不受影响；之后 `linux-panic load/unload` 与 `poweroff` 需要先 `tender-root`。
 
 完整 root 令牌由开机时以完整能力启动的常驻进程 `tender-privd` 保留（它不执行用户输入），只在下列条件全部满足时临时交出：
 
 1. 请求方通过 `/run/tender-root.sock` 连接，`SO_PEERCRED` 给出的 uid 列在 `/etc/tender-safeguard/admins` 中（默认仅 `root`，只读 `0444`）；其他账户可以发起请求，但一律被拒绝；
-2. 校验通过后，`tender-privd` 在控制台前台启动**一个**全能力 `sh`，提示符为 `full-root# `；
-3. 该会话执行 `exit` 后自动结束，控制台回到受限 shell，`tender-root` 以同样的状态码返回。
+2. 校验通过后，`tender-privd` 启动**一个**全能力 `sh`：无参数时为交互式 root 会话，`-c COMMAND` 时只执行指定命令；除 `SO_PEERCRED` 外，还通过 pidfd 核对 real/effective/saved/fs UID，setuid 程序造成的混合身份不能获得提权；
+3. 交互会话执行 `exit` 或一次性命令结束后，权限移交结束，`tender-root` 转发子进程退出状态。一次性命令的 stdin 与 stdout/stderr 分别传递：输出可连接终端、管道或普通文件，TTY stdin 会被保留，只有非终端 stdin 使用 `/dev/null`。
 
 `guest`（uid 1000）不在名单中，任何提升请求都会被拒绝。授予与拒绝都会写入 `/dev/kmsg`，并实时出现在控制台上；由于默认开启 `SECURITY_DMESG_RESTRICT`，完整历史需要在 `tender-root` 会话内查看：
 
@@ -149,6 +169,15 @@ dmesg | grep tender-root
 make test
 ```
 
-测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
+测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落、默认策略允许未签名脚本和 ELF，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
 
-注意：测试会故意使虚拟机崩溃，但不会影响宿主机。实体机启动前应确认固件 framebuffer、显卡和 crashkernel 内存布局兼容，并先保留可恢复介质。
+```sh
+make test-modules        # 额外验证剥离签名并改名的第三方 .ko 可加载/卸载
+make test-high-security  # 验证显式高安全模式仍拒绝未签名程序
+make test-desktop        # 验证 Xorg/Openbox/xterm、HPYC 提权扫描和退出清理
+make test-uefi           # 验证 Secure Boot 正负路径及默认非白名单策略
+```
+
+`make test-desktop` 会重新打包仅用于自动化的临时测试 initramfs，以提供诊断串口 shell；该镜像不会写入 `dist/initramfs.img`。测试日志与桌面截图保存在 `dist/`。
+
+注意：测试会故意使虚拟机崩溃，但不会影响宿主机。实体机启动前应确认固件 framebuffer、显卡和 crashkernel 内存布局兼容，并先保留可恢复介质。真实 VMware 的剪贴板、拖放、共享文件夹、分辨率自适应和宿主机电源操作仍需在 VMware 主机上验证。

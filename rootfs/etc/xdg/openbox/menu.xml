@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="Tender Safeguard">
+    <item label="Terminal"><action name="Execute"><command>xterm -fa Monospace -fs 10</command></action></item>
+    <item label="Full-root terminal (admin)"><action name="Execute"><command>xterm -fa Monospace -fs 10 -e tender-root</command></action></item>
+    <separator/>
+    <item label="HPYC status"><action name="Execute"><command>xterm -geometry 110x28 -e sh -c 'hpycctl status; hpycctl events 20; echo; exec sh'</command></action></item>
+    <item label="HPYC scan /tmp (admin)"><action name="Execute"><command>xterm -geometry 100x24 -e sh -c 'tender-root -c "hpycctl scan /tmp"; echo; exec sh'</command></action></item>
+    <item label="Crash kernel status"><action name="Execute"><command>xterm -geometry 100x24 -e sh -c 'linux-panic status; echo; exec sh'</command></action></item>
+    <separator/>
+    <item label="Text console"><action name="Execute"><command>openbox --exit</command></action></item>
+    <item label="Power off (admin)"><action name="Execute"><command>xterm -geometry 90x20 -e sh -c 'tender-root -c "poweroff -f"; echo; echo "Power off failed; press Enter"; read answer'</command></action></item>
+    <item label="Restart (admin)"><action name="Execute"><command>xterm -geometry 90x20 -e sh -c 'tender-root -c "reboot -f"; echo; echo "Restart failed; press Enter"; read answer'</command></action></item>
+  </menu>
+</openbox_menu>

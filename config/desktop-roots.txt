@@ -1,0 +1,13 @@
+xserver-xorg-core
+xserver-xorg-video-fbdev
+xserver-xorg-input-mouse
+xserver-xorg-input-kbd
+xserver-xorg-input-libinput
+x11-xserver-utils
+xauth
+xterm
+openbox
+tint2
+fonts-dejavu-core
+open-vm-tools
+open-vm-tools-desktop

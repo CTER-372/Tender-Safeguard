@@ -1,0 +1,114 @@
+#!/bin/sh
+# Minimal X11 session.  Xorg and all ordinary desktop clients run after the
+# capability bounding set has been cleared.  Privileged operations go through
+# tender-privd; /init has already started system services and loaded modules.
+export DISPLAY=:0
+export XAUTHORITY=/run/user/0/Xauthority
+export XDG_RUNTIME_DIR=/run/user/0
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/0/bus
+export DESKTOP_SESSION=tender
+export XDG_CURRENT_DESKTOP=TenderOpenbox
+export LANG=C.UTF-8
+export LC_ALL=C
+for directory in "$XDG_RUNTIME_DIR" /tmp/.X11-unix /tmp/VMwareDnD; do
+	if [ -L "$directory" ] || [ ! -d "$directory" ] ||
+	   [ "$(stat -c %u "$directory" 2>/dev/null)" != 0 ]; then
+		echo "desktop: unsafe or missing runtime directory: $directory" >&2
+		exit 1
+	fi
+done
+chmod 0700 "$XDG_RUNTIME_DIR"
+rm -f "$XAUTHORITY"
+touch "$XAUTHORITY"
+chmod 0600 "$XAUTHORITY"
+if command -v xauth >/dev/null 2>&1; then
+	cookie="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+	xauth -f "$XAUTHORITY" add :0 . "$cookie" 2>/dev/null || true
+fi
+
+# The base system intentionally has no persistent machine-id.
+[ -s /etc/machine-id ] || printf 'tender-safeguard-live\n' > /etc/machine-id 2>/dev/null || true
+
+# A private session bus is needed by some GTK/VMware desktop plugins.  Do not
+# use dbus-run-session here: its shell wrapper would wait for the whole X
+# session and make cleanup/exit accounting unnecessarily complicated.
+if [ -x /usr/bin/dbus-daemon ] && [ ! -S "$XDG_RUNTIME_DIR/bus" ]; then
+	dbus-daemon --session --fork --nopidfile \
+		--address="unix:path=$XDG_RUNTIME_DIR/bus" \
+		>/run/dbus-session.log 2>&1 || true
+fi
+
+XPID=
+if [ ! -e /tmp/.X11-unix/X0 ]; then
+	rm -f /tmp/.X0-lock /tmp/.X11-unix/X0
+	Xorg :0 -auth "$XAUTHORITY" -config /etc/X11/tender-xorg.conf \
+		-logfile /run/Xorg.0.log -nolisten tcp -novtswitch -sharevts vt7 \
+		>/run/Xorg.log 2>&1 &
+	XPID=$!
+	i=0
+	while [ ! -e /tmp/.X11-unix/X0 ] && [ "$i" -lt 50 ]; do
+		if ! kill -0 "$XPID" 2>/dev/null; then
+			echo "desktop: Xorg failed; see /run/Xorg.0.log" >&2
+			cat /run/Xorg.log >&2 2>/dev/null || true
+			exit 1
+		fi
+		i=$((i + 1))
+		sleep 0.2
+	done
+	if [ ! -e /tmp/.X11-unix/X0 ]; then
+		echo "desktop: timed out waiting for Xorg" >&2
+		kill "$XPID" 2>/dev/null || true
+		exit 1
+	fi
+fi
+
+# Wait until the server actually accepts clients, not just until its socket
+# node exists.
+i=0
+while ! xrandr >/dev/null 2>&1 && [ "$i" -lt 25 ]; do
+	sleep 0.2
+	i=$((i + 1))
+done
+xrandr --output Virtual-1 --auto 2>/dev/null || \
+	xrandr --output default --auto 2>/dev/null || true
+xsetroot -solid '#101820' 2>/dev/null || true
+
+openbox >/run/openbox.log 2>&1 &
+OPENBOX_PID=$!
+tint2 >/run/tint2.log 2>&1 &
+TINT2_PID=$!
+
+# VMware's user agent provides resolution handling, clipboard and DnD.  It
+# only makes sense on a VMware guest; failure is non-fatal on other hypervisors.
+if grep -qi 'VMware' /sys/class/dmi/id/sys_vendor 2>/dev/null || \
+   grep -qi 'VMware' /sys/class/dmi/id/product_name 2>/dev/null || \
+   grep -qi 'VMware' /sys/class/dmi/id/board_vendor 2>/dev/null; then
+	/usr/bin/vmware-user >/run/vmware-user.log 2>&1 &
+fi
+
+# A terminal is opened by default; the panel/root menu provides the rest.
+xterm -geometry 100x30+40+40 -fa Monospace -fs 10 \
+	-bg '#0b1117' -fg '#d7e0e8' -title 'Tender Safeguard Terminal' \
+	>/run/xterm.log 2>&1 &
+XTERM_PID=$!
+
+# Keep the session alive as long as the window manager and X server are both
+# usable.  When Openbox exits (including the "text console" menu action), stop
+# the remaining clients and return control to /init.
+while kill -0 "$OPENBOX_PID" 2>/dev/null &&
+	{ [ -z "$XPID" ] || kill -0 "$XPID" 2>/dev/null; }; do
+	sleep 0.5
+done
+kill "$OPENBOX_PID" "$TINT2_PID" "$XTERM_PID" 2>/dev/null || true
+pkill -x vmware-user 2>/dev/null || true
+if [ -n "$XPID" ]; then
+	kill "$XPID" 2>/dev/null || true
+	i=0
+	while kill -0 "$XPID" 2>/dev/null && [ "$i" -lt 20 ]; do
+		sleep 0.1
+		i=$((i + 1))
+	done
+	kill -9 "$XPID" 2>/dev/null || true
+	rm -f /tmp/.X0-lock /tmp/.X11-unix/X0
+fi
+exit 0

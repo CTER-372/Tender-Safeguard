@@ -1,0 +1,31 @@
+--- a/security/integrity/ima/ima_main.c
++++ b/security/integrity/ima/ima_main.c
+@@ -32,7 +32,7 @@
+ #include "ima.h"
+ 
+ #ifdef CONFIG_IMA_APPRAISE
+-int ima_appraise = IMA_APPRAISE_ENFORCE;
++int ima_appraise = IMA_APPRAISE_LOG;
+ #else
+ int ima_appraise;
+ #endif
+--- a/security/integrity/ima/ima_appraise.c
++++ b/security/integrity/ima/ima_appraise.c
+@@ -44,12 +44,11 @@
+ 	else
+ 		pr_err("invalid \"%s\" appraise option", str);
+ 
+-	/* If appraisal state was changed, but secure boot is enabled,
+-	 * keep its default */
+-	if (sb_state) {
+-		if (!(appraisal_state & IMA_APPRAISE_ENFORCE))
+-			pr_info("Secure boot enabled: ignoring ima_appraise=%s option",
+-				str);
++	/* Tender Safeguard: Secure Boot authenticates the boot chain, but it
++	 * must not turn IMA into a CTER-only application allowlist.  Permit the
++	 * explicit log/off modes; enforce remains available and unchanged. */
++	if (sb_state && (appraisal_state & IMA_APPRAISE_ENFORCE)) {
++		pr_info("Secure boot enabled: keeping IMA appraisal enforce\n");
+ 	} else {
+ 		ima_appraise = appraisal_state;
+ 	}

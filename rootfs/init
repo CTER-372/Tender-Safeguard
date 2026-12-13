@@ -9,7 +9,20 @@ mount -t proc proc /proc 2>/dev/null || true
 mount -t sysfs sysfs /sys 2>/dev/null || true
 mount -t tmpfs tmpfs /run 2>/dev/null || true
 mkdir -p /dev/pts
+# ptmxmode=0666 is required for unprivileged ( capability-less ) root to
+# allocate ptys for xterm and other terminal emulators.
 mount -t devpts devpts /dev/pts 2>/dev/null || true
+mount -t devpts devpts /dev/pts -o remount,gid=5,mode=620,ptmxmode=0666 2>/dev/null || true
+
+# Root-owned runtime directories must exist before any unprivileged session.
+# In particular, the desktop must never follow a guest-precreated symlink when
+# changing modes or writing the X authority file.
+mkdir -p /tmp/.X11-unix /tmp/VMwareDnD /run/lock /run/user/0
+chmod 1777 /tmp /tmp/.X11-unix /tmp/VMwareDnD /run/lock
+chmod 0700 /run/user/0
+: >/run/tender-root.lock
+chown root:root /run/tender-root.lock
+chmod 0600 /run/tender-root.lock
 
 # Apply the shipped imasig blobs as security.ima xattrs on the rootfs.  cpio
 # initramfs archives cannot preserve xattrs, so the blobs are generated at
@@ -33,13 +46,15 @@ if [ "$apply_failed" != "0" ]; then
 	echo "ima: xattr apply failed; refusing to load enforcement policy" >&2
 	exit 1
 fi
-# Now load the IMA appraisal policy while we still hold the full root token.
-# CONFIG_IMA_WRITE_POLICY allows writing the policy, and the unsigned policy
-# is accepted because we did not enable IMA_APPRAISE_REQUIRE_POLICY_SIGS.
-# After this write, with ima_appraise=enforce on the command line, only
-# CTER-signed executables may execute.
-if [ -r /etc/ima/policy ]; then
-	cat /etc/ima/policy > /sys/kernel/security/ima/policy 2>/dev/null \
+# Apply shipped CTER signatures for provenance, but load signature appraisal
+# rules only for the explicit high-security boot entry.  Default boots remain
+# measurable without making CTER the only allowed signer.
+ima_policy=/etc/ima/policy
+case " $(cat /proc/cmdline) " in
+	*' tender_ima=enforce '*) ima_policy=/etc/ima/signature-policy ;;
+esac
+if [ -r "$ima_policy" ] && [ -s "$ima_policy" ]; then
+	cat "$ima_policy" > /sys/kernel/security/ima/policy 2>/dev/null \
 		|| echo "ima: failed to load appraisal policy" >&2
 fi
 
@@ -70,11 +85,64 @@ fi
 # The supervisor keeps the full root token that the interactive session drops.
 /usr/libexec/tender-privd &
 
+# VMware detection is shared by service startup and desktop autoselection.
+vmware_guest=0
+if grep -qi 'VMware' /sys/class/dmi/id/sys_vendor 2>/dev/null || \
+   grep -qi 'VMware' /sys/class/dmi/id/product_name 2>/dev/null || \
+   grep -qi 'VMware' /sys/class/dmi/id/board_vendor 2>/dev/null; then
+	vmware_guest=1
+fi
+
+# Load optional virtual GPU drivers while /init still has CAP_SYS_MODULE.
+# Unsigned/third-party modules are intentionally not blocked by policy here;
+# normal module version and ELF checks still apply.
+if command -v modprobe >/dev/null 2>&1; then
+	modprobe vmwgfx 2>/dev/null || true
+fi
+
+# The system bus daemon drops to the messagebus account, so it must be started
+# before the capability bounding set is cleared.
+if [ -x /usr/bin/dbus-daemon ]; then
+	mkdir -p /run/dbus
+	chown messagebus:messagebus /run/dbus 2>/dev/null || true
+	dbus-daemon --system --fork --nopidfile 2>/run/dbus-start.log || true
+fi
+
+# VMware guest services are useful in text mode as well: clean host power
+# operations, time synchronization, guest information and quiescing.  The
+# X11 user agent is started separately by the desktop session.
+if [ "$vmware_guest" = 1 ] && [ -x /usr/bin/vmtoolsd ]; then
+	if [ -x /usr/bin/VGAuthService ]; then
+		/usr/bin/VGAuthService >/run/vgauth.log 2>&1 &
+	fi
+	/usr/bin/vmtoolsd >/run/vmtoolsd.log 2>&1 &
+	# vmblock supports host-to-guest file drag and drop.  FUSE mounts are a
+	# privileged operation and therefore cannot be performed by the desktop.
+	if [ -x /usr/bin/vmware-vmblock-fuse ]; then
+		mkdir -p /run/vmblock-fuse /tmp/VMwareDnD
+		/usr/bin/vmware-vmblock-fuse -o subtype=vmware-vmblock,default_permissions,allow_other \
+			/run/vmblock-fuse >/run/vmblock.log 2>&1 &
+	fi
+fi
+
 echo
 echo "Commands: hpycctl status | hpycctl events | linux-panic status"
-echo "          tender-root (then: hpycctl scan /tmp | poweroff -f)"
+echo "          tender-desktop-toggle | tender-root | poweroff -f"
 echo "Mode: restricted root, Ring 0 operations blocked (ID=$(id -u))"
-echo "No desktop or network service is started; no persistent root disk is used."
+echo "IMA: measurement/log mode by default; CTER signatures are optional"
+echo "No network service or persistent root disk is used."
 echo
+
+# The graphical session is opt-in for QEMU/test boots and automatic on VMware.
+# Its launcher performs the same capability drop as the text shell.
+case " $(cat /proc/cmdline) " in
+	*' desktop=1 '*) start_desktop=1 ;;
+	*' desktop=0 '*) start_desktop=0 ;;
+	*) start_desktop=$vmware_guest ;;
+esac
+if [ "$start_desktop" = 1 ] && [ -x /usr/libexec/tender-desktop-session ]; then
+	/usr/libexec/tender-desktop-session
+	echo "desktop: session ended; returning to the text console"
+fi
 
 exec /usr/libexec/tender-restricted-shell

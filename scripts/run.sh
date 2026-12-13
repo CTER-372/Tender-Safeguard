@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 MEMORY="${MEMORY:-1536M}"
 CPUS="${CPUS:-2}"
-CMDLINE="console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce"
+CMDLINE="console=tty0 console=ttyS0 crashkernel=512M ima_appraise=log desktop=0"
 QEMU=(qemu-system-x86_64 -m "$MEMORY" -smp "$CPUS" -vga std -nographic -no-reboot)
 
 if [[ "${1:-}" == "--iso" ]]; then

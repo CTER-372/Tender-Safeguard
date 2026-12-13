@@ -1,0 +1,26 @@
+#!/bin/sh
+# open-vm-tools invokes /sbin/shutdown -h now or -r now from vmtoolsd.
+# This image has no systemd; route those two operations to BusyBox directly.
+action=
+when=
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+	-h|-P|--poweroff) action=poweroff ;;
+	-r|--reboot) action=reboot ;;
+	-c) echo "shutdown: cancellation is not supported by this live image" >&2; exit 1 ;;
+	now) when=now ;;
+	-t|-k) shift ;;
+	-*) ;;
+	*) when=$1 ;;
+	esac
+	shift
+done
+[ "$when" = now ] || {
+	echo "usage: shutdown -h now | -r now" >&2
+	exit 2
+}
+case "$action" in
+poweroff) exec /bin/busybox poweroff -f ;;
+reboot) exec /bin/busybox reboot -f ;;
+*) echo "usage: shutdown -h now | -r now" >&2; exit 2 ;;
+esac

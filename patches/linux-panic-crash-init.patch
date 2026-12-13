@@ -1,14 +1,6 @@
-Fix center() reading beyond a single-space string when padding a title.
-The garbage bytes were visible on the rendered crash screen.
----
- a/crash/crash_init.c | 6 +++++-
- 1 file changed, 5 insertions(+), 1 deletion(-)
-
-diff --git a/crash/crash_init.c b/crash/crash_init.c
-index 7561b70..a2c4ca0 100644
 --- a/crash/crash_init.c
 +++ b/crash/crash_init.c
-@@ -7,6 +7,9 @@
+@@ -6,6 +6,9 @@
   * full-screen blue panic screen on the firmware framebuffer or VGA text
   * console.  It then halts the machine; nothing restarts.
   *
@@ -18,7 +10,7 @@ index 7561b70..a2c4ca0 100644
   * The crash kernel is started with the distribution kernel image and a tiny
   * initramfs built by build-initramfs.sh.  That initramfs carries:
   *
-@@ -76,7 +79,8 @@ static void center(const char *s)
+@@ -76,7 +79,8 @@
  
  	if (pad < 0)
  		pad = 0;
@@ -27,4 +19,18 @@ index 7561b70..a2c4ca0 100644
 +		write_all(" ", 1);
  	out(s);
  	nl();
+ }
+@@ -461,8 +465,12 @@
+ 	usleep(300000);
+ 	paint();
+ 
++	/*
++	 * Keep the panic framebuffer and its message visible.  A halted guest
++	 * can be reset by the hypervisor or lose the displayed console, which
++	 * defeats the purpose of the technician-facing emergency screen.
++	 */
+ 	sync();
+-	reboot(RB_HALT_SYSTEM);
+ 	for (;;)
+ 		pause();
  }

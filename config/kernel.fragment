@@ -33,14 +33,21 @@ CONFIG_CRASH_DUMP=y
 CONFIG_PROC_VMCORE=y
 CONFIG_MAGIC_SYSRQ=y
 CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1
-# CONFIG_MODULES is not set
+CONFIG_FUSE_FS=y
+# Loadable drivers are supported.  CTER certificates remain built-in trust
+# anchors, but third-party drivers are not restricted to CTER signatures.
+CONFIG_MODULES=y
+CONFIG_MODULE_UNLOAD=y
+# CONFIG_MODULE_SIG_FORCE is not set
+# CONFIG_IMA_ARCH_POLICY is not set
+# CONFIG_IMA_APPRAISE_BUILD_POLICY is not set
 
 # Panic log persistence and recovery
 CONFIG_PSTORE=y
 CONFIG_PSTORE_CONSOLE=y
 CONFIG_PSTORE_RAM=y
 
-# Serial and local consoles; no desktop userspace is installed
+# Serial, local consoles and desktop input devices
 CONFIG_TTY=y
 CONFIG_VT=y
 CONFIG_VT_CONSOLE=y
@@ -61,9 +68,25 @@ CONFIG_FB_VESA=y
 CONFIG_FB_EFI=y
 CONFIG_DRM=y
 CONFIG_DRM_SIMPLEDRM=y
+# QEMU -vga std / bochs-dispi; also useful in recovery VMs.
+CONFIG_DRM_BOCHS=y
+CONFIG_DRM_CIRRUS_QEMU=y
 CONFIG_DRM_FBDEV_EMULATION=y
 CONFIG_FRAMEBUFFER_CONSOLE=y
 CONFIG_FRAMEBUFFER_CONSOLE_DETECT_PRIMARY=y
+CONFIG_INPUT_EVDEV=y
+CONFIG_INPUT_MOUSEDEV=y
+CONFIG_MOUSE_PS2_VMMOUSE=y
+
+# VMware guest integration.  VMCI/vmxnet3/PVSCSI/balloon are built in where
+# possible; vmwgfx is also shipped as a loadable module for X11 acceleration.
+CONFIG_VSOCKETS=y
+CONFIG_VMWARE_VMCI=y
+CONFIG_VMWARE_VMCI_VSOCKETS=y
+CONFIG_VMWARE_BALLOON=y
+CONFIG_VMXNET3=y
+CONFIG_VMWARE_PVSCSI=y
+CONFIG_DRM_VMWGFX=m
 
 # The same bzImage can also be started by UEFI firmware later
 CONFIG_EFI=y
@@ -109,8 +132,8 @@ CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
 # CONFIG_UPROBES is not set
 # CONFIG_FPROBE is not set
 
-# HPYC's built-in syscall sensors use kprobes/kretprobes.  This does not enable
-# loadable modules: CONFIG_MODULES remains disabled above.
+# HPYC's built-in syscall sensors use kprobes/kretprobes.  HPYC itself is
+# built in; unrelated loadable and third-party modules remain supported.
 CONFIG_KPROBES=y
 CONFIG_KRETPROBES=y
 CONFIG_HPYC_KMOD=y
@@ -134,14 +157,16 @@ CONFIG_IO_STRICT_DEVMEM=y
 # module, userspace program) are compiled into the kernel's .system keyring.
 # CONFIG_SYSTEM_TRUSTED_KEYS points at the PEM bundle and its path is set at
 # build time by scripts/build.sh (it varies per build directory, so it cannot
-# live in this fragment).  That makes modules and kexec images signed by CTER
-# trusted once Secure Boot lockdown is active (lockdown=integrity on the
-# command line, added by grub.cfg when ${secureboot} is true).
+# live in this fragment).  CTER-signed modules and kexec images are therefore
+# recognized as trusted, but these certificates are not a default loading
+# whitelist: unsigned/third-party modules are accepted unless the operator
+# explicitly enables module signature enforcement or kernel lockdown.
 #
 # The userspace signing leaf is additionally loaded onto the .ima keyring at
-# boot from CONFIG_IMA_X509_PATH.  Every executable shipped in the initramfs
-# carries an appended IMA modsig (kernel scripts/sign-file format) generated at
-# build time, so with ima_appraise=enforce only CTER-signed programs can run.
+# boot from CONFIG_IMA_X509_PATH.  Shipped executables carry CTER imasig xattrs
+# as a provenance convenience, but the default policy measures/logs instead of
+# requiring CTER signatures.  ima_appraise=enforce remains available as an
+# explicit high-security boot option.
 # ---------------------------------------------------------------------------
 CONFIG_SECURITY_LOCKDOWN_LSM=y
 CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
@@ -165,6 +190,8 @@ CONFIG_SECURITYFS=y
 CONFIG_IMA=y
 CONFIG_IMA_APPRAISE=y
 CONFIG_IMA_APPRAISE_MODSIG=y
+# The kernel default is patched to IMA_APPRAISE_LOG; GRUB also passes
+# ima_appraise=log.  ima_appraise=enforce remains an explicit option.
 CONFIG_IMA_WRITE_POLICY=y
 CONFIG_IMA_READ_POLICY=y
 CONFIG_IMA_APPRAISE_BOOTPARAM=y

@@ -51,36 +51,59 @@ static int connect_supervisor(void)
 	return -1;
 }
 
-static int send_request(int socket)
+static int send_request(int socket, const char *command)
 {
-	char control[CMSG_SPACE(sizeof(int))];
+	char control[CMSG_SPACE(2 * sizeof(int))];
 	struct msghdr message;
 	struct cmsghdr *cmsg;
 	struct iovec iov;
-	char payload = 'R';
-	int terminal;
+	char payload[1024];
+	size_t payload_len = 1;
+	int descriptors[2];
 	int result;
 
-	terminal = dup(STDIN_FILENO);
-	if (terminal < 0)
+	memset(payload, 0, sizeof(payload));
+	payload[0] = command ? 'C' : 'R';
+	if (command) {
+		size_t length = strlen(command);
+		if (length > sizeof(payload) - 2)
+			return -1;
+		memcpy(payload + 1, command, length);
+		/* receive_descriptors() requires the NUL terminator. */
+		payload_len = length + 2;
+	}
+
+	/*
+	 * Pass input and output separately.  Interactive shells duplicate the
+	 * same terminal for both; one-shot commands may have a serial stdin,
+	 * a terminal/pipe/file for stdout, or any combination of the two.
+	 */
+	descriptors[0] = dup(STDIN_FILENO);
+	if (descriptors[0] < 0)
 		return -1;
+	descriptors[1] = dup(command ? STDOUT_FILENO : STDIN_FILENO);
+	if (descriptors[1] < 0) {
+		close(descriptors[0]);
+		return -1;
+	}
 
 	memset(&message, 0, sizeof(message));
 	memset(control, 0, sizeof(control));
-	iov.iov_base = &payload;
-	iov.iov_len = sizeof(payload);
+	iov.iov_base = payload;
+	iov.iov_len = payload_len;
 	message.msg_iov = &iov;
 	message.msg_iovlen = 1;
 	message.msg_control = control;
-	message.msg_controllen = CMSG_SPACE(sizeof(int));
+	message.msg_controllen = CMSG_SPACE(sizeof(descriptors));
 	cmsg = CMSG_FIRSTHDR(&message);
 	cmsg->cmsg_level = SOL_SOCKET;
 	cmsg->cmsg_type = SCM_RIGHTS;
-	cmsg->cmsg_len = CMSG_LEN(sizeof(int));
-	memcpy(CMSG_DATA(cmsg), &terminal, sizeof(terminal));
+	cmsg->cmsg_len = CMSG_LEN(sizeof(descriptors));
+	memcpy(CMSG_DATA(cmsg), descriptors, sizeof(descriptors));
 
 	result = sendmsg(socket, &message, 0);
-	close(terminal);
+	close(descriptors[0]);
+	close(descriptors[1]);
 	return result < 0 ? -1 : 0;
 }
 
@@ -88,18 +111,23 @@ int main(int argc, char **argv)
 {
 	char line[128];
 	FILE *stream;
+	const char *command = NULL;
 	int fd;
 
 	if (argc > 1) {
 		if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0) {
-			printf("usage: tender-root\n\n"
-			       "Open one temporary full root session on this console.\n"
-			       "Only accounts listed in " ADMINS_PATH " are accepted.\n"
-			       "Type exit to leave the session and return to the restricted shell.\n");
+			printf("usage: tender-root [-c COMMAND]\n\n"
+			       "Open one temporary full root session on this console, or run\n"
+			       "one command through the supervisor with -c.\n"
+			       "Only accounts listed in " ADMINS_PATH " are accepted.\n");
 			return 0;
 		}
-		fprintf(stderr, "tender-root: unknown argument: %s\n", argv[1]);
-		return 2;
+		if (strcmp(argv[1], "-c") == 0 && argc == 3) {
+			command = argv[2];
+		} else {
+			fprintf(stderr, "usage: tender-root [-c COMMAND]\n");
+			return 2;
+		}
 	}
 
 	signal(SIGINT, SIG_IGN);
@@ -117,7 +145,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	if (send_request(fd) != 0) {
+	if (send_request(fd, command) != 0) {
 		fprintf(stderr, "tender-root: cannot hand over the terminal: %s\n", strerror(errno));
 		fclose(stream);
 		return 1;

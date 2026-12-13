@@ -10,7 +10,12 @@ JOBS="${JOBS:-$(nproc)}"
 KERNEL_VERSION=7.4-rc6
 BUSYBOX_VERSION=1.37.0
 KEXEC_VERSION=2.0.32
+XTERM_VERSION=390
 PANIC_COMMIT=c62644f67e92f87613961fa93fcc3aa6efe472e2
+SHIM_PKG_VERSION=1.58+15.8-0ubuntu1
+SHIM_PKG_SHA256=ba9b5d80e5d886c30664f2bebfb5c2fcce3b9b40f16fc46cba49c19a91c8059c
+GRUB_PKG_VERSION=2.12-1ubuntu7.3
+GRUB_PKG_SHA256=92ae3a846e799aea52e980e9761ac638ab79fc800e789928e9a6d713067e108e
 
 export LC_ALL=C
 export TZ=UTC
@@ -104,7 +109,8 @@ build_evmctl() {
 }
 
 for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
-	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
+	grub-mkrescue grub-mkimage xorriso openssl sbsign sbverify mcopy mdir \
+	mkfs.vfat objdump dpkg-deb; do
 	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
 done
 mkdir -p "$CACHE_DIR" "$WORK_DIR" "$OUTPUT_DIR"
@@ -140,11 +146,18 @@ fetch "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" \
 fetch "ima-evm-utils_1.5.orig.tar.gz" \
 	"https://deb.debian.org/debian/pool/main/i/ima-evm-utils/ima-evm-utils_1.5.orig.tar.gz" \
 	'de59f63ec63c81baa9403cb37f0609b4f5bb83ae60f4f18732ba65cdbd79605a'
+fetch "xterm-$XTERM_VERSION.orig.tar.gz" \
+	"https://archive.ubuntu.com/ubuntu/pool/universe/x/xterm/xterm_$XTERM_VERSION.orig.tar.gz" \
+	'75117c3cc5174a09c425ef106e69404d72f5ef05e03a5da00aaf15792d6f9c0f'
+fetch "xterm_${XTERM_VERSION}-1ubuntu3.debian.tar.xz" \
+	"https://archive.ubuntu.com/ubuntu/pool/universe/x/xterm/xterm_${XTERM_VERSION}-1ubuntu3.debian.tar.xz" \
+	'a16da2654219d63f43a5a56369b1ede4322f8e7d4e63db3190d35d2eccbd642f'
 
 KERNEL_SRC="$WORK_DIR/linux-$KERNEL_VERSION"
 BUSYBOX_SRC="$WORK_DIR/busybox-$BUSYBOX_VERSION"
 KEXEC_SRC="$WORK_DIR/kexec-tools-$KEXEC_VERSION"
 PANIC_SRC="$WORK_DIR/linux-panic-${PANIC_COMMIT:0:7}"
+XTERM_SRC="$WORK_DIR/xterm-$XTERM_VERSION"
 ROOTFS="$WORK_DIR/rootfs"
 CRASH_ROOT="$WORK_DIR/crash-rootfs"
 ISO_ROOT="$WORK_DIR/iso-root"
@@ -153,6 +166,20 @@ extract "linux-$KERNEL_VERSION.tar.gz" "$KERNEL_SRC" Makefile
 extract "busybox-$BUSYBOX_VERSION.tar.bz2" "$BUSYBOX_SRC" Makefile
 extract "kexec-tools-$KEXEC_VERSION.tar.xz" "$KEXEC_SRC" Makefile.in
 extract "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" "$PANIC_SRC" crash/crash_init.c
+extract "xterm-$XTERM_VERSION.orig.tar.gz" "$XTERM_SRC" main.c
+if [[ ! -f "$XTERM_SRC/.tender-ubuntu-patches-applied" ]]; then
+	tar -xJf "$CACHE_DIR/xterm_${XTERM_VERSION}-1ubuntu3.debian.tar.xz" \
+		-C "$XTERM_SRC" debian
+	while IFS= read -r series_patch; do
+		[[ -z "$series_patch" || "$series_patch" == \#* ]] && continue
+		patch -d "$XTERM_SRC" -p1 < "$XTERM_SRC/debian/patches/$series_patch"
+	done < "$XTERM_SRC/debian/patches/series"
+	touch "$XTERM_SRC/.tender-ubuntu-patches-applied"
+fi
+if [[ ! -f "$XTERM_SRC/.tender-initgroups-patched" ]]; then
+	patch -d "$XTERM_SRC" -p1 < "$ROOT/patches/xterm-restricted-initgroups.patch"
+	touch "$XTERM_SRC/.tender-initgroups-patched"
+fi
 
 # HPYC's non-HV sensor is compiled into the kernel image.  The source stays
 # in hpyc/kmod and is copied into an ephemeral kernel build tree here, so a
@@ -185,6 +212,10 @@ if [[ ! -f "$PANIC_SRC/.tender-safeguard-patched" ]]; then
 	patch -d "$PANIC_SRC" -p1 < "$ROOT/patches/linux-panic-crash-init.patch"
 	touch "$PANIC_SRC/.tender-safeguard-patched"
 fi
+if [[ ! -f "$KERNEL_SRC/.tender-ima-log-patched" ]]; then
+	patch -d "$KERNEL_SRC" -p1 < "$ROOT/patches/linux-ima-default-log.patch"
+	touch "$KERNEL_SRC/.tender-ima-log-patched"
+fi
 
 log "Configuring mainline Linux $KERNEL_VERSION"
 make -C "$KERNEL_SRC" defconfig >/dev/null
@@ -196,7 +227,8 @@ make -C "$KERNEL_SRC" defconfig >/dev/null
 )
 for option in KEXEC CRASH_DUMP PROC_VMCORE BLK_DEV_INITRD DEVTMPFS IKCONFIG_PROC \
 	MAGIC_SYSRQ SERIAL_8250_CONSOLE VT_CONSOLE DRM_SIMPLEDRM PSTORE \
-	NET KPROBES KRETPROBES HPYC_KMOD; do
+	NET KPROBES KRETPROBES HPYC_KMOD MODULES VMWARE_VMCI \
+	VMWARE_VMCI_VSOCKETS VMWARE_BALLOON VMXNET3 VMWARE_PVSCSI; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
 # Consumer tuning: enforce that the optimisations survived olddefconfig.
@@ -206,9 +238,9 @@ for option in CC_OPTIMIZE_FOR_PERFORMANCE PREEMPT PREEMPT_DYNAMIC HZ_1000 \
 	SECURITY_DMESG_RESTRICT SECURITY_YAMA IO_STRICT_DEVMEM; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
-# Trusted boot / code integrity: the CTER keyrings, IMA appraisal, and Secure
-# Boot lockdown plumbing must all be present, or the signed-program guarantee is
-# silently absent.
+# Trusted boot / provenance: keep the CTER keyrings, IMA appraisal and lockdown
+# plumbing available.  The default policy remains non-whitelist; explicit
+# high-security entries opt into requiring signatures.
 for option in SECURITY_LOCKDOWN_LSM INTEGRITY INTEGRITY_SIGNATURE \
 	INTEGRITY_ASYMMETRIC_KEYS INTEGRITY_TRUSTED_KEYRING \
 	SYSTEM_TRUSTED_KEYRING SECONDARY_TRUSTED_KEYRING INTEGRITY_PLATFORM_KEYRING \
@@ -220,15 +252,33 @@ grep -q '^CONFIG_IMA_X509_PATH="/etc/keys/x509_ima.der"$' "$KERNEL_SRC/.config" 
 	|| die "CONFIG_IMA_X509_PATH is not the expected path"
 grep -qE '^CONFIG_SYSTEM_TRUSTED_KEYS=".+"$' "$KERNEL_SRC/.config" \
 	|| die "CONFIG_SYSTEM_TRUSTED_KEYS was not set"
-grep -q '^# CONFIG_MODULES is not set$' "$KERNEL_SRC/.config" \
-	|| die "CONFIG_MODULES must stay off (drivers are built-in; certs are anchors)"
+grep -q '^# CONFIG_MODULE_SIG_FORCE is not set$' "$KERNEL_SRC/.config" \
+	|| die "third-party module signatures must not be mandatory"
+grep -q '^# CONFIG_IMA_ARCH_POLICY is not set$' "$KERNEL_SRC/.config" \
+	|| die "Secure Boot must not force CTER-only module appraisal"
+grep -q '^# CONFIG_IMA_APPRAISE_BUILD_POLICY is not set$' "$KERNEL_SRC/.config" \
+	|| die "a built-in signature-only IMA policy must not be present"
 for option in SLUB_DEBUG FTRACE UPROBES FPROBE NET_9P NETCONSOLE CC_OPTIMIZE_FOR_SIZE; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" &&
 		die "kernel option is still active: CONFIG_$option"
 done
 
 log "Building Linux $KERNEL_VERSION with $JOBS jobs"
-make -C "$KERNEL_SRC" -j"$JOBS" bzImage
+make -C "$KERNEL_SRC" -j"$JOBS" bzImage modules
+KERNEL_RELEASE="$(make -s -C "$KERNEL_SRC" kernelrelease)"
+rm -rf "$WORK_DIR/modtree"
+mkdir -p "$WORK_DIR/modtree"
+# Keep module signatures and dependencies intact.  Do not use
+# INSTALL_MOD_STRIP here: stripping after signing can invalidate the module
+# signature appended by the kernel build.
+make -C "$KERNEL_SRC" modules_install INSTALL_MOD_PATH="$WORK_DIR/modtree" \
+	DEPMOD=/bin/true >/dev/null
+rm -f "$WORK_DIR/modtree/lib/modules/$KERNEL_RELEASE/build" \
+	"$WORK_DIR/modtree/lib/modules/$KERNEL_RELEASE/source"
+[[ -f "$WORK_DIR/modtree/lib/modules/$KERNEL_RELEASE/kernel/drivers/gpu/drm/vmwgfx/vmwgfx.ko" ]] \
+	|| die "vmwgfx.ko was not installed"
+[[ -f "$WORK_DIR/modtree/lib/modules/$KERNEL_RELEASE/kernel/drivers/gpu/drm/drm_ttm_helper.ko" ]] \
+	|| die "drm_ttm_helper.ko dependency was not installed"
 SIGN_FILE="$KERNEL_SRC/scripts/sign-file"
 [[ -x "$SIGN_FILE" ]] || die "scripts/sign-file was not built (CONFIG_IMA_APPRAISE_MODSIG required)"
 
@@ -298,12 +348,155 @@ make -C "$HPYC_SRC/cli" clean >/dev/null
 make -C "$HPYC_SRC/cli" -j"$JOBS" \
 	CFLAGS='-O2 -Os -Wall -Wextra -std=c11 -D_GNU_SOURCE -static' hpycctl >/dev/null
 
+log 'Building xterm for the capability-limited desktop session'
+ensure_pkg libxaw7-dev libxkbfile-dev libutempter-dev libxcursor-dev \
+	libxinerama-dev libxrender-dev
+if [[ ! -x "$XTERM_SRC/xterm" || "$ROOT/patches/xterm-restricted-initgroups.patch" -nt "$XTERM_SRC/xterm" ]]; then
+	(
+		cd "$XTERM_SRC"
+		./configure --exec-prefix=/usr --with-app-defaults=/etc/X11/app-defaults \
+			--with-tty-group=tty --enable-wide-chars --enable-256-color \
+			--enable-narrowproto --enable-exec-xterm --enable-dabbrev \
+			--enable-backarrow-is-erase --enable-pty-erase --with-utempter \
+			--with-utmp-path=/var/run/utmp --with-wtmp-path=/var/log/wtmp \
+			CFLAGS='-O2 -Wall' \
+			CPPFLAGS='-DDEF_ALLOW_FONT=False -DDEF_ALLOW_TCAP=False -DDEF_DISALLOWED_WINDOW="\"1,2,3,4,5,6,7,8,9,11,13,14,18,19,20,21,GetSelection,SetSelection,SetWinLines,SetXprop\""' \
+			>/dev/null
+		make -j"$JOBS" xterm >/dev/null
+	)
+fi
+[[ -x "$XTERM_SRC/xterm" ]] || die "patched xterm build failed"
+
+log 'Preparing minimal X11 and VMware Tools runtime'
+DESKTOP_SYSROOT="$WORK_DIR/desktop-sysroot"
+DESKTOP_PACKAGES="$ROOT/config/desktop-packages.txt"
+DESKTOP_STAMP="$DESKTOP_SYSROOT/.tender-packages-complete"
+if [[ ! -d "$DESKTOP_SYSROOT/usr/lib/xorg" || ! -f "$DESKTOP_STAMP" || \
+	"$DESKTOP_PACKAGES" -nt "$DESKTOP_STAMP" || "${DESKTOP_REFRESH:-0}" == 1 ]]; then
+	[[ -s "$DESKTOP_PACKAGES" ]] || die "missing desktop package list"
+	if [[ "${DESKTOP_REFRESH:-0}" == 1 ]]; then
+		APT_STATUS="$WORK_DIR/apt-empty-status"
+		: > "$APT_STATUS"
+		mapfile -t DESKTOP_ROOTS < "$ROOT/config/desktop-roots.txt"
+		apt-get -s --no-install-recommends -o Dir::State::status="$APT_STATUS" \
+			install "${DESKTOP_ROOTS[@]}" > "$WORK_DIR/desktop-apt-sim.log" 2>&1 \
+			|| die "could not resolve desktop package closure"
+		python3 - "$WORK_DIR/desktop-apt-sim.log" "$DESKTOP_PACKAGES" <<'PY'
+import re, sys
+packages = []
+for line in open(sys.argv[1]):
+    match = re.match(r'^Inst (\S+) \((\S+) ', line)
+    if match:
+        packages.append('%s=%s' % match.groups())
+header = [
+    '# Generated full dependency closure for the minimal desktop.',
+    '# Versions are locked for this Ubuntu 24.04 package set; run with',
+    '# DESKTOP_REFRESH=1 to regenerate from config/desktop-roots.txt.',
+]
+open(sys.argv[2], 'w').write('\n'.join(header + sorted(set(packages))) + '\n')
+PY
+	fi
+	rm -rf "$DESKTOP_SYSROOT"
+	mkdir -p "$WORK_DIR/desktop-debs" "$DESKTOP_SYSROOT"
+	declare -A DESKTOP_WANTED=()
+	while IFS= read -r package; do
+		[[ "$package" =~ ^[A-Za-z0-9.+:-]+(=[A-Za-z0-9.+:~-]+)?$ ]] \
+			|| die "invalid desktop package entry: $package"
+		DESKTOP_WANTED["${package%%=*}"]="${package#*=}"
+		(
+			cd "$WORK_DIR/desktop-debs"
+			apt-get download "$package" >/dev/null 2>&1 \
+				|| die "could not download $package"
+		)
+	done < <(grep -vE '^[[:space:]]*(#|$)' "$DESKTOP_PACKAGES")
+	declare -A DESKTOP_SEEN=()
+	for deb in "$WORK_DIR"/desktop-debs/*.deb; do
+		pkg_name="$(dpkg-deb -f "$deb" Package)"
+		pkg_version="$(dpkg-deb -f "$deb" Version)"
+		[[ -n "${DESKTOP_WANTED[$pkg_name]:-}" ]] || continue
+		want_version="${DESKTOP_WANTED[$pkg_name]}"
+		if [[ "$want_version" != "$pkg_name" && "$want_version" != "$pkg_version" ]]; then
+			continue
+		fi
+		dpkg-deb -x "$deb" "$DESKTOP_SYSROOT"
+		DESKTOP_SEEN["$pkg_name"]=1
+	done
+	for pkg_name in "${!DESKTOP_WANTED[@]}"; do
+		[[ -n "${DESKTOP_SEEN[$pkg_name]:-}" ]] \
+			|| die "downloaded package was not extracted: $pkg_name"
+	done
+	rm -rf "$DESKTOP_SYSROOT/usr/share/doc" "$DESKTOP_SYSROOT/usr/share/man" \
+		"$DESKTOP_SYSROOT/usr/share/locale" "$DESKTOP_SYSROOT/usr/include" \
+		"$DESKTOP_SYSROOT/usr/lib/systemd" "$DESKTOP_SYSROOT/lib/systemd" \
+		"$DESKTOP_SYSROOT/etc/systemd" "$DESKTOP_SYSROOT/usr/lib/python3.12" \
+		"$DESKTOP_SYSROOT/usr/libexec/gcc" "$DESKTOP_SYSROOT/usr/lib/gcc" \
+		"$DESKTOP_SYSROOT/usr/share/ghostscript" "$DESKTOP_SYSROOT/usr/share/poppler"
+	rm -f "$DESKTOP_SYSROOT/usr/lib/x86_64-linux-gnu/libLLVM.so."* \
+		"$DESKTOP_SYSROOT/usr/lib/x86_64-linux-gnu/libgs.so."* \
+		"$DESKTOP_SYSROOT/usr/lib/x86_64-linux-gnu/libxatracker.so."* \
+		"$DESKTOP_SYSROOT/usr/lib/x86_64-linux-gnu/libgallium-"*.so
+	touch "$DESKTOP_STAMP"
+fi
+install -m 0755 "$XTERM_SRC/xterm" "$DESKTOP_SYSROOT/usr/bin/xterm"
+# xauth is an explicit root: open-vm-tools-desktop only recommends it, while
+# this build intentionally installs without recommended packages.
+[[ -x "$DESKTOP_SYSROOT/usr/bin/xauth" ]] || die "xauth is missing from desktop sysroot"
+[[ -x "$DESKTOP_SYSROOT/usr/bin/vmtoolsd" ]] || die "vmtoolsd is missing"
+[[ -x "$DESKTOP_SYSROOT/usr/bin/vmware-user-suid-wrapper" ]] \
+	|| die "VMware user agent wrapper is missing"
+[[ -f "$DESKTOP_SYSROOT/usr/lib/x86_64-linux-gnu/open-vm-tools/plugins/vmusr/libdndcp.so" ]] \
+	|| die "VMware DnD/clipboard plugin is missing"
+[[ -f "$DESKTOP_SYSROOT/usr/lib/x86_64-linux-gnu/open-vm-tools/plugins/vmusr/libresolutionSet.so" ]] \
+	|| die "VMware resolution plugin is missing"
+
 log 'Assembling the command-line root filesystem'
 rm -rf "$ROOTFS"
 make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install >/dev/null
+cp -a "$DESKTOP_SYSROOT/." "$ROOTFS/"
 cp -a "$ROOT/rootfs/." "$ROOTFS/"
+# Ubuntu's busybox package can overwrite our static binary with a dynamic one.
+# Restore the known-static build so /init and the recovery shell always start.
+install -m 0755 "$BUSYBOX_SRC/busybox" "$ROOTFS/bin/busybox"
+# Keep the small BusyBox shell as PID 1's shell and for recovery.  Ubuntu's
+# dash/bash remain available under their own names for desktop scripts.
+ln -sf busybox "$ROOTFS/bin/sh"
+ln -sf busybox "$ROOTFS/usr/bin/sh"
+# The restricted session already empties its bounding set, and privd verifies
+# every UID of the requester.  No installed program needs a setuid/setgid
+# escape hatch; remove distro-provided bits from mount, VMware and PAM tools.
+find "$ROOTFS" -xdev -type f -perm /6000 -exec chmod a-s {} +
+if find "$ROOTFS" -xdev -type f -perm /6000 -print -quit | grep -q .; then
+	die "setuid/setgid bits remain in the rootfs"
+fi
+# Ubuntu's usrmerge postinst normally creates these; dpkg-deb extraction does
+# not.  The ELF interpreter is reached through /lib64/ld-linux-x86-64.so.2.
+ln -sfn usr/lib64 "$ROOTFS/lib64"
+if [[ -d "$ROOTFS/lib/x86_64-linux-gnu" && ! -e "$ROOTFS/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2" ]]; then
+	ln -sf ../../usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \
+		"$ROOTFS/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+fi
+# Install only this kernel's modules (vmwgfx and its dependencies); third-party
+# modules can be copied into /lib/modules at runtime without forcing signatures.
+mkdir -p "$ROOTFS/lib/modules"
+cp -a "$WORK_DIR/modtree/lib/modules/." "$ROOTFS/lib/modules/"
+if [[ -x "$ROOTFS/usr/sbin/depmod" ]]; then
+	# kmod is dynamically linked, but all of its libraries are present in
+	# the target sysroot.  Invoke the target loader explicitly so this does
+	# not depend on a host depmod installation.
+	"$ROOTFS/lib64/ld-linux-x86-64.so.2" --library-path \
+		"$ROOTFS/lib/x86_64-linux-gnu:$ROOTFS/usr/lib/x86_64-linux-gnu" \
+		"$ROOTFS/usr/sbin/depmod" -b "$ROOTFS" "$KERNEL_RELEASE" \
+		|| die "depmod failed for $KERNEL_RELEASE"
+	grep -q 'kernel/drivers/gpu/drm/drm_ttm_helper.ko' \
+		"$ROOTFS/lib/modules/$KERNEL_RELEASE/modules.dep" \
+		|| die "vmwgfx module dependency is missing from modules.dep"
+else
+	die "target depmod/kmod is unavailable"
+fi
 mkdir -p "$ROOTFS"/{boot,dev,proc,run,sys,tmp,root,etc}
+chmod 1777 "$ROOTFS/tmp"
 mkdir -p "$ROOTFS/usr/libexec" "$ROOTFS/etc/tender-safeguard" "$ROOTFS/home/guest"
+chown 1000:1000 "$ROOTFS/home/guest"
 mkdir -p "$ROOTFS/usr/src/linux-panic" "$ROOTFS/usr/share/licenses/linux-panic"
 install -m 0755 "$KEXEC_SRC/build/sbin/kexec" "$ROOTFS/sbin/kexec"
 install -m 0755 "$PRIV_BIN/tender-restricted-shell" "$ROOTFS/usr/libexec/tender-restricted-shell"
@@ -333,12 +526,38 @@ install -m 0644 "$PANIC_SRC/LICENSE" "$ROOTFS/usr/share/licenses/linux-panic/LIC
 cat > "$ROOTFS/etc/passwd" <<'EOF'
 root:x:0:0:administrator:/root:/bin/sh
 guest:x:1000:1000:unprivileged guest:/home/guest:/bin/sh
+messagebus:x:101:101:System message bus:/nonexistent:/bin/false
 EOF
 cat > "$ROOTFS/etc/group" <<'EOF'
 root:x:0:
 wheel:x:10:root
 guest:x:1000:
+messagebus:x:101:
+video:x:44:
+input:x:102:
+render:x:103:
 EOF
+cat > "$ROOTFS/etc/shadow" <<'EOF'
+root::19000:0:99999:7:::
+guest:!:19000:0:99999:7:::
+messagebus:!:19000:0:99999:7:::
+EOF
+cat > "$ROOTFS/etc/gshadow" <<'EOF'
+root:::
+wheel:::root
+guest:::
+messagebus:::
+video:::
+input:::
+render:::
+EOF
+chmod 0400 "$ROOTFS/etc/shadow" "$ROOTFS/etc/gshadow"
+mkdir -p "$ROOTFS/var/lib/dbus" "$ROOTFS/run/dbus" "$ROOTFS/var"
+ln -sfn /run "$ROOTFS/var/run"
+mkdir -p "$ROOTFS/run/log"
+ln -sfn /run/log "$ROOTFS/var/log"
+dbus-uuidgen > "$ROOTFS/etc/machine-id" 2>/dev/null || printf 'tender-safeguard-live-session\n' > "$ROOTFS/etc/machine-id"
+ln -sf /etc/machine-id "$ROOTFS/var/lib/dbus/machine-id"
 printf 'root\n' > "$ROOTFS/etc/tender-safeguard/admins"
 chmod 0444 "$ROOTFS/etc/tender-safeguard/admins"
 
@@ -358,19 +577,44 @@ log 'Installing IMA trust material and generating imasig blobs'
 # boot (see rootfs/init) before the policy is loaded.
 mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima" "$ROOTFS/etc/ima/sigs"
 install -m 0444 "$IMA_X509_DER" "$ROOTFS/etc/keys/x509_ima.der"
-cat > "$ROOTFS/etc/ima/policy" <<'EOF'
+# Default boot loads an empty custom measurement policy; IMA keeps its normal
+# measurement records without requiring signatures.  The optional enforce boot
+# entry loads signature-policy instead, preserving the old high-security mode.
+: > "$ROOTFS/etc/ima/policy"
+cat > "$ROOTFS/etc/ima/signature-policy" <<'EOF'
 appraise func=BPRM_CHECK appraise_type=imasig
 appraise func=MMAP_CHECK appraise_type=imasig
 EOF
-chmod 0444 "$ROOTFS/etc/ima/policy"
+chmod 0444 "$ROOTFS/etc/ima/policy" "$ROOTFS/etc/ima/signature-policy"
 USER_CERT_SKID="$CERT_DIR/cter-userspace-sign-skid.pem"
 [[ -f "$USER_CERT_SKID" ]] || die "missing SKID userspace cert for signing"
 # Sign every executable regular file with the CTER userspace leaf.  /boot is
 # excluded: the kernel and crash images are Authenticode-signed (verified by
 # firmware and by kexec_file_load), not IMA-appraised.
 exec_list="$WORK_DIR/exec-files.list"
-find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -type f -perm /111 -print0 > "$exec_list"
-[[ -s "$exec_list" ]] || die "no executable files found to sign"
+python3 - "$ROOTFS" "$exec_list" <<'PY'
+import os
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+entries = []
+for path in root.rglob("*"):
+    if path.is_symlink() or not path.is_file() or root / "boot" in path.parents:
+        continue
+    try:
+        executable = bool(path.stat().st_mode & 0o111)
+        with path.open("rb") as stream:
+            is_elf = stream.read(4) == b"\x7fELF"
+    except OSError:
+        continue
+    if executable or is_elf:
+        entries.append(os.fsencode(path))
+with open(sys.argv[2], "wb") as output:
+    for path in entries:
+        output.write(path + b"\0")
+PY
+[[ -s "$exec_list" ]] || die "no executable files or ELF libraries found to sign"
 manifest="$ROOTFS/etc/ima/sigs/manifest"
 : > "$manifest"
 signed=0
@@ -405,7 +649,11 @@ find "$ROOTFS" \
 	-o \( -type f -o -type d \) -print0 | xargs -0 -r chmod a-w
 chmod 0555 "$ROOTFS/etc/tender-safeguard"
 
-for path in bin/sh sbin/kexec usr/bin/linux-panic usr/bin/tender-root \
+for path in bin/sh sbin/kexec sbin/shutdown usr/bin/linux-panic usr/bin/tender-root \
+	usr/bin/tender-desktop-toggle usr/bin/xauth usr/bin/xterm \
+	usr/bin/vmtoolsd usr/bin/vmware-user-suid-wrapper \
+	usr/libexec/tender-desktop usr/libexec/tender-desktop-session \
+	etc/X11/tender-xorg.conf etc/xdg/openbox/menu.xml etc/xdg/openbox/rc.xml \
 	usr/sbin/hpycd usr/bin/hpycctl usr/bin/hpyc-sdk-example \
 	etc/hpyc/hpyc.conf etc/hpyc/rules.hpyc usr/lib/libhpyc_sdk.a \
 	usr/include/hpyc/hpyc_sdk.h \
@@ -432,50 +680,88 @@ cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=10
 serial --unit=0 --speed=115200 --word=8 --parity=no --stop=1
-terminal_input serial console
-terminal_output serial console
+terminal_input console serial
+terminal_output console serial
 
-menuentry 'Tender Safeguard - mainline Linux (kernel only)' {
-	set cmdline="console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce"
-	# Under UEFI Secure Boot, lock the kernel down so only CTER-signed
-	# modules and kexec images are accepted.  On plain BIOS boots the
-	# lockdown is omitted so the existing test suite keeps running.
-	if [ "${secureboot}" = "true" ]; then
-		set cmdline="${cmdline} lockdown=integrity"
-	fi
+menuentry 'Tender Safeguard Desktop (auto on VMware)' {
+	set cmdline="console=tty0 console=ttyS0 crashkernel=512M ima_appraise=log"
 	linux /boot/bzImage ${cmdline}
 	initrd /boot/initramfs.img
 }
 
-menuentry 'VMware compatibility (VGA console, USB/NIC/SMP off)' {
-	# tty0 is last so /dev/console and the interactive shell use the VGA
-	# screen instead of serial.  The remaining options avoid device probe
-	# paths observed to stall VMware guests; PS/2 keyboard stays available.
-	set cmdline="console=ttyS0 console=tty0 crashkernel=512M ima_appraise=enforce usbcore.nousb initcall_blacklist=e1000_init_module nosmp pci=nomsi edd=off intel_idle.max_cstate=0 i8042.noaux"
-	if [ "${secureboot}" = "true" ]; then
-		set cmdline="${cmdline} lockdown=integrity"
-	fi
+menuentry 'Text console / recovery (desktop=0)' {
+	set cmdline="console=tty0 console=ttyS0 crashkernel=512M ima_appraise=log desktop=0"
+	linux /boot/bzImage ${cmdline}
+	initrd /boot/initramfs.img
+}
+
+menuentry 'VMware safe text mode (USB/NIC/SMP off)' {
+	set cmdline="console=ttyS0 console=tty0 crashkernel=512M ima_appraise=log desktop=0 usbcore.nousb initcall_blacklist=e1000_init_module nosmp pci=nomsi edd=off intel_idle.max_cstate=0 i8042.noaux"
+	linux /boot/bzImage ${cmdline}
+	initrd /boot/initramfs.img
+}
+
+menuentry 'High security: CTER signatures required (IMA enforce)' {
+	set cmdline="console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce tender_ima=enforce desktop=0"
 	linux /boot/bzImage ${cmdline}
 	initrd /boot/initramfs.img
 }
 EOF
 
-# 1. Build a base hybrid ISO (BIOS + UEFI) carrying an unsigned grub EFI.
-grub-mkrescue -o "$WORK_DIR/base.iso" "$ISO_ROOT" >/dev/null 2>&1
-# 2. Extract the EFI System Partition image and sign BOOTX64.EFI with the CTER
-#    root key.  A UEFI firmware in Secure Boot mode only accepts bootloaders
-#    signed by a certificate enrolled in its db, so the whole EFI boot chain
-#    (grub, then the EFI-stub bzImage) must carry a CTER signature.
-xorriso -osirrox on -indev "$WORK_DIR/base.iso" -extract /efi.img "$WORK_DIR/efi.img" >/dev/null 2>&1
-mcopy -i "$WORK_DIR/efi.img" ::EFI/BOOT/BOOTX64.EFI "$WORK_DIR/grubx64.efi"
+# 1. Build the BIOS El Torito image.  Do not use grub-mkrescue's default EFI
+#    image: its GRUB core only contains cd0/ISO9660 helpers and Secure Boot
+#    forbids loading the remaining unsigned external .mod files.
+grub-mkrescue --install-modules='normal linux boot' \
+	-o "$WORK_DIR/base.iso" "$ISO_ROOT" >/dev/null 2>&1
+# 2. Fetch a fixed shim and matching GRUB modules.  The Microsoft-signed shim
+#    provides shim_lock; CTER signs GRUB and the kernel.  SBAT is mandatory for
+#    current shim releases even when the image carries a valid signature.
+fetch "shim-signed_${SHIM_PKG_VERSION}_amd64.deb" \
+	"http://archive.ubuntu.com/ubuntu/pool/main/s/shim-signed/shim-signed_${SHIM_PKG_VERSION}_amd64.deb" \
+	"$SHIM_PKG_SHA256"
+fetch "grub-efi-amd64-bin_${GRUB_PKG_VERSION}_amd64.deb" \
+	"http://archive.ubuntu.com/ubuntu/pool/main/g/grub2-unsigned/grub-efi-amd64-bin_${GRUB_PKG_VERSION}_amd64.deb" \
+	"$GRUB_PKG_SHA256"
+rm -rf "$WORK_DIR/shim-pkg" "$WORK_DIR/grub-pkg"
+mkdir -p "$WORK_DIR/shim-pkg" "$WORK_DIR/grub-pkg"
+dpkg-deb -x "$CACHE_DIR/shim-signed_${SHIM_PKG_VERSION}_amd64.deb" "$WORK_DIR/shim-pkg"
+dpkg-deb -x "$CACHE_DIR/grub-efi-amd64-bin_${GRUB_PKG_VERSION}_amd64.deb" "$WORK_DIR/grub-pkg"
+SHIM_EFI="$WORK_DIR/shim-pkg/usr/lib/shim/shimx64.efi.signed.latest"
+MOK_EFI="$WORK_DIR/shim-pkg/usr/lib/shim/mmx64.efi"
+GRUB_MODS="$WORK_DIR/grub-pkg/usr/lib/grub/x86_64-efi"
+[[ -f "$SHIM_EFI" && -f "$MOK_EFI" && -d "$GRUB_MODS" ]] \
+	|| die "shim/GRUB package extraction is incomplete"
+sbverify --list "$SHIM_EFI" >/dev/null 2>&1 || die "shim has no Authenticode signature"
+
+cat > "$WORK_DIR/grub-sbat.csv" <<EOF
+sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md
+grub,5,Free Software Foundation,grub,2.12,https://www.gnu.org/software/grub/
+grub.ubuntu,2,Ubuntu,grub2,${GRUB_PKG_VERSION},https://www.ubuntu.com/
+EOF
+# Keep normal/linux/initrd, serial console, ISO filesystem and framebuffer
+# support in the signed core.  initrd is part of linux.mod on this platform.
+GRUB_CORE_MODULES='normal linux boot echo test true configfile search search_fs_file search_label part_msdos part_gpt iso9660 fat font gfxterm all_video efi_gop efi_uga serial terminal terminfo gzio png jpeg ext2'
+grub-mkimage --sbat "$WORK_DIR/grub-sbat.csv" \
+	--directory "$GRUB_MODS" --prefix /boot/grub --format x86_64-efi \
+	--output "$WORK_DIR/grubx64.efi" $GRUB_CORE_MODULES
 sbsign --key "$ROOT_KEY" --cert "$ROOT_CERT" \
 	--output "$WORK_DIR/grubx64-signed.efi" "$WORK_DIR/grubx64.efi" >/dev/null
 sbverify --cert "$ROOT_CERT" "$WORK_DIR/grubx64-signed.efi" >/dev/null \
-	|| die "grub EFI Authenticode signature failed verification"
-mcopy -o -i "$WORK_DIR/efi.img" "$WORK_DIR/grubx64-signed.efi" ::EFI/BOOT/BOOTX64.EFI
-# 3. Rebuild the ISO from the full tree with the signed ESP, preserving both
-#    the BIOS and UEFI El Torito boot entries (reusing the ESP in place would
-#    discard them).
+	|| die "GRUB EFI Authenticode signature failed verification"
+objdump -h "$WORK_DIR/grubx64.efi" | grep -q '\.sbat' \
+	|| die "GRUB is missing its .sbat section"
+
+# 3. Create an 8 MiB ESP for shim, GRUB and the MOK manager.  CTER can be
+#    enrolled directly in db; MOK enrollment is an alternative for hosts that
+#    only trust the vendor db and run the MOK manager at first boot.
+rm -f "$WORK_DIR/efi.img"
+mkfs.vfat -C "$WORK_DIR/efi.img" 8192 >/dev/null
+mmd -i "$WORK_DIR/efi.img" ::EFI ::EFI/BOOT
+mcopy -o -i "$WORK_DIR/efi.img" "$SHIM_EFI" ::EFI/BOOT/BOOTX64.EFI
+mcopy -o -i "$WORK_DIR/efi.img" "$WORK_DIR/grubx64-signed.efi" ::EFI/BOOT/grubx64.efi
+mcopy -o -i "$WORK_DIR/efi.img" "$MOK_EFI" ::EFI/BOOT/mmx64.efi
+# 4. Rebuild the ISO from the full tree with the signed ESP, preserving both
+#    the BIOS and UEFI El Torito boot entries.
 rm -rf "$WORK_DIR/iso-tree"
 xorriso -osirrox on -indev "$WORK_DIR/base.iso" -extract / "$WORK_DIR/iso-tree" >/dev/null 2>&1
 cp -f "$WORK_DIR/efi.img" "$WORK_DIR/iso-tree/efi.img"
@@ -484,7 +770,7 @@ xorriso -as mkisofs -o "$OUTPUT_DIR/tender-safeguard-x86_64.iso" \
 	-b boot/grub/i386-pc/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table \
 	-eltorito-alt-boot -e efi.img -no-emul-boot -isohybrid-gpt-basdat \
 	"$WORK_DIR/iso-tree" >/dev/null
-# 4. Both boot catalog entries must be present for the ISO to boot on BIOS and
+# 5. Both boot catalog entries must be present for the ISO to boot on BIOS and
 #    on UEFI (Secure Boot or not).
 xorriso -indev "$OUTPUT_DIR/tender-safeguard-x86_64.iso" -report_el_torito plain 2>/dev/null \
 	| grep -Eq 'BIOS|UEFI' || die "ISO is missing a BIOS or UEFI boot entry"

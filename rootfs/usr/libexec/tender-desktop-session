@@ -1,0 +1,11 @@
+#!/bin/sh
+# Seal this process tree before starting X11.  The privilege supervisor remains
+# the only route to full capabilities, including from GUI-launched terminals.
+export TENDER_DESKTOP=1
+/usr/libexec/tender-restricted-shell -c 'exec /usr/libexec/tender-desktop'
+status=$?
+# Xorg released VT7 but cannot switch consoles after the capability drop.  The
+# init-launched wrapper still has its original capabilities; a manually launched
+# restricted wrapper asks the supervisor for this single VT operation.
+chvt 1 >/dev/null 2>&1 || tender-root -c 'chvt 1' >/dev/null 2>&1 || true
+exit "$status"

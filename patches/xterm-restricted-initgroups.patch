@@ -1,0 +1,22 @@
+--- a/main.c
++++ b/main.c
+@@ -5143,8 +5143,17 @@
+ #ifdef HAVE_INITGROUPS
+ 	    if (geteuid() == 0 && OkPasswd(&pw)) {
+ 		if (initgroups(login_name, pw.pw_gid)) {
+-		    perror("initgroups failed");
+-		    SysError(ERROR_INIGROUPS);
++		    /*
++		     * The live session intentionally drops CAP_SETGID and locks
++		     * its capability bounding set.  Its existing group list is
++		     * already sufficient; failing to add supplementary groups
++		     * must not make the terminal unusable.  Report all other
++		     * errors through the original fatal path.
++		     */
++		    if (errno != EPERM) {
++			perror("initgroups failed");
++			SysError(ERROR_INIGROUPS);
++		    }
+ 		}
+ 	    }
+ #endif

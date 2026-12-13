@@ -5,10 +5,12 @@ import os
 from pathlib import Path
 import re
 import select
+import shutil
 import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import zlib
 
@@ -117,19 +119,81 @@ def save_png_and_check():
     print(f"\nPASS: panic screen detected ({blue_ratio:.1%} blue, {white} white pixels)")
 
 
+def prepare_unsigned_module(work):
+    """Return a temporary initramfs containing a stripped, renamed .ko.
+
+    The source nf_reject_ipv4 module has no dependencies.  Removing both the
+    signature trailer and the name in .modinfo proves that loading does not
+    depend on a CTER signature or module-name allowlist.
+    """
+    if os.environ.get("TEST_UNSIGNED_MODULE") != "1":
+        return DIST / "initramfs.img", None
+    source = work / "source.img"
+    shutil.copy2(DIST / "initramfs.img", source)
+    root = work / "rootfs"
+    root.mkdir()
+    subprocess.run(f"gzip -dc {source} | (cd {root} && cpio -idm --quiet)",
+                   shell=True, check=True)
+    release = subprocess.check_output(
+        ["make", "-s", "-C", "/tmp/tender-safeguard-build/linux-7.4-rc6",
+         "kernelrelease"], text=True).strip()
+    relpath = (f"lib/modules/{release}/kernel/net/ipv4/netfilter/"
+               "nf_reject_ipv4.ko")
+    module = root / relpath
+    data = module.read_bytes()
+    magic = b"~Module signature appended~\n"
+    if not data.endswith(magic):
+        raise RuntimeError("expected signed module trailer was not found")
+    trailer_at = len(data) - len(magic) - 12
+    signature_len = struct.unpack(">I", data[trailer_at:trailer_at + 4])[0]
+    data = data[:trailer_at - signature_len]
+    if data.endswith(magic):
+        raise RuntimeError("failed to remove module signature")
+    old_modinfo_name = b"name=nf_reject_ipv4\0"
+    new_modinfo_name = b"name=xx_third_party\0"
+    # The actual load name lives in .gnu.linkonce.this_module; .modinfo name=
+    # is only informational.  Rename both fixed-width occurrences.
+    old_module_name = b"nf_reject_ipv4\0"
+    new_module_name = b"xx_third_party\0"
+    if (len(old_modinfo_name) != len(new_modinfo_name)
+            or len(old_module_name) != len(new_module_name)
+            or old_modinfo_name not in data
+            or data.count(old_module_name) < 2):
+        raise RuntimeError("could not rename both test module name fields")
+    data = data.replace(old_modinfo_name, new_modinfo_name)
+    data = data.replace(old_module_name, new_module_name)
+    module = root / "tmp/tender-third-party.ko"
+    module.write_bytes(data)
+    os.chmod(module, 0o644)
+    output = work / "test-initramfs.img"
+    with output.open("wb") as stream:
+        pack = subprocess.Popen(
+            f"cd {root} && find . -print | LC_ALL=C sort | "
+            "cpio -o -H newc --reproducible --owner=0:0 --quiet | gzip -9n",
+            shell=True, stdout=stream)
+        if pack.wait() != 0:
+            raise RuntimeError("could not repack module-test initramfs")
+    return output, root
+
+
 def main():
     for name in ("bzImage", "initramfs.img", "crash-initramfs.img"):
         if not (DIST / name).is_file():
             raise RuntimeError(f"missing {DIST / name}; run make first")
 
+    work = Path(tempfile.mkdtemp(prefix="tender-module-test-"))
+    initrd, _ = prepare_unsigned_module(work)
     MONITOR.unlink(missing_ok=True)
     PPM.unlink(missing_ok=True)
     PNG.unlink(missing_ok=True)
     command = [
         "qemu-system-x86_64", "-m", "1536M", "-smp", "2", "-vga", "std",
         "-display", "none", "-serial", "stdio", "-monitor", f"unix:{MONITOR},server,nowait",
-        "-no-reboot", "-kernel", str(DIST / "bzImage"), "-initrd", str(DIST / "initramfs.img"),
-        "-append", "console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce",
+        "-no-reboot", "-kernel", str(DIST / "bzImage"), "-initrd", str(initrd),
+        "-append", os.environ.get(
+            "QEMU_APPEND",
+            "console=tty0 console=ttyS0 crashkernel=512M ima_appraise=log desktop=0",
+        ),
     ]
     process = subprocess.Popen(
         command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -184,6 +248,16 @@ def main():
             raise RuntimeError("kexec was not blocked in the restricted shell")
         print("PASS: mount and kexec are blocked for the restricted root")
 
+        # An explicitly empty -c request is still a one-shot command, not an
+        # interactive root shell, and must release the session immediately.
+        start = len(transcript)
+        send(process, "tender-root -c ''; echo EMPTY_C_RC=$?")
+        empty_rc = wait_pattern(process, rb"\r?\nEMPTY_C_RC=(\d+)\r?\n", 20)
+        if (empty_rc.group(1) != b"0"
+                or b"full root session" in transcript[start:]):
+            raise RuntimeError("tender-root -c '' did not complete as a one-shot command")
+        print("PASS: empty -c request exits without opening an interactive root shell")
+
         # 3. An administrator gets a temporary full root session.
         send(process, "tender-root")
         wait_for(process, "full-root# ", 20)
@@ -203,29 +277,165 @@ def main():
             raise RuntimeError("a non-administrator account was not refused")
         print("PASS: guest account is refused by tender-root")
 
-        # 5. Leaving the elevated shell returns to the restricted session.
+        # Init pre-creates this root-owned directory, so the guest cannot
+        # replace it with a link before the desktop performs mode changes.
+        start = len(transcript)
+        send(process, "chpst -u guest sh -c 'ln -sfn /usr/bin/vmtoolsd /tmp/.X11-unix; "
+                      "[ -L /tmp/.X11-unix ] && echo RUNTIME_LINK_BAD || "
+                      "echo RUNTIME_DIR_SAFE'; echo RUNTIME_LINK_RC=$?")
+        runtime = wait_pattern(process, rb"\r?\n(RUNTIME_LINK_BAD|RUNTIME_DIR_SAFE)\r?\n", 15)
+        if runtime.group(1) != b"RUNTIME_DIR_SAFE":
+            raise RuntimeError("guest could replace /tmp/.X11-unix with a symlink")
+        print("PASS: guest cannot replace the pre-created X11 runtime directory")
+
+        start = len(transcript)
+        send(process, "chpst -u guest sh -c 'rm -f /run/tender-root.lock; "
+                      "ln -s /usr/bin/vmtoolsd /run/tender-root.lock' "
+                      ">/tmp/lock-attack.out 2>&1; echo LOCK_ATTACK_RC=$?; "
+                      "stat -c 'LOCK_MODE=%a LOCK_OWNER=%U' /run/tender-root.lock")
+        wait_pattern(process, rb"LOCK_ATTACK_RC=(\d+)[\s\S]*?"
+                              rb"LOCK_MODE=(\d+) LOCK_OWNER=(\w+)", 15)
+        lock_mode = re.search(rb"LOCK_MODE=(\d+) LOCK_OWNER=(\w+)", transcript[start:])
+        if lock_mode.groups() != (b"600", b"root"):
+            raise RuntimeError("guest could replace the privileged session lock")
+        print("PASS: guest cannot replace or pre-create the privileged session lock")
+
+        # A setuid-root copy gives the guest euid 0 but keeps ruid/suid 1000.
+        # Effective UID alone must not make it an administrator: otherwise a
+        # compromised setuid entry point could ask privd for full capabilities.
+        high_security = b"tender_ima=enforce" in command[-1].encode()
+        if not high_security:
+            send(process, "cp /usr/bin/tender-root /tmp/tender-root-suid && "
+                          "chmod 4755 /tmp/tender-root-suid; echo SUID_SETUP_RC=$?")
+            wait_pattern(process, rb"SUID_SETUP_RC=0", 15)
+            # Start the guest while this shell can still call setgroups.  It
+            # waits for the console lock to be released after the root exit.
+            send(process, "rm -f /tmp/root-exited /tmp/suid-test.out; "
+                          "(chpst -u guest sh -c 'while [ ! -e /tmp/root-exited ]; "
+                          "do sleep 0.1; done; /tmp/tender-root-suid -c "
+                          "\"echo SUID_ROOT_RAN\"; echo SUID_DENY_RC=$?' "
+                          ">/tmp/suid-test.out 2>&1) &")
+
+        # 5. Leaving the elevated shell returns to the restricted session and
+        #    releases the supervisor's console lock before the nested request.
         send(process, "exit")
         send(process, "awk '/^CapEff/{print ($2==\"0000000000000000\")?\"ZERO_OK_STEP5\":\"ZERO_BAD_STEP5\"}' "
                       "/proc/self/status")
         wait_for(process, "ZERO_OK_STEP5", 20)
         print("PASS: exiting the full root session drops privileges again")
 
-        # 6. IMA enforce: only CTER-signed programs may execute.  An unsigned
-        #    script created in /tmp must be refused: its BPRM_CHECK appraisal
-        #    finds no security.ima imasig, so IMA denies exec.  The typed
-        #    command itself echoes the string "UNSIGNED_RAN" (it is the script
-        #    body), so we cannot just grep the transcript; instead we require an
-        #    explicit IMA appraisal denial and a non-zero shell exit code.
+        if not high_security:
+            # A redirected stdout must not make an interactive stdin disappear.
+            # The command reads the serial TTY while output goes to a file.
+            start = len(transcript)
+            send(process, "rm -f /tmp/stdin-test.out; tender-root -c "
+                          "'read line; echo STDIN_GOT=$line' >/tmp/stdin-test.out 2>&1; "
+                          "echo STDIN_RC=$?")
+            deadline = time.monotonic() + 20
+            while (time.monotonic() < deadline
+                   and b"tender-root: granted" not in transcript[start:]):
+                read_output(process)
+                if process.poll() is not None:
+                    raise RuntimeError("QEMU exited during stdin privilege test")
+                time.sleep(0.05)
+            if b"tender-root: granted" not in transcript[start:]:
+                raise TimeoutError("one-shot privileged command was not granted")
+            send(process, "INPUT_FROM_TTY")
+            stdin_rc = wait_pattern(process, rb"STDIN_RC=(\d+)", 20)
+            if stdin_rc.group(1) != b"0":
+                raise RuntimeError("privileged stdin test command failed")
+            send(process, "cat /tmp/stdin-test.out")
+            wait_pattern(process, rb"\r?\nSTDIN_GOT=(?!\$)([^\r\n]*)", 15)
+            stdin_output = re.search(rb"\r?\nSTDIN_GOT=(?!\$)([^\r\n]*)", transcript[start:])
+            if not stdin_output or b"INPUT_FROM_TTY" not in stdin_output.group(1):
+                raise RuntimeError("one-shot root command did not inherit TTY stdin: "
+                                   + stdin_output.group(0).decode(errors="replace"))
+            print("PASS: one-shot root commands preserve TTY stdin with redirected stdout")
+
+            start = len(transcript)
+            send(process, ": >/tmp/root-exited; while ! grep -q SUID_DENY_RC "
+                          "/tmp/suid-test.out 2>/dev/null; do sleep 0.2; done; "
+                          "echo ===SUID_OUT===; cat /tmp/suid-test.out; echo ===SUID_END===")
+            end_pattern = rb"\r?\n===SUID_END===\r?\n"
+            deadline = time.monotonic() + 25
+            while (time.monotonic() < deadline
+                   and re.search(end_pattern, transcript[start:]) is None):
+                read_output(process)
+                if process.poll() is not None:
+                    raise RuntimeError("QEMU exited during setuid authorization test")
+                time.sleep(0.05)
+            if re.search(end_pattern, transcript[start:]) is None:
+                raise TimeoutError("setuid authorization result was not printed")
+            output = transcript[start:].replace(b"\r", b"")
+            output_start = output.rfind(b"\n===SUID_OUT===\n")
+            output_end = output.rfind(b"\n===SUID_END===\n")
+            if output_start < 0 or output_end < output_start:
+                raise RuntimeError("could not locate the actual setuid test output")
+            window = output[output_start + len(b"\n===SUID_OUT===\n"):output_end]
+            suid_result = re.search(rb"SUID_DENY_RC=(\d+)", window)
+            if (not suid_result or suid_result.group(1) == b"0"
+                    or b"SUID_ROOT_RAN" in window or b"refused" not in window):
+                raise RuntimeError("guest with euid 0 was accepted as administrator: "
+                                   + window.decode(errors="replace"))
+            print("PASS: guest real UID is rejected even through a setuid-root request")
+
+        # 6. Signature policy.  The default boot measures/logs but must not
+        #    turn the four CTER certificates into an execution whitelist.
+        #    QEMU_APPEND with tender_ima=enforce selects the optional
+        #    signature-only policy instead.
         start = len(transcript)
         send(process, "printf '#!/bin/sh\\necho UNSIGNED_RAN\\n' > /tmp/u.sh")
         send(process, "chmod +x /tmp/u.sh; /tmp/u.sh; echo URC=$?")
         urc = wait_pattern(process, rb"URC=(\d+)", 10)
         window = transcript[start:]
-        if urc.group(1) == b"0":
-            raise RuntimeError("an unsigned script executed (rc=0) despite ima_appraise=enforce")
-        if b"IMA-signature-required" not in window or b"/tmp/u.sh" not in window:
-            raise RuntimeError("no IMA appraisal denial recorded for the unsigned script")
-        print("PASS: unsigned programs are refused under IMA enforce")
+        if high_security:
+            if urc.group(1) == b"0":
+                raise RuntimeError("unsigned script executed in high-security mode")
+            if b"IMA-signature-required" not in window or b"/tmp/u.sh" not in window:
+                raise RuntimeError("no IMA appraisal denial recorded for unsigned script")
+            print("PASS: unsigned programs are refused in explicit high-security mode")
+
+            # Desktop binaries are dynamically linked.  Signing only files with
+            # an execute bit would omit their libraries and fail MMAP_CHECK.
+            start = len(transcript)
+            send(process, "dbus-send --system --print-reply "
+                           "--dest=org.freedesktop.DBus /org/freedesktop/DBus "
+                           "org.freedesktop.DBus.ListNames >/dev/null; echo DYNAMIC_RC=$?")
+            dynamic = wait_pattern(process, rb"DYNAMIC_RC=(\d+)", 20)
+            if dynamic.group(1) != b"0" or b"IMA-signature-required" in transcript[start:]:
+                raise RuntimeError("signed dynamic program or shared library was refused")
+            print("PASS: signed dynamic programs and their shared libraries execute")
+        else:
+            if urc.group(1) != b"0" or b"UNSIGNED_RAN\r\n" not in window:
+                raise RuntimeError("an unsigned script was blocked by the default policy")
+            # A copied ELF has no security.ima xattr in tmpfs.  This exercises
+            # both bprm and mmap appraisal paths, unlike a shell script alone.
+            # Keep the BusyBox basename: unlike a normal standalone program,
+            # it selects its applet from argv[0].  The new /tmp file has no
+            # security.ima xattr even though /bin/busybox was signed at build.
+            send(process, "cp /bin/busybox /tmp/busybox && chmod 755 /tmp/busybox; "
+                          "/tmp/busybox echo THIRD_PARTY_ELF_OK; echo ERC=$?")
+            erc = wait_pattern(process, rb"ERC=(\d+)", 15)
+            if erc.group(1) != b"0" or b"THIRD_PARTY_ELF_OK" not in transcript[start:]:
+                raise RuntimeError("an unsigned ELF was blocked by the default policy")
+            print("PASS: unsigned scripts and ELF executables run under the default log policy")
+
+            if os.environ.get("TEST_UNSIGNED_MODULE") == "1":
+                send(process, "tender-root -c \"insmod /tmp/tender-third-party.ko && "
+                              "test -d /sys/module/xx_third_party && "
+                              "test -s /sys/module/xx_third_party/coresize; "
+                              "echo INSMOD_RC=$?; rmmod xx_third_party; echo RMMOD_RC=$?; "
+                              "test ! -d /sys/module/xx_third_party; echo REMOVED_RC=$?\"")
+                module_result = wait_pattern(
+                    process,
+                    rb"INSMOD_RC=(\d+)[\s\S]*?RMMOD_RC=(\d+)[\s\S]*?REMOVED_RC=(\d+)",
+                    25)
+                if any(result != b"0" for result in module_result.groups()):
+                    window = transcript[start:].decode(errors="replace")
+                    raise RuntimeError(
+                        "unsigned/renamed third-party module load/remove verification failed: "
+                        + window[-2500:])
+                print("PASS: stripped, renamed third-party kernel module loads and unloads")
 
         # 7. Panic from the full root session reaches the crash kernel.
         send(process, "tender-root")
@@ -250,6 +460,7 @@ def main():
         LOG.write_bytes(transcript)
         MONITOR.unlink(missing_ok=True)
         PPM.unlink(missing_ok=True)
+        shutil.rmtree(work, ignore_errors=True)
 
 
 if __name__ == "__main__":

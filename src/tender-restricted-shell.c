@@ -46,7 +46,7 @@ static int seal_privileges(void)
 	return 0;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
 	if (seal_privileges() != 0) {
 		fprintf(stderr, "tender-safeguard: cannot seal privileges: %s\n", strerror(errno));
@@ -55,7 +55,11 @@ int main(void)
 
 	setenv("PS1", "restricted# ", 1);
 	setenv("TENDER_SHELL_MODE", "restricted", 1);
-	execl("/bin/sh", "sh", "-i", (char *)NULL);
+	if (argc == 3 && strcmp(argv[1], "-c") == 0) {
+		execl("/bin/sh", "sh", "-c", argv[2], (char *)NULL);
+	} else {
+		execl("/bin/sh", "sh", "-i", (char *)NULL);
+	}
 	fprintf(stderr, "tender-safeguard: /bin/sh: %s\n", strerror(errno));
 	return 127;
 }
