@@ -117,7 +117,10 @@ mkdir -p "$CACHE_DIR" "$WORK_DIR" "$OUTPUT_DIR"
 
 log 'Extracting CTER signing material'
 CERT_DIR="$WORK_DIR/certs"
-"$ROOT/scripts/extract-certs.sh" "$ROOT/.uploads" "$CERT_DIR"
+# Signing private keys are never committed.  Supply the PKCS#12 bundles via
+# CERT_SRC (defaults to the local .uploads directory) before building.
+CERT_SRC="${CERT_SRC:-$ROOT/.uploads}"
+"$ROOT/scripts/extract-certs.sh" "$CERT_SRC" "$CERT_DIR"
 SYSTEM_TRUSTED_PEM="$CERT_DIR/system-trusted.pem"
 IMA_X509_DER="$CERT_DIR/ima-x509.der"
 ROOT_KEY="$CERT_DIR/cter-root-ca.key"

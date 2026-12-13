@@ -24,6 +24,8 @@ xterm 构建所需的 X11/utempter 开发包由构建脚本自动安装。桌面
 
 源码缓存和中间构建目录默认位于 `/tmp/tender-safeguard-cache` 与 `/tmp/tender-safeguard-build`。上游源码及 shim/GRUB 引导包固定版本并校验 SHA-256；桌面 deb 依赖固定为 `config/desktop-packages.txt` 中的版本，并由 APT 仓库签名验证。
 
+CTER 签名私钥（`.pfx`）不入库。构建前需将四份 PKCS#12 放到 `.uploads/`，或通过 `CERT_SRC=/path/to/keys make` 指定目录；缺少时 `scripts/extract-certs.sh` 会明确报错退出。
+
 构建产物位于 `dist/`：
 
 - `bzImage`：主线 Linux 内核，kexec、pstore、VGA、simpledrm、VMware 虚拟设备和串口支持均内置；
