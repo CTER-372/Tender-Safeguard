@@ -1,0 +1,228 @@
+diff --git a/certs/system_certificates.S b/certs/system_certificates.S
+index 003e25d4a..c725e0629 100644
+--- a/certs/system_certificates.S
++++ b/certs/system_certificates.S
+@@ -9,7 +9,9 @@
+ system_certificate_list:
+ __cert_list_start:
+ __module_cert_start:
++#ifndef CONFIG_CTER_PKI_LOADER
+ 	.incbin "certs/signing_key.x509"
++#endif
+ __module_cert_end:
+ 	.incbin "certs/x509_certificate_list"
+ __cert_list_end:
+diff --git a/certs/system_keyring.c b/certs/system_keyring.c
+index e0761436e..d6edf82eb 100644
+--- a/certs/system_keyring.c
++++ b/certs/system_keyring.c
+@@ -16,6 +16,9 @@
+ #include <keys/asymmetric-type.h>
+ #include <keys/system_keyring.h>
+ #include <crypto/pkcs7.h>
++#ifdef CONFIG_CTER_PKI_LOADER
++#include <linux/cter_pki.h>
++#endif
+ 
+ static struct key *builtin_trusted_keys;
+ #ifdef CONFIG_SECONDARY_TRUSTED_KEYRING
+@@ -291,7 +294,15 @@ static __init int load_system_certificate_list(void)
+ 	size = system_certificate_list_size - module_cert_size;
+ #endif
+ 
+-	return x509_load_certificate_list(p, size, builtin_trusted_keys);
++	{
++		int ret = x509_load_certificate_list(p, size, builtin_trusted_keys);
++
++#ifdef CONFIG_CTER_PKI_LOADER
++		if (!ret)
++			ret = cter_pki_selftest(p, size);
++#endif
++		return ret;
++	}
+ }
+ late_initcall(load_system_certificate_list);
+ 
+diff --git a/crypto/asymmetric_keys/x509_cert_parser.c b/crypto/asymmetric_keys/x509_cert_parser.c
+index bfd10f019..8dd4c23a7 100644
+--- a/crypto/asymmetric_keys/x509_cert_parser.c
++++ b/crypto/asymmetric_keys/x509_cert_parser.c
+@@ -78,6 +78,8 @@ struct x509_certificate *x509_cert_parse(const void *data, size_t datalen)
+ 	if (!ctx)
+ 		return ERR_PTR(-ENOMEM);
+ 
++	cert->raw_cert = data;
++	cert->raw_cert_size = datalen;
+ 	ctx->cert = cert;
+ 	ctx->data = (unsigned long)data;
+ 
+diff --git a/crypto/asymmetric_keys/x509_parser.h b/crypto/asymmetric_keys/x509_parser.h
+index b7aeebddd..df8283391 100644
+--- a/crypto/asymmetric_keys/x509_parser.h
++++ b/crypto/asymmetric_keys/x509_parser.h
+@@ -23,6 +23,8 @@ struct x509_certificate {
+ 	struct asymmetric_key_id *skid;		/* Subject + subjectKeyId (optional) */
+ 	time64_t	valid_from;
+ 	time64_t	valid_to;
++	const void	*raw_cert;		/* Complete DER certificate */
++	unsigned	raw_cert_size;		/* Size of complete certificate */
+ 	const void	*tbs;			/* Signed data */
+ 	unsigned	tbs_size;		/* Size of signed data */
+ 	unsigned	raw_sig_size;		/* Size of signature */
+diff --git a/include/linux/module.h b/include/linux/module.h
+index 76f4f3596..8ab3f9c5e 100644
+--- a/include/linux/module.h
++++ b/include/linux/module.h
+@@ -441,6 +441,10 @@ struct module {
+ 	/* Signature was verified. */
+ 	bool sig_ok;
+ #endif
++#ifdef CONFIG_CTER_PKI_LOADER
++	unsigned int cter_domain;
++	bool cter_declarations;
++#endif
+ 
+ 	bool async_probe_requested;
+ 
+diff --git a/kernel/module/internal.h b/kernel/module/internal.h
+index 061161cc7..dde73616a 100644
+--- a/kernel/module/internal.h
++++ b/kernel/module/internal.h
+@@ -69,6 +69,10 @@ struct load_info {
+ 	char *secstrings, *strtab;
+ 	unsigned long symoffs, stroffs, init_typeoffs, core_typeoffs;
+ 	bool sig_ok;
++#ifdef CONFIG_CTER_PKI_LOADER
++	unsigned int cter_domain;
++	bool cter_declarations;
++#endif
+ #ifdef CONFIG_KALLSYMS
+ 	unsigned long mod_kallsyms_init_off;
+ #endif
+diff --git a/kernel/module/main.c b/kernel/module/main.c
+index 34e0204ea..ec155043e 100644
+--- a/kernel/module/main.c
++++ b/kernel/module/main.c
+@@ -3482,6 +3482,11 @@ static int load_module(struct load_info *info, const char __user *uargs,
+ 	if (err)
+ 		goto free_copy;
+ 
++#ifdef CONFIG_CTER_PKI_LOADER
++	info->mod->cter_domain = info->cter_domain;
++	info->mod->cter_declarations = info->cter_declarations;
++#endif
++
+ 	err = early_mod_check(info, flags);
+ 	if (err)
+ 		goto free_copy;
+diff --git a/kernel/module/signing.c b/kernel/module/signing.c
+index 590ba29c8..5b32e4879 100644
+--- a/kernel/module/signing.c
++++ b/kernel/module/signing.c
+@@ -14,6 +14,9 @@
+ #include <linux/security.h>
+ #include <crypto/public_key.h>
+ #include <uapi/linux/module.h>
++#ifdef CONFIG_CTER_PKI_LOADER
++#include <linux/cter_pki.h>
++#endif
+ #include "internal.h"
+ 
+ #undef MODULE_PARAM_PREFIX
+@@ -48,23 +51,38 @@ int mod_verify_sig(const void *mod, struct load_info *info)
+ 
+ 	pr_devel("==>%s(,%zu)\n", __func__, modlen);
+ 
+-	if (modlen <= sizeof(ms))
++	if (modlen <= sizeof(ms)) {
++#ifdef CONFIG_CTER_PKI_LOADER
++		return cter_pki_reject_module(mod, modlen, CTER_REJECT_FORMAT);
++#else
+ 		return -EBADMSG;
++#endif
++	}
+ 
+ 	memcpy(&ms, mod + (modlen - sizeof(ms)), sizeof(ms));
+ 
+ 	ret = mod_check_sig(&ms, modlen, "module");
+-	if (ret)
++	if (ret) {
++#ifdef CONFIG_CTER_PKI_LOADER
++		return cter_pki_reject_module(mod, modlen, CTER_REJECT_FORMAT);
++#else
+ 		return ret;
++#endif
++	}
+ 
+ 	sig_len = be32_to_cpu(ms.sig_len);
+ 	modlen -= sig_len + sizeof(ms);
+ 	info->len = modlen;
+ 
++#ifdef CONFIG_CTER_PKI_LOADER
++	return cter_pki_verify_module(mod, modlen, mod + modlen, sig_len,
++				      &info->cter_domain, &info->cter_declarations);
++#else
+ 	return verify_pkcs7_signature(mod, modlen, mod + modlen, sig_len,
+ 				      VERIFY_USE_SECONDARY_KEYRING,
+ 				      VERIFYING_MODULE_SIGNATURE,
+ 				      NULL, NULL);
++#endif
+ }
+ 
+ int module_sig_check(struct load_info *info, int flags)
+@@ -77,8 +95,15 @@ int module_sig_check(struct load_info *info, int flags)
+ 				       MODULE_INIT_IGNORE_VERMAGIC);
+ 	/*
+ 	 * Do not allow mangled modules as a module with version information
+-	 * removed is no longer the module that was signed.
++	 * removed is no longer the module that was signed.  CTER never treats a
++	 * module that carries a signature marker as an unsigned fallback.
+ 	 */
++#ifdef CONFIG_CTER_PKI_LOADER
++	if (mangled_module && info->len > markerlen &&
++	    memcmp(mod + info->len - markerlen, MODULE_SIGNATURE_MARKER,
++		   markerlen) == 0)
++		return cter_pki_reject_module(mod, info->len, CTER_REJECT_FORMAT);
++#endif
+ 	if (!mangled_module &&
+ 	    info->len > markerlen &&
+ 	    memcmp(mod + info->len - markerlen, MODULE_SIGNATURE_MARKER, markerlen) == 0) {
+@@ -116,6 +141,14 @@ int module_sig_check(struct load_info *info, int flags)
+ 		return err;
+ 	}
+ 
++#ifdef CONFIG_CTER_PKI_LOADER
++	err = cter_pki_allow_unsigned_module(mod, info->len,
++					     &info->cter_domain,
++					     &info->cter_declarations);
++	if (err)
++		return err;
++#endif
++
+ 	if (is_module_sig_enforced()) {
+ 		pr_notice("Loading of %s is rejected\n", reason);
+ 		return -EKEYREJECTED;
+diff --git a/security/Kconfig b/security/Kconfig
+index f7bf6cdc6..2822cacdf 100644
+--- a/security/Kconfig
++++ b/security/Kconfig
+@@ -6,6 +6,7 @@
+ menu "Security options"
+ 
+ source "security/keys/Kconfig"
++source "security/cter/Kconfig"
+ 
+ config SECURITY_DMESG_RESTRICT
+ 	bool "Restrict unprivileged access to the kernel syslog"
+diff --git a/security/Makefile b/security/Makefile
+index 4601230ba..2386d45cb 100644
+--- a/security/Makefile
++++ b/security/Makefile
+@@ -26,6 +26,7 @@ obj-$(CONFIG_CGROUPS)			+= device_cgroup.o
+ obj-$(CONFIG_BPF_LSM)			+= bpf/
+ obj-$(CONFIG_SECURITY_LANDLOCK)		+= landlock/
+ obj-$(CONFIG_SECURITY_IPE)		+= ipe/
++obj-$(CONFIG_CTER_PKI_LOADER)		+= cter/
+ 
+ # Object integrity file lists
+ obj-$(CONFIG_INTEGRITY)			+= integrity/

@@ -33,7 +33,11 @@ CONFIG_CRASH_DUMP=y
 CONFIG_PROC_VMCORE=y
 CONFIG_MAGIC_SYSRQ=y
 CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1
-# CONFIG_MODULES is not set
+CONFIG_MODULES=y
+CONFIG_MODULE_SIG=y
+# CONFIG_MODULE_SIG_FORCE is not set
+CONFIG_MODULE_SIG_SHA256=y
+CONFIG_CTER_PKI_LOADER=y
 
 # Panic log persistence and recovery
 CONFIG_PSTORE=y
@@ -109,8 +113,8 @@ CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
 # CONFIG_UPROBES is not set
 # CONFIG_FPROBE is not set
 
-# HPYC's built-in syscall sensors use kprobes/kretprobes.  This does not enable
-# loadable modules: CONFIG_MODULES remains disabled above.
+# HPYC's built-in syscall sensors use kprobes/kretprobes.  Loadable modules
+# are handled by the CTER PKI loader configured above.
 CONFIG_KPROBES=y
 CONFIG_KRETPROBES=y
 CONFIG_HPYC_KMOD=y
@@ -130,18 +134,18 @@ CONFIG_IO_STRICT_DEVMEM=y
 # ---------------------------------------------------------------------------
 # Trusted boot and code integrity
 #
-# The CTER root CA and its three signing leaves (kernel module, virtualization
-# module, userspace program) are compiled into the kernel's .system keyring.
-# CONFIG_SYSTEM_TRUSTED_KEYS points at the PEM bundle and its path is set at
-# build time by scripts/build.sh (it varies per build directory, so it cannot
-# live in this fragment).  That makes modules and kexec images signed by CTER
-# trusted once Secure Boot lockdown is active (lockdown=integrity on the
-# command line, added by grub.cfg when ${secureboot} is true).
+# Exactly two public certificates are compiled into the kernel's .system
+# keyring: the pinned CTER root and its intermediate code-signing CA.  Leaf
+# certificates arrive with component signatures and are never embedded.
+# CONFIG_SYSTEM_TRUSTED_KEYS and CONFIG_MODULE_SIG_KEY are injected by
+# scripts/build.sh; the latter names the same public CA and never generates a
+# private key.  CTER verifies the complete chain and EKU labels on every signed
+# module.  Unsigned modules enter restricted Ring 2 with declarations disabled
+# unless Secure Boot lockdown imposes a stricter independent policy.
 #
-# The userspace signing leaf is additionally loaded onto the .ima keyring at
-# boot from CONFIG_IMA_X509_PATH.  Every executable shipped in the initramfs
-# carries an appended IMA modsig (kernel scripts/sign-file format) generated at
-# build time, so with ima_appraise=enforce only CTER-signed programs can run.
+# IMA remains available for measurements, but this PKI specification does not
+# govern userspace loading.  No IMA leaf or appraisal policy is installed, so
+# unsigned userspace programs continue to run normally.
 # ---------------------------------------------------------------------------
 CONFIG_SECURITY_LOCKDOWN_LSM=y
 CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
@@ -168,8 +172,7 @@ CONFIG_IMA_APPRAISE_MODSIG=y
 CONFIG_IMA_WRITE_POLICY=y
 CONFIG_IMA_READ_POLICY=y
 CONFIG_IMA_APPRAISE_BOOTPARAM=y
-CONFIG_IMA_LOAD_X509=y
-CONFIG_IMA_X509_PATH="/etc/keys/x509_ima.der"
+# CONFIG_IMA_LOAD_X509 is not set
 CONFIG_IMA_KEYRINGS_PERMIT_SIGNED_BY_BUILTIN_OR_SECONDARY=y
 CONFIG_IMA_QUEUE_EARLY_BOOT_KEYS=y
 

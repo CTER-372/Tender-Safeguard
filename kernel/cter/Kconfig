@@ -1,0 +1,9 @@
+config CTER_PKI_LOADER
+	bool "CTER PKI kernel component loader"
+	depends on MODULES && MODULE_SIG
+	depends on SYSTEM_DATA_VERIFICATION && SYSTEM_TRUSTED_KEYRING
+	depends on X509_CERTIFICATE_PARSER && PKCS7_MESSAGE_PARSER
+	help
+	  Verify CTER kernel component signatures with exactly one pinned root
+	  and its embedded intermediate CA.  Extract pseudo-Ring labels from
+	  the signing certificate EKU and audit every load rejection.

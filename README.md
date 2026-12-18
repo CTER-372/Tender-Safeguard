@@ -26,8 +26,22 @@ make
 - `bzImage`：主线 Linux 内核，kexec、pstore、VGA、simpledrm 和串口支持均内置；
 - `initramfs.img`：静态 BusyBox、kexec-tools 与自动预载 `/init`；
 - `crash-initramfs.img`：上游 `crash_init.c` 静态编译的蓝屏环境；
-- `tender-safeguard-x86_64.iso`：BIOS 可启动 ISO；
+- `tender-safeguard-x86_64.iso`：BIOS/UEFI 可启动 ISO；未提供外部签名私钥时，内核与 GRUB EFI 保持未签名；
 - `kernel.config` 与 `SHA256SUMS`：实际内核配置和产物校验值。
+
+## CTER 证书与组件加载
+
+构建默认从 `pki/` 读取公钥材料，也可用 `CERT_SRC=/path/to/pki make` 指定目录。`scripts/load-certs.sh` 只按硬编码 root 指纹和实际证书链确定角色，不使用 CN 或文件名作安全判定；`trusted.pem` 只包含 root 与中间 CA，DER 长度和证书数量会在构建时再次检查。
+
+- root SHA-256：`39c4a2fb3fadcf49742fbdafcc7780b236bb78ad28ce226a5efc9c0fd9131f8c`；启动时核对整证指纹、自签名、规范化名称及 SKI/AKI。
+- 中间 CA SHA-256：`65b7872aef8f449ad624370641069cd1a0c943251e21cbbb44f412ad062f7352`；启动时用 root 验签，并要求 `CA:TRUE`、`pathlen:0` 和 `keyCertSign`。
+- 叶子证书随 PKCS#7 签名进入，不内嵌。内核复用主线的 signedAttrs/messageDigest 验签，再检查签名者到内嵌 CA 的链、有效期、SHA-256/RSA（至少 3072 位）、`CA:FALSE`、`digitalSignature` 与 EKU 私有 OID 标签。
+- 标签 3 判定为伪 Ring 1，其余合法标签或无标签判定为伪 Ring 2；标签 2、3、4 允许申报能力。重复标签、3+4、三个及以上标签和非法私有弧均拒绝。自检或链验证失败不会产生“仅验签名值”的降级路径。
+- 无签名组件按伪 Ring 2、申报关闭处理，但 `module.sig_enforce=1` 或 Secure Boot lockdown 仍可施加更严格的独立限制。加载拒绝使用 `CTER_LOAD_REJECT` 审计事件。
+
+任何私钥都不会由构建生成、内嵌或复制到发行版。如需 Authenticode 签名，可显式使用 `ROOT_KEY=/secure/path/root.key make`；私钥只从该外部路径读取。未提供时输出未签名 `bzImage` 和 GRUB EFI，需在外部完成签名及固件证书登记后才能用于 Secure Boot。
+
+本规范不规定用户态程序加载。当前版本不再安装 IMA appraisal 策略或强制用户态签名，未签名用户态程序可正常运行。
 
 ## 启动
 
@@ -54,7 +68,7 @@ tender-root        # 打开临时完整 root 会话，exit 返回
 
 ### HPYC 使用
 
-`hpycd` 在 IMA 策略加载后以完整 root 启动，内核传感器直接内建，不需要也不能执行 `modprobe`/`insmod`。
+`hpycd` 以完整 root 启动，内核传感器直接内建，无需执行 `modprobe`/`insmod`。其他可加载组件统一经过 CTER PKI 准入检查。
 
 受限会话可直接查询：
 
@@ -99,7 +113,7 @@ HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件
 | --- | --- | --- |
 | 压缩交换缓存 | `ZSWAP` + `ZSWAP_DEFAULT_ON` + lz4 | 换出的页先在内存里压缩，减少低内存机器的磁盘往返 |
 | 分配器调试 | `SLUB_DEBUG` 关闭 | 去掉每次分配的调试校验与 `STACKDEPOT` 追踪开销 |
-| 跟踪设施 | `FTRACE`、`UPROBES`、`FPROBE` 关闭；`KPROBES` 仅供 HPYC 内建传感器使用 | 保留 HPYC 必需的 syscall 探针，不开放其他跟踪设施；`CONFIG_MODULES` 仍关闭 |
+| 跟踪设施 | `FTRACE`、`UPROBES`、`FPROBE` 关闭；`KPROBES` 仅供 HPYC 内建传感器使用 | 保留 HPYC 必需的 syscall 探针；可加载模块由 CTER PKI 检查 |
 
 **移除的个人电脑不需要的功能**：`NET_9P`/`9P_FS`（虚拟机共享目录）、`NETCONSOLE`（服务器远程内核日志）。
 
