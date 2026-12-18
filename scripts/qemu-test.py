@@ -212,6 +212,10 @@ def main():
                      15)
         print("PASS: vmwgfx was assigned a CTER domain from the signed module table")
 
+        send(process, "grep '^12' /proc/cter_capabilities")
+        wait_pattern(process, rb"12\s+yes\s+no", 15)
+        print("PASS: kernel hooking is disabled for the restricted domain")
+
         send(process, "hpycctl status")
         status = wait_pattern(process, rb'\{"ok":true.*"kernel":true.*"rules":\d+', 20)
         if b'"mode":"enforce"' not in status.group(0):
@@ -277,6 +281,29 @@ def main():
         send(process, "hpycctl scan /tmp")
         wait_pattern(process, rb'\{"ok":true[^}]*"scanned":\d+[^}]*\}', 30)
         print("PASS: full-root HPYC management scan is allowed")
+
+        # The signed test module tries to register a kprobe three times.  A
+        # restricted module must be refused each time and unloaded once its
+        # five second violation budget is spent.
+        start = len(transcript)
+        send(process, "insmod /usr/lib/tender-safeguard/cter-domain-test.ko; "
+                      "echo DOMAIN_LOAD_RC=$?")
+        domain_load = wait_pattern(process, rb"DOMAIN_LOAD_RC=(\d+)", 20)
+        if not domain_load or domain_load.group(1) != b"0":
+            raise RuntimeError("the signed domain test module did not load")
+        send(process, "sleep 3; test ! -d /sys/module/cter_domain_test; "
+                      "echo DOMAIN_GONE=$?")
+        domain_gone = wait_pattern(process, rb"DOMAIN_GONE=(\d+)", 20)
+        if not domain_gone or domain_gone.group(1) != b"0":
+            raise RuntimeError(
+                "a restricted module was not unloaded after three violations")
+        window = transcript[start:].decode(errors="replace")
+        if window.count("audit: deny module=cter_domain_test "
+                        "domain=restricted-domain capability=12") < 3:
+            raise RuntimeError("the capability refusals were not audited")
+        if "audit: unloaded module=cter_domain_test result=0" not in window:
+            raise RuntimeError("the violation-triggered unload was not audited")
+        print("PASS: restricted module refused kprobes and unloaded after three violations")
 
         # 4. A non-administrator account is refused by the same command.
         send(process, "chpst -u guest tender-root; echo DENY_RC=$?")

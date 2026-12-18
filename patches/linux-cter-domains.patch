@@ -1,9 +1,9 @@
 diff --git a/include/linux/cter_domain.h b/include/linux/cter_domain.h
 new file mode 100644
-index 000000000..ea12350f7
+index 000000000..4f806faed
 --- /dev/null
 +++ b/include/linux/cter_domain.h
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,85 @@
 +/* SPDX-License-Identifier: GPL-2.0 */
 +/*
 + * CTER privilege domains for loadable kernel modules.
@@ -24,12 +24,41 @@ index 000000000..ea12350f7
 +	CTER_DOMAIN_PRIVILEGED = 1,	/* pseudo Ring 1, declared components */
 +};
 +
++/* Capability items, numbered as in the CTER specification's table 2. */
++enum cter_capability {
++	CTER_CAP_PHYSICAL_MEMORY = 1,
++	CTER_CAP_PAGE_TABLES,
++	CTER_CAP_DMA_ALLOCATION,
++	CTER_CAP_DMA_PASSTHROUGH,
++	CTER_CAP_INTERRUPT_HANDLER,
++	CTER_CAP_IDT_WRITE,
++	CTER_CAP_PRIVILEGED_INSN,
++	CTER_CAP_RT_THREAD,
++	CTER_CAP_EXPORTED_SYMBOLS,
++	CTER_CAP_PROTECTED_SYMBOLS,
++	CTER_CAP_SECURITY_HOOKS,
++	CTER_CAP_KERNEL_HOOKS,
++	CTER_CAP_LOAD_MODULE,
++	CTER_CAP_CHAR_BLOCK,
++	CTER_CAP_MMIO,
++	CTER_CAP_KERNEL_FILE,
++	CTER_CAP_NETWORK_HOOKS,
++	CTER_CAP_VIRTUALIZATION,
++	CTER_CAP_TPM_KEYRING,
++	CTER_CAP_SELF_MODIFY,
++	CTER_CAP_FOREIGN_MEMORY,
++	CTER_CAP_MAX = CTER_CAP_FOREIGN_MEMORY,
++};
++
 +#define CTER_DOMAIN_DIGEST_LEN	32
 +
 +#ifdef CONFIG_CTER_DOMAINS
 +const char *cter_domain_name(enum cter_domain domain);
 +int cter_domain_digest(const void *image, size_t len, u8 *digest);
 +void cter_domain_assign(struct module *mod, const u8 *digest, bool digest_ok);
++bool cter_domain_allowed(enum cter_domain domain, enum cter_capability cap);
++bool cter_domain_check(unsigned long ip, enum cter_capability cap);
++int cter_domain_unload_module(const char *name);
 +#else
 +static inline const char *cter_domain_name(enum cter_domain domain)
 +{
@@ -44,6 +73,18 @@ index 000000000..ea12350f7
 +static inline void cter_domain_assign(struct module *mod, const u8 *digest,
 +				      bool digest_ok)
 +{
++}
++
++static inline bool cter_domain_allowed(enum cter_domain domain,
++				       enum cter_capability cap)
++{
++	return false;
++}
++
++static inline bool cter_domain_check(unsigned long ip,
++				     enum cter_capability cap)
++{
++	return true;
 +}
 +#endif
 +
@@ -72,6 +113,56 @@ index 76f4f3596..d34f52e1b 100644
  	bool async_probe_requested;
  
  	/* Exception table */
+diff --git a/kernel/kprobes.c b/kernel/kprobes.c
+index f14f7ff45..b026e996c 100644
+--- a/kernel/kprobes.c
++++ b/kernel/kprobes.c
+@@ -21,6 +21,7 @@
+ #define pr_fmt(fmt) "kprobes: " fmt
+ 
+ #include <linux/kprobes.h>
++#include <linux/cter_domain.h>
+ #include <linux/hash.h>
+ #include <linux/init.h>
+ #include <linux/slab.h>
+@@ -2028,6 +2029,9 @@ int register_kprobe(struct kprobe *p)
+ 	kprobe_opcode_t *addr;
+ 	bool on_func_entry;
+ 
++	if (!cter_domain_check(_RET_IP_, CTER_CAP_KERNEL_HOOKS))
++		return -EPERM;
++
+ 	/* Canonicalize probe address from symbol */
+ 	addr = _kprobe_addr(p->addr, p->symbol_name, p->offset, &on_func_entry);
+ 	if (IS_ERR(addr))
+@@ -2198,6 +2202,8 @@ int register_kprobes(struct kprobe **kps, int num)
+ {
+ 	int i, ret = 0;
+ 
++	if (!cter_domain_check(_RET_IP_, CTER_CAP_KERNEL_HOOKS))
++		return -EPERM;
+ 	if (num <= 0)
+ 		return -EINVAL;
+ 	for (i = 0; i < num; i++) {
+@@ -2572,6 +2578,9 @@ int register_kretprobe(struct kretprobe *rp)
+ 	void *addr;
+ 	bool on_func_entry;
+ 
++	if (!cter_domain_check(_RET_IP_, CTER_CAP_KERNEL_HOOKS))
++		return -EPERM;
++
+ 	addr = _kprobe_addr(rp->kp.addr, rp->kp.symbol_name, rp->kp.offset, &on_func_entry);
+ 	if (IS_ERR(addr))
+ 		return PTR_ERR(addr);
+@@ -2640,6 +2649,8 @@ int register_kretprobes(struct kretprobe **rps, int num)
+ {
+ 	int ret = 0, i;
+ 
++	if (!cter_domain_check(_RET_IP_, CTER_CAP_KERNEL_HOOKS))
++		return -EPERM;
+ 	if (num <= 0)
+ 		return -EINVAL;
+ 	for (i = 0; i < num; i++) {
 diff --git a/kernel/module/Kconfig b/kernel/module/Kconfig
 index 43b1bb01f..9b59575cd 100644
 --- a/kernel/module/Kconfig
@@ -115,10 +206,10 @@ index 50ffcc413..cd8cbc5a8 100644
  obj-$(CONFIG_DEBUG_KMEMLEAK) += debug_kmemleak.o
 diff --git a/kernel/module/cter_domain.c b/kernel/module/cter_domain.c
 new file mode 100644
-index 000000000..8d2e19a72
+index 000000000..24b37bf82
 --- /dev/null
 +++ b/kernel/module/cter_domain.c
-@@ -0,0 +1,272 @@
+@@ -0,0 +1,456 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * CTER privilege domains for loadable kernel modules.
@@ -130,9 +221,10 @@ index 000000000..8d2e19a72
 + * signing certificate's EKU.  A module that is missing from the table, or
 + * whose digest does not match, runs in the restricted domain.
 + *
-+ * The signature itself is enforced by the module loader; this layer only
-+ * records which domain the module may use.  Every decision is logged, and the
-+ * live assignments are exported read-only through /proc/cter_module_domains.
++ * The signature itself is enforced by the module loader; this layer decides
++ * which capabilities the module may use afterwards.  Every decision and every
++ * refused capability is logged, and the live assignments are exported
++ * read-only through /proc/cter_module_domains.
 + */
 +
 +#define pr_fmt(fmt) "cter: " fmt
@@ -141,19 +233,59 @@ index 000000000..8d2e19a72
 +#include <linux/fs.h>
 +#include <linux/hex.h>
 +#include <linux/init.h>
++#include <linux/jiffies.h>
 +#include <linux/kernel.h>
 +#include <linux/kernel_read_file.h>
 +#include <linux/module.h>
 +#include <linux/mutex.h>
 +#include <linux/proc_fs.h>
++#include <linux/rcupdate.h>
 +#include <linux/seq_file.h>
 +#include <linux/slab.h>
 +#include <linux/string.h>
 +#include <linux/vmalloc.h>
++#include <linux/workqueue.h>
 +#include <crypto/hash.h>
 +
 +#define CTER_DOMAIN_MAX_ENTRIES	4096
 +#define CTER_DOMAIN_DIGEST_HEX	(CTER_DOMAIN_DIGEST_LEN * 2)
++
++/* 5 seconds and three refusals, as specified for the violation budget. */
++#define CTER_DOMAIN_STRIKE_WINDOW	(5 * HZ)
++#define CTER_DOMAIN_STRIKE_LIMIT	3
++#define CTER_DOMAIN_UNLOAD_RETRIES	5
++
++#define CTER_CAP_BIT(cap)	BIT((cap) - 1)
++
++/*
++ * Capability matrix from table 2 of the specification.  "Declared" entries
++ * (devices, MSRs, protocols) are listed as allowed for the privileged domain;
++ * the per-component declaration check is applied by the individual protected
++ * entry points, which only reach this table after its own declaration test.
++ * Every item not set here is refused in both domains.
++ */
++static const u32 cter_domain_caps[] = {
++	[CTER_DOMAIN_RESTRICTED] =
++		CTER_CAP_BIT(CTER_CAP_DMA_ALLOCATION) |
++		CTER_CAP_BIT(CTER_CAP_RT_THREAD) |
++		CTER_CAP_BIT(CTER_CAP_EXPORTED_SYMBOLS) |
++		CTER_CAP_BIT(CTER_CAP_KERNEL_FILE),
++	[CTER_DOMAIN_PRIVILEGED] =
++		CTER_CAP_BIT(CTER_CAP_PHYSICAL_MEMORY) |
++		CTER_CAP_BIT(CTER_CAP_DMA_ALLOCATION) |
++		CTER_CAP_BIT(CTER_CAP_DMA_PASSTHROUGH) |
++		CTER_CAP_BIT(CTER_CAP_INTERRUPT_HANDLER) |
++		CTER_CAP_BIT(CTER_CAP_PRIVILEGED_INSN) |
++		CTER_CAP_BIT(CTER_CAP_RT_THREAD) |
++		CTER_CAP_BIT(CTER_CAP_EXPORTED_SYMBOLS) |
++		CTER_CAP_BIT(CTER_CAP_KERNEL_HOOKS) |
++		CTER_CAP_BIT(CTER_CAP_LOAD_MODULE) |
++		CTER_CAP_BIT(CTER_CAP_CHAR_BLOCK) |
++		CTER_CAP_BIT(CTER_CAP_MMIO) |
++		CTER_CAP_BIT(CTER_CAP_KERNEL_FILE) |
++		CTER_CAP_BIT(CTER_CAP_NETWORK_HOOKS) |
++		CTER_CAP_BIT(CTER_CAP_TPM_KEYRING),
++};
 +
 +static char *db_path = CONFIG_CTER_DOMAINS_DB;
 +module_param(db_path, charp, 0444);
@@ -172,6 +304,16 @@ index 000000000..8d2e19a72
 +	enum cter_domain domain;
 +	bool sig_ok;
 +	bool mapped;
++	bool condemned;
++	unsigned int strikes;
++	unsigned long strike_window;
++};
++
++/* Modules that exhausted their violation budget and wait to be unloaded. */
++struct cter_domain_condemned {
++	struct list_head node;
++	char name[MODULE_NAME_LEN];
++	unsigned int retries;
 +};
 +
 +static DEFINE_MUTEX(cter_domain_lock);
@@ -179,6 +321,9 @@ index 000000000..8d2e19a72
 +static struct cter_domain_record *db_records;
 +static size_t db_count;
 +static LIST_HEAD(live_list);
++static LIST_HEAD(condemned_list);
++static void cter_domain_unload_work(struct work_struct *work);
++static DECLARE_DELAYED_WORK(cter_domain_unload, cter_domain_unload_work);
 +
 +const char *cter_domain_name(enum cter_domain domain)
 +{
@@ -191,6 +336,121 @@ index 000000000..8d2e19a72
 +	if (!strcmp(token, "privileged") || !strcmp(token, "privileged-domain"))
 +		return CTER_DOMAIN_PRIVILEGED;
 +	return CTER_DOMAIN_RESTRICTED;
++}
++
++bool cter_domain_allowed(enum cter_domain domain, enum cter_capability cap)
++{
++	if ((unsigned int)domain >= ARRAY_SIZE(cter_domain_caps))
++		return false;
++	if (cap < CTER_CAP_PHYSICAL_MEMORY || cap > CTER_CAP_MAX)
++		return false;
++	return cter_domain_caps[domain] & CTER_CAP_BIT(cap);
++}
++
++/* Called without cter_domain_lock held. */
++static void cter_domain_deny(const char *name, enum cter_domain domain,
++			     enum cter_capability cap)
++{
++	struct cter_domain_condemned *item;
++	struct cter_domain_live *entry;
++	bool condemn = false;
++
++	pr_warn("audit: deny module=%s domain=%s capability=%u\n",
++		name, cter_domain_name(domain), cap);
++	dump_stack();
++
++	mutex_lock(&cter_domain_lock);
++	list_for_each_entry(entry, &live_list, node) {
++		if (strcmp(entry->name, name))
++			continue;
++		if (!entry->strike_window ||
++		    time_after(jiffies,
++			       entry->strike_window + CTER_DOMAIN_STRIKE_WINDOW)) {
++			entry->strike_window = jiffies;
++			entry->strikes = 0;
++		}
++		entry->strikes++;
++		if (entry->strikes >= CTER_DOMAIN_STRIKE_LIMIT &&
++		    !entry->condemned) {
++			entry->condemned = true;
++			condemn = true;
++		}
++		break;
++	}
++
++	if (condemn) {
++		item = kzalloc(sizeof(*item), GFP_KERNEL);
++		if (item) {
++			strscpy(item->name, name, MODULE_NAME_LEN);
++			list_add_tail(&item->node, &condemned_list);
++		}
++	}
++	mutex_unlock(&cter_domain_lock);
++
++	if (condemn) {
++		pr_warn("audit: unload module=%s reason=capability-budget\n",
++			name);
++		schedule_delayed_work(&cter_domain_unload, HZ);
++	}
++}
++
++/*
++ * Decide whether the calling module may use a protected entry point.  The
++ * address must be the caller's return address, so that a module cannot borrow
++ * the kernel core's identity by going through a core helper.  Modules absent
++ * from the live list are refused as a safe default.
++ */
++bool cter_domain_check(unsigned long ip, enum cter_capability cap)
++{
++	struct module *mod;
++	enum cter_domain domain;
++	char name[MODULE_NAME_LEN];
++	bool allowed;
++
++	rcu_read_lock();
++	mod = __module_address(ip);
++	if (!mod) {
++		/* Kernel core: no domain applies. */
++		rcu_read_unlock();
++		return true;
++	}
++	domain = mod->cter_domain;
++	strscpy(name, mod->name, sizeof(name));
++	rcu_read_unlock();
++
++	allowed = cter_domain_allowed(domain, cap);
++	if (!allowed)
++		cter_domain_deny(name, domain, cap);
++	return allowed;
++}
++
++static void cter_domain_unload_work(struct work_struct *work)
++{
++	struct cter_domain_condemned *item, *tmp;
++	LIST_HEAD(batch);
++	bool retry = false;
++
++	mutex_lock(&cter_domain_lock);
++	list_splice_init(&condemned_list, &batch);
++	mutex_unlock(&cter_domain_lock);
++
++	list_for_each_entry_safe(item, tmp, &batch, node) {
++		int ret = cter_domain_unload_module(item->name);
++
++		if ((ret == -EBUSY || ret == -EWOULDBLOCK) &&
++		    ++item->retries < CTER_DOMAIN_UNLOAD_RETRIES) {
++			mutex_lock(&cter_domain_lock);
++			list_add_tail(&item->node, &condemned_list);
++			mutex_unlock(&cter_domain_lock);
++			retry = true;
++			continue;
++		}
++		pr_warn("audit: unloaded module=%s result=%d\n", item->name, ret);
++		kfree(item);
++	}
++
++	if (retry)
++		schedule_delayed_work(&cter_domain_unload, HZ);
 +}
 +
 +int cter_domain_digest(const void *image, size_t len, u8 *digest)
@@ -373,20 +633,35 @@ index 000000000..8d2e19a72
 +
 +	mutex_lock(&cter_domain_lock);
 +	cter_domain_db_load();
-+	seq_puts(m, "module\tdomain\tsignature\tmapping\tdigest\n");
++	seq_puts(m, "module\tdomain\tsignature\tmapping\tstrikes\tdigest\n");
 +	list_for_each_entry(entry, &live_list, node)
-+		seq_printf(m, "%s\t%s\t%s\t%s\t%*phN\n", entry->name,
++		seq_printf(m, "%s\t%s\t%s\t%s\t%u\t%*phN\n", entry->name,
 +			   cter_domain_name(entry->domain),
 +			   entry->sig_ok ? "verified" : "missing",
 +			   entry->mapped ? "matched" : "unmapped",
++			   entry->strikes,
 +			   CTER_DOMAIN_DIGEST_LEN, entry->digest);
 +	mutex_unlock(&cter_domain_lock);
++	return 0;
++}
++
++static int cter_domain_capabilities_show(struct seq_file *m, void *v)
++{
++	enum cter_capability cap;
++
++	seq_puts(m, "capability\tprivileged\trestricted\n");
++	for (cap = CTER_CAP_PHYSICAL_MEMORY; cap <= CTER_CAP_MAX; cap++)
++		seq_printf(m, "%u\t%s\t%s\n", cap,
++			   cter_domain_allowed(CTER_DOMAIN_PRIVILEGED, cap) ? "yes" : "no",
++			   cter_domain_allowed(CTER_DOMAIN_RESTRICTED, cap) ? "yes" : "no");
 +	return 0;
 +}
 +
 +static int __init cter_domain_init(void)
 +{
 +	proc_create_single("cter_module_domains", 0444, NULL, cter_domain_show);
++	proc_create_single("cter_capabilities", 0444, NULL,
++			   cter_domain_capabilities_show);
 +	register_module_notifier(&cter_domain_nb);
 +	return 0;
 +}
@@ -408,10 +683,73 @@ index 061161cc7..bf600eaf5 100644
  	unsigned long mod_kallsyms_init_off;
  #endif
 diff --git a/kernel/module/main.c b/kernel/module/main.c
-index 34e0204ea..ceb49b1df 100644
+index 34e0204ea..a54e3e997 100644
 --- a/kernel/module/main.c
 +++ b/kernel/module/main.c
-@@ -3473,6 +3473,15 @@ static int load_module(struct load_info *info, const char __user *uargs,
+@@ -893,6 +893,62 @@ SYSCALL_DEFINE2(delete_module, const char __user *, name_user,
+ 	return ret;
+ }
+ 
++#ifdef CONFIG_CTER_DOMAINS
++/*
++ * Unload a module on behalf of the CTER domain layer.  This is the kernel-side
++ * form of delete_module(): the name is already in kernel memory, and the
++ * violation budget rather than CAP_SYS_MODULE authorises the removal.
++ */
++int cter_domain_unload_module(const char *name)
++{
++	struct module *mod;
++	char buf[MODULE_FLAGS_BUF_SIZE];
++	int ret, forced = 0;
++
++	mutex_lock(&module_mutex);
++	mod = find_module(name);
++	if (!mod) {
++		ret = -ENOENT;
++		goto out;
++	}
++	if (!list_empty(&mod->source_list)) {
++		/* Other modules still depend on it. */
++		ret = -EWOULDBLOCK;
++		goto out;
++	}
++	if (mod->state != MODULE_STATE_LIVE) {
++		/* Still initialising, or already going away. */
++		ret = -EBUSY;
++		goto out;
++	}
++	if (mod->init && !mod->exit) {
++		ret = -EBUSY;
++		goto out;
++	}
++	ret = try_stop_module(mod, 0, &forced);
++	if (ret)
++		goto out;
++
++	mutex_unlock(&module_mutex);
++	if (mod->exit)
++		mod->exit();
++	blocking_notifier_call_chain(&module_notify_list, MODULE_STATE_GOING,
++				     mod);
++	klp_module_going(mod);
++	ftrace_release_mod(mod);
++	async_synchronize_full();
++	strscpy(last_unloaded_module.name, mod->name);
++	strscpy(last_unloaded_module.taints, module_flags(mod, buf, false));
++	free_module(mod);
++	/* someone could wait for the module in add_unformed_module() */
++	wake_up_all(&module_wq);
++	return 0;
++out:
++	mutex_unlock(&module_mutex);
++	return ret;
++}
++#endif
++
+ void __symbol_put(const char *symbol)
+ {
+ 	struct find_symbol_arg fsa = {
+@@ -3473,6 +3529,15 @@ static int load_module(struct load_info *info, const char __user *uargs,
  	if (err)
  		goto free_copy;
  
@@ -427,7 +765,7 @@ index 34e0204ea..ceb49b1df 100644
  	/*
  	 * Do basic sanity checks against the ELF header and
  	 * sections. Cache useful sections and set the
-@@ -3508,6 +3517,15 @@ static int load_module(struct load_info *info, const char __user *uargs,
+@@ -3508,6 +3573,15 @@ static int load_module(struct load_info *info, const char __user *uargs,
  	 */
  	module_augment_kernel_taints(mod, info);
  

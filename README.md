@@ -77,7 +77,8 @@ CTER 证书保留在内核信任根中，用于标识和验证本项目的引导
 - 默认启动为 `ima_appraise=log`，不加载要求 `imasig` 的 IMA 评估规则；未签名及第三方用户程序仍可在用户态运行。
 - 高安全模式的签名清单覆盖可执行文件和 ELF 共享库，避免动态链接程序因 `MMAP_CHECK` 缺少库签名而无法启动。
 - 内核模块强制签名：`CONFIG_MODULE_SIG_FORCE` 开启，未签名、签名无效和签名被剥离的 `.ko` 一律拒绝加载；镜像自带的模块由内核构建时生成的密钥签名并受信任。
-- 可加载模块的 CTER 权限域在加载时一次性判定：`scripts/gen-module-domains.py` 按模块签名证书的 EKU 生成 `/etc/tender-safeguard/module-domains.tsv`（以未签名镜像的 SHA-256 为键），内核据此把模块固定为伪 Ring 1 或伪 Ring 2；表中无匹配、验签失败或未签名一律落入受限域。判定结果写入内核日志，并通过只读的 `/proc/cter_module_domains` 导出。当前阶段只完成域判定与审计，按域裁剪内核接口的准入检查随后续工作项逐项接入。
+- 可加载模块的 CTER 权限域在加载时一次性判定：`scripts/gen-module-domains.py` 按模块签名证书的 EKU 生成 `/etc/tender-safeguard/module-domains.tsv`（以未签名镜像的 SHA-256 为键），内核据此把模块固定为伪 Ring 1 或伪 Ring 2；表中无匹配、验签失败或未签名一律落入受限域。判定结果写入内核日志，并通过只读的 `/proc/cter_module_domains` 导出。
+- 规范表 2 的 21 项能力构成只读域矩阵（`/proc/cter_capabilities`）。受限域已在受保护入口执行准入检查：当前在 kprobes 注册入口强制第 12 项，越权返回 `EPERM`、记录模块标识、签名标签、能力编号与调用栈；同一模块 5 秒内累计 3 次越权即记录审计并自动卸载。其余受保护入口随后续工作项逐项接入同一判定。
 - 未签名的内核镜像同样不被接受：UEFI 只引导 CTER 签名的引导链，`kexec_file_load` 也要求签名校验通过。
 - UEFI Secure Boot 验证 CTER 引导链，但不会仅因 Secure Boot 把普通用户程序限制为 CTER 签名。
 - 只有独立的 **High security** 启动项同时传入 `ima_appraise=enforce tender_ima=enforce desktop=0`，才加载原有的 BPRM/MMAP 签名评估规则。需要更严格的内核锁定时，也可由管理员显式启用相应 lockdown 策略。
@@ -180,7 +181,7 @@ dmesg | grep tender-root
 make test
 ```
 
-测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、vmwgfx 的 CTER 权限域判定、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落、默认策略允许未签名脚本和 ELF，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
+测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、vmwgfx 的 CTER 权限域判定、受限域的能力矩阵、受限测试模块连续 3 次越权后被拒绝并自动卸载、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落、默认策略允许未签名脚本和 ELF，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
 
 ```sh
 make test-modules        # 额外验证剥离签名并改名的第三方 .ko 被拒绝加载

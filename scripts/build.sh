@@ -309,6 +309,23 @@ rm -f "$WORK_DIR/modtree/lib/modules/$KERNEL_RELEASE/build" \
 SIGN_FILE="$KERNEL_SRC/scripts/sign-file"
 [[ -x "$SIGN_FILE" ]] || die "scripts/sign-file was not built (CONFIG_IMA_APPRAISE_MODSIG required)"
 
+log 'Building the CTER domain enforcement test module'
+CTER_TEST_BUILD="$WORK_DIR/cter-domain-test"
+CTER_TEST_INSTALL="$WORK_DIR/cter-domain-test-install"
+rm -rf "$CTER_TEST_BUILD" "$CTER_TEST_INSTALL"
+mkdir -p "$CTER_TEST_BUILD"
+cp "$ROOT/tests/cter-domain-test/Makefile" \
+	"$ROOT/tests/cter-domain-test/cter_domain_test.c" "$CTER_TEST_BUILD/"
+make -C "$KERNEL_SRC" M="$CTER_TEST_BUILD" modules >/dev/null
+# modules_install is the step that signs modules for CONFIG_MODULE_SIG_ALL,
+# including out-of-tree ones, so the test module loads on a FORCE kernel.
+make -C "$KERNEL_SRC" M="$CTER_TEST_BUILD" modules_install \
+	INSTALL_MOD_PATH="$CTER_TEST_INSTALL" DEPMOD=/bin/true >/dev/null
+CTER_TEST_KO="$(find "$CTER_TEST_INSTALL" -name cter_domain_test.ko -print -quit)"
+[[ -n "$CTER_TEST_KO" ]] || die "the CTER domain test module was not built"
+grep -qa '~Module signature appended~' "$CTER_TEST_KO" \
+	|| die "the CTER domain test module was not signed"
+
 if [[ "$SIGNING_AVAILABLE" == 1 ]]; then
 	log 'Signing the kernel image with the CTER root key (Authenticode)'
 	cp "$KERNEL_SRC/arch/x86/boot/bzImage" "$OUTPUT_DIR/bzImage.unsigned"
@@ -536,6 +553,9 @@ install -m 0755 "$PRIV_BIN/tender-restricted-shell" "$ROOTFS/usr/libexec/tender-
 install -m 0755 "$PRIV_BIN/tender-privd" "$ROOTFS/usr/libexec/tender-privd"
 install -m 0755 "$PRIV_BIN/tender-root" "$ROOTFS/usr/bin/tender-root"
 install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
+install -d -m 0555 "$ROOTFS/usr/lib/tender-safeguard"
+install -m 0644 "$CTER_TEST_KO" \
+	"$ROOTFS/usr/lib/tender-safeguard/cter-domain-test.ko"
 install -m 0755 "$HPYC_SRC/src/hpycd" "$ROOTFS/usr/sbin/hpycd"
 install -m 0755 "$HPYC_SRC/cli/hpycctl" "$ROOTFS/usr/bin/hpycctl"
 install -m 0755 "$HPYC_SRC/sdk/example_client" "$ROOTFS/usr/bin/hpyc-sdk-example"
