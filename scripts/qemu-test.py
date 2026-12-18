@@ -123,8 +123,8 @@ def prepare_unsigned_module(work):
     """Return a temporary initramfs containing a stripped, renamed .ko.
 
     The source nf_reject_ipv4 module has no dependencies.  Removing both the
-    signature trailer and the name in .modinfo proves that loading does not
-    depend on a CTER signature or module-name allowlist.
+    signature trailer and the name in .modinfo proves that loading depends on
+    the signature, not on a module-name allowlist.
     """
     if os.environ.get("TEST_UNSIGNED_MODULE") != "1":
         return DIST / "initramfs.img", None
@@ -203,6 +203,14 @@ def main():
         wait_for(process, "hpycd: ready", 120)
         wait_for(process, "restricted# ", 20)
         print("\nPASS: mainline kernel booted into a restricted shell")
+
+        # The initramfs table recorded vmwgfx's digest when the module was
+        # built; the kernel must have matched it and fixed the domain there.
+        send(process, "cat /proc/cter_module_domains")
+        wait_pattern(process,
+                     rb"vmwgfx\s+(privileged|restricted)-domain\s+verified\s+matched",
+                     15)
+        print("PASS: vmwgfx was assigned a CTER domain from the signed module table")
 
         send(process, "hpycctl status")
         status = wait_pattern(process, rb'\{"ok":true.*"kernel":true.*"rules":\d+', 20)
@@ -422,9 +430,11 @@ def main():
 
             if os.environ.get("TEST_UNSIGNED_MODULE") == "1":
                 start = len(transcript)
-                send(process, "tender-root -c \"insmod /tmp/tender-third-party.ko "
+                # Single quotes keep the restricted shell from expanding $?
+                # before tender-root passes the string to its own shell.
+                send(process, "tender-root -c 'insmod /tmp/tender-third-party.ko "
                               ">/tmp/insmod.out 2>&1; echo INSMOD_RC=$?; "
-                              "test ! -d /sys/module/xx_third_party; echo ABSENT_RC=$?\"")
+                              "test ! -d /sys/module/xx_third_party; echo ABSENT_RC=$?'")
                 module_result = wait_pattern(
                     process, rb"INSMOD_RC=(\d+)[\s\S]*?ABSENT_RC=(\d+)", 25)
                 if module_result.group(1) == b"0":
@@ -435,7 +445,7 @@ def main():
                     raise RuntimeError(
                         "rejected kernel module still left a live module behind")
                 window = transcript[start:].decode(errors="replace")
-                if "module verification failed" not in window:
+                if "Loading of unsigned module is rejected" not in window:
                     raise RuntimeError(
                         "no module signature rejection recorded: " + window[-1500:])
                 print("PASS: unsigned kernel modules are rejected outright")

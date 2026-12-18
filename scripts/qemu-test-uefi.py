@@ -31,7 +31,7 @@ OVMF_CODE = "/usr/share/OVMF/OVMF_CODE_4M.secboot.fd"
 OVMF_VARS_TPL = "/usr/share/OVMF/OVMF_VARS_4M.fd"
 # CTER root cert: same one used to Authenticode-sign the bzImage and grub EFI,
 # and compiled into the kernel .system keyring.
-CTER_CERT = "/tmp/tender-safeguard-build/certs/cter-root-ca.pem"
+CTER_CERT = "/tmp/tender-safeguard-build/certs/pki/CTER_Root_CA.pem"
 CTER_GUID = "a0baa8a3-041d-48a8-bc87-c36d121b5e3d"
 MICROSOFT_UEFI_CA = (
     "/usr/lib/python3/dist-packages/virt/firmware/certs/"

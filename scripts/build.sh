@@ -110,7 +110,7 @@ build_evmctl() {
 
 for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
 	grub-mkrescue grub-mkimage xorriso openssl sbsign sbverify mcopy mdir \
-	mkfs.vfat objdump dpkg-deb; do
+	mkfs.vfat objdump dpkg-deb python3; do
 	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
 done
 mkdir -p "$CACHE_DIR" "$WORK_DIR" "$OUTPUT_DIR"
@@ -236,6 +236,10 @@ if [[ ! -f "$KERNEL_SRC/.tender-ima-log-patched" ]]; then
 	patch -d "$KERNEL_SRC" -p1 < "$ROOT/patches/linux-ima-default-log.patch"
 	touch "$KERNEL_SRC/.tender-ima-log-patched"
 fi
+if [[ ! -f "$KERNEL_SRC/.tender-cter-domains-patched" ]]; then
+	patch -d "$KERNEL_SRC" -p1 < "$ROOT/patches/linux-cter-domains.patch"
+	touch "$KERNEL_SRC/.tender-cter-domains-patched"
+fi
 
 log "Configuring mainline Linux $KERNEL_VERSION"
 make -C "$KERNEL_SRC" defconfig >/dev/null
@@ -265,15 +269,18 @@ for option in SECURITY_LOCKDOWN_LSM INTEGRITY INTEGRITY_SIGNATURE \
 	INTEGRITY_ASYMMETRIC_KEYS INTEGRITY_TRUSTED_KEYRING \
 	SYSTEM_TRUSTED_KEYRING SECONDARY_TRUSTED_KEYRING INTEGRITY_PLATFORM_KEYRING \
 	IMA IMA_APPRAISE IMA_APPRAISE_MODSIG IMA_WRITE_POLICY IMA_LOAD_X509 \
-	SIGNED_PE_FILE_VERIFICATION KEXEC_SIG KEXEC_BZIMAGE_VERIFY_SIG; do
+	SIGNED_PE_FILE_VERIFICATION KEXEC_SIG KEXEC_BZIMAGE_VERIFY_SIG \
+	CTER_DOMAINS CRYPTO_SHA256; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
 grep -q '^CONFIG_IMA_X509_PATH="/etc/keys/x509_ima.der"$' "$KERNEL_SRC/.config" \
 	|| die "CONFIG_IMA_X509_PATH is not the expected path"
+grep -q '^CONFIG_CTER_DOMAINS_DB="/etc/tender-safeguard/module-domains.tsv"$' \
+	"$KERNEL_SRC/.config" || die "CONFIG_CTER_DOMAINS_DB is not the expected path"
 grep -qE '^CONFIG_SYSTEM_TRUSTED_KEYS=".+"$' "$KERNEL_SRC/.config" \
 	|| die "CONFIG_SYSTEM_TRUSTED_KEYS was not set"
-grep -q '^# CONFIG_MODULE_SIG_FORCE is not set$' "$KERNEL_SRC/.config" \
-	|| die "third-party module signatures must not be mandatory"
+grep -q '^CONFIG_MODULE_SIG_FORCE=y$' "$KERNEL_SRC/.config" \
+	|| die "module signature enforcement must be enabled"
 grep -q '^# CONFIG_IMA_ARCH_POLICY is not set$' "$KERNEL_SRC/.config" \
 	|| die "Secure Boot must not force CTER-only module appraisal"
 grep -q '^# CONFIG_IMA_APPRAISE_BUILD_POLICY is not set$' "$KERNEL_SRC/.config" \
@@ -500,8 +507,9 @@ if [[ -d "$ROOTFS/lib/x86_64-linux-gnu" && ! -e "$ROOTFS/lib/x86_64-linux-gnu/ld
 	ln -sf ../../usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \
 		"$ROOTFS/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
 fi
-# Install only this kernel's modules (vmwgfx and its dependencies); third-party
-# modules can be copied into /lib/modules at runtime without forcing signatures.
+# Install only this kernel's modules (vmwgfx and its dependencies).  Modules
+# loaded later still need a valid signature and receive a CTER privilege domain
+# from the read-only table installed below.
 mkdir -p "$ROOTFS/lib/modules"
 cp -a "$WORK_DIR/modtree/lib/modules/." "$ROOTFS/lib/modules/"
 if [[ -x "$ROOTFS/usr/sbin/depmod" ]]; then
@@ -612,6 +620,19 @@ if compgen -G "$CERT_DIR/pki/crl/*.pem" >/dev/null; then
 	install -d -m 0555 "$ROOTFS/etc/tender-safeguard/pki/crl"
 	install -m 0444 "$CERT_DIR"/pki/crl/*.pem "$ROOTFS/etc/tender-safeguard/pki/crl/"
 fi
+
+log 'Assigning CTER privilege domains to loadable modules'
+# The kernel decides a module's domain from this read-only table at load time.
+# Entries are keyed by the SHA-256 of the unsigned image and the domain comes
+# from the EKU of the certificate that signed the module; a module signed by a
+# key outside the CTER domain certificates is recorded as restricted.
+MODULE_DOMAINS="$WORK_DIR/module-domains.tsv"
+python3 "$ROOT/scripts/gen-module-domains.py" \
+	--certs "$CERT_DIR" --modules "$WORK_DIR/modtree" \
+	--output "$MODULE_DOMAINS"
+grep -qE "^[0-9a-f]{64} vmwgfx (privileged|restricted)$" "$MODULE_DOMAINS" \
+	|| die "vmwgfx is missing from the module domain table"
+install -m 0444 "$MODULE_DOMAINS" "$ROOTFS/etc/tender-safeguard/module-domains.tsv"
 # Default boot loads an empty custom measurement policy; IMA keeps its normal
 # measurement records without requiring signatures.  The optional enforce boot
 # entry loads signature-policy instead, preserving the old high-security mode.

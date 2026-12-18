@@ -94,8 +94,8 @@ if grep -qi 'VMware' /sys/class/dmi/id/sys_vendor 2>/dev/null || \
 fi
 
 # Load optional virtual GPU drivers while /init still has CAP_SYS_MODULE.
-# Unsigned/third-party modules are intentionally not blocked by policy here;
-# normal module version and ELF checks still apply.
+# Every module must carry a valid signature; the kernel assigns its CTER
+# privilege domain from the build-generated table before running it.
 if command -v modprobe >/dev/null 2>&1; then
 	modprobe vmwgfx 2>/dev/null || true
 fi

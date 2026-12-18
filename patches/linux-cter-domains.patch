@@ -1,0 +1,445 @@
+diff --git a/include/linux/cter_domain.h b/include/linux/cter_domain.h
+new file mode 100644
+index 000000000..ea12350f7
+--- /dev/null
++++ b/include/linux/cter_domain.h
+@@ -0,0 +1,44 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * CTER privilege domains for loadable kernel modules.
++ *
++ * Both domains run at Ring 0.  The domain does not change the processor
++ * privilege level; it records how much of the kernel surface the module is
++ * allowed to use, decided once when the module is loaded.
++ */
++#ifndef _LINUX_CTER_DOMAIN_H
++#define _LINUX_CTER_DOMAIN_H
++
++#include <linux/types.h>
++
++struct module;
++
++enum cter_domain {
++	CTER_DOMAIN_RESTRICTED = 0,	/* pseudo Ring 2, the default */
++	CTER_DOMAIN_PRIVILEGED = 1,	/* pseudo Ring 1, declared components */
++};
++
++#define CTER_DOMAIN_DIGEST_LEN	32
++
++#ifdef CONFIG_CTER_DOMAINS
++const char *cter_domain_name(enum cter_domain domain);
++int cter_domain_digest(const void *image, size_t len, u8 *digest);
++void cter_domain_assign(struct module *mod, const u8 *digest, bool digest_ok);
++#else
++static inline const char *cter_domain_name(enum cter_domain domain)
++{
++	return "restricted-domain";
++}
++
++static inline int cter_domain_digest(const void *image, size_t len, u8 *digest)
++{
++	return -1;
++}
++
++static inline void cter_domain_assign(struct module *mod, const u8 *digest,
++				      bool digest_ok)
++{
++}
++#endif
++
++#endif /* _LINUX_CTER_DOMAIN_H */
+diff --git a/include/linux/module.h b/include/linux/module.h
+index 76f4f3596..d34f52e1b 100644
+--- a/include/linux/module.h
++++ b/include/linux/module.h
+@@ -28,6 +28,7 @@
+ #include <linux/srcu.h>
+ #include <linux/static_call_types.h>
+ #include <linux/dynamic_debug.h>
++#include <linux/cter_domain.h>
+ #include <linux/panic.h>
+ 
+ #include <linux/percpu.h>
+@@ -442,6 +443,11 @@ struct module {
+ 	bool sig_ok;
+ #endif
+ 
++#ifdef CONFIG_CTER_DOMAINS
++	/* CTER privilege domain, fixed when the module is loaded. */
++	enum cter_domain cter_domain;
++#endif
++
+ 	bool async_probe_requested;
+ 
+ 	/* Exception table */
+diff --git a/kernel/module/Kconfig b/kernel/module/Kconfig
+index 43b1bb01f..9b59575cd 100644
+--- a/kernel/module/Kconfig
++++ b/kernel/module/Kconfig
+@@ -23,6 +23,24 @@ menuconfig MODULES
+ 
+ if MODULES
+ 
++config CTER_DOMAINS
++	bool "CTER privilege domains for loadable modules"
++	depends on MODULE_SIG
++	help
++	  Decide a CTER privilege domain (pseudo Ring 1 or pseudo Ring 2) for
++	  each loadable module when it is loaded.  The decision comes from a
++	  digest-keyed table that the build generates from the module
++	  signatures and the CTER PKI; modules absent from the table run in
++	  the restricted domain.  Every decision is written to the kernel log.
++
++config CTER_DOMAINS_DB
++	string "Module domain database path"
++	depends on CTER_DOMAINS
++	default "/etc/tender-safeguard/module-domains.tsv"
++	help
++	  Read-only table shipped in the initramfs that maps the SHA-256 of
++	  each module image to its privilege domain.
++
+ config MODULE_DEBUGFS
+ 	bool
+ 
+diff --git a/kernel/module/Makefile b/kernel/module/Makefile
+index 50ffcc413..cd8cbc5a8 100644
+--- a/kernel/module/Makefile
++++ b/kernel/module/Makefile
+@@ -13,6 +13,7 @@ obj-y += kmod.o
+ obj-$(CONFIG_MODULE_DEBUG_AUTOLOAD_DUPS) += dups.o
+ obj-$(CONFIG_MODULE_DECOMPRESS) += decompress.o
+ obj-$(CONFIG_MODULE_SIG) += signing.o
++obj-$(CONFIG_CTER_DOMAINS) += cter_domain.o
+ obj-$(CONFIG_LIVEPATCH) += livepatch.o
+ obj-$(CONFIG_MODULES_TREE_LOOKUP) += tree_lookup.o
+ obj-$(CONFIG_DEBUG_KMEMLEAK) += debug_kmemleak.o
+diff --git a/kernel/module/cter_domain.c b/kernel/module/cter_domain.c
+new file mode 100644
+index 000000000..8d2e19a72
+--- /dev/null
++++ b/kernel/module/cter_domain.c
+@@ -0,0 +1,272 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * CTER privilege domains for loadable kernel modules.
++ *
++ * A module's domain is decided once, when the loader has verified its
++ * signature.  The decision comes from a digest-keyed table that the build
++ * generates from the module signature and the CTER PKI: the table binds the
++ * SHA-256 of the unsigned module image to the privilege domain named by the
++ * signing certificate's EKU.  A module that is missing from the table, or
++ * whose digest does not match, runs in the restricted domain.
++ *
++ * The signature itself is enforced by the module loader; this layer only
++ * records which domain the module may use.  Every decision is logged, and the
++ * live assignments are exported read-only through /proc/cter_module_domains.
++ */
++
++#define pr_fmt(fmt) "cter: " fmt
++
++#include <linux/cter_domain.h>
++#include <linux/fs.h>
++#include <linux/hex.h>
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/kernel_read_file.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/proc_fs.h>
++#include <linux/seq_file.h>
++#include <linux/slab.h>
++#include <linux/string.h>
++#include <linux/vmalloc.h>
++#include <crypto/hash.h>
++
++#define CTER_DOMAIN_MAX_ENTRIES	4096
++#define CTER_DOMAIN_DIGEST_HEX	(CTER_DOMAIN_DIGEST_LEN * 2)
++
++static char *db_path = CONFIG_CTER_DOMAINS_DB;
++module_param(db_path, charp, 0444);
++MODULE_PARM_DESC(db_path, "Module domain database shipped in the initramfs");
++
++struct cter_domain_record {
++	u8 digest[CTER_DOMAIN_DIGEST_LEN];
++	char name[MODULE_NAME_LEN];
++	enum cter_domain domain;
++};
++
++struct cter_domain_live {
++	struct list_head node;
++	char name[MODULE_NAME_LEN];
++	u8 digest[CTER_DOMAIN_DIGEST_LEN];
++	enum cter_domain domain;
++	bool sig_ok;
++	bool mapped;
++};
++
++static DEFINE_MUTEX(cter_domain_lock);
++static bool db_loaded;
++static struct cter_domain_record *db_records;
++static size_t db_count;
++static LIST_HEAD(live_list);
++
++const char *cter_domain_name(enum cter_domain domain)
++{
++	return domain == CTER_DOMAIN_PRIVILEGED ? "privileged-domain"
++						: "restricted-domain";
++}
++
++static enum cter_domain cter_domain_parse(const char *token)
++{
++	if (!strcmp(token, "privileged") || !strcmp(token, "privileged-domain"))
++		return CTER_DOMAIN_PRIVILEGED;
++	return CTER_DOMAIN_RESTRICTED;
++}
++
++int cter_domain_digest(const void *image, size_t len, u8 *digest)
++{
++	struct crypto_shash *tfm;
++	struct shash_desc *desc;
++	int ret;
++
++	tfm = crypto_alloc_shash("sha256", 0, 0);
++	if (IS_ERR(tfm))
++		return PTR_ERR(tfm);
++	desc = kzalloc(sizeof(*desc) + crypto_shash_descsize(tfm), GFP_KERNEL);
++	if (!desc) {
++		crypto_free_shash(tfm);
++		return -ENOMEM;
++	}
++	desc->tfm = tfm;
++	ret = crypto_shash_digest(desc, image, len, digest);
++	kfree(desc);
++	crypto_free_shash(tfm);
++	return ret;
++}
++
++/*
++ * Load and parse the table.  Called with cter_domain_lock held.  A missing
++ * or malformed database is not fatal: every module then stays restricted.
++ */
++static void cter_domain_db_load(void)
++{
++	struct cter_domain_record record;
++	char *text, *cursor, *line, *digest, *name, *domain;
++	void *buf = NULL;
++	size_t size = 0;
++	int ret;
++
++	if (db_loaded)
++		return;
++
++	ret = kernel_read_file_from_path(db_path, 0, &buf, INT_MAX, &size,
++					 READING_UNKNOWN);
++	if (ret < 0) {
++		/* The initramfs may not be mounted yet on the first attempt. */
++		pr_warn_once("domain database %s is unavailable (%d); modules run restricted\n",
++			     db_path, ret);
++		return;
++	}
++	/* kernel_read_file() does not NUL-terminate its buffer. */
++	text = kmalloc(size + 1, GFP_KERNEL);
++	if (!text) {
++		pr_warn("cannot parse %s; modules run restricted\n", db_path);
++		goto out_free;
++	}
++	memcpy(text, buf, size);
++	text[size] = '\0';
++
++	db_records = kcalloc(CTER_DOMAIN_MAX_ENTRIES, sizeof(*db_records),
++			     GFP_KERNEL);
++	if (!db_records)
++		goto out_text;
++	db_loaded = true;
++
++	cursor = text;
++	while ((line = strsep(&cursor, "\n")) != NULL) {
++		if (!*line || *line == '#')
++			continue;
++		digest = strsep(&line, " \t");
++		name = strsep(&line, " \t");
++		domain = strsep(&line, " \t");
++		if (!digest || !name || !domain)
++			continue;
++		if (strlen(digest) != CTER_DOMAIN_DIGEST_HEX)
++			continue;
++		if (hex2bin(record.digest, digest, CTER_DOMAIN_DIGEST_LEN))
++			continue;
++		strscpy(record.name, name, MODULE_NAME_LEN);
++		record.domain = cter_domain_parse(domain);
++		if (db_count < CTER_DOMAIN_MAX_ENTRIES)
++			db_records[db_count++] = record;
++	}
++	if (!db_count)
++		pr_warn("%s has no usable entries; modules run restricted\n",
++			db_path);
++	else
++		pr_info("loaded %zu module domain entries from %s\n", db_count,
++			db_path);
++
++out_text:
++	kfree(text);
++out_free:
++	vfree(buf);
++}
++
++/* Called with cter_domain_lock held. */
++static struct cter_domain_record *cter_domain_lookup(const u8 *digest,
++						     const char *name)
++{
++	size_t i;
++
++	for (i = 0; i < db_count; i++)
++		if (!memcmp(db_records[i].digest, digest, CTER_DOMAIN_DIGEST_LEN) &&
++		    !strcmp(db_records[i].name, name))
++			return &db_records[i];
++	return NULL;
++}
++
++void cter_domain_assign(struct module *mod, const u8 *digest, bool digest_ok)
++{
++	struct cter_domain_record *record = NULL;
++	struct cter_domain_live *entry;
++	enum cter_domain domain = CTER_DOMAIN_RESTRICTED;
++	u8 unknown_digest[CTER_DOMAIN_DIGEST_LEN] = { 0 };
++	const u8 *hash = digest_ok ? digest : unknown_digest;
++	bool mapped = false;
++
++	if (!digest_ok)
++		pr_err("cannot hash module %s; it runs restricted\n", mod->name);
++
++	mutex_lock(&cter_domain_lock);
++	cter_domain_db_load();
++	/*
++	 * An unverified signature must never earn a domain, whatever the table
++	 * says.  With CONFIG_MODULE_SIG_FORCE this cannot happen, but the
++	 * decision is kept explicit so the invariant does not depend on a
++	 * build option.
++	 */
++	if (digest_ok && mod->sig_ok)
++		record = cter_domain_lookup(hash, mod->name);
++	if (record) {
++		domain = record->domain;
++		mapped = true;
++	}
++
++	entry = kzalloc(sizeof(*entry), GFP_KERNEL);
++	if (entry) {
++		strscpy(entry->name, mod->name, MODULE_NAME_LEN);
++		memcpy(entry->digest, hash, sizeof(entry->digest));
++		entry->domain = domain;
++		entry->sig_ok = mod->sig_ok;
++		entry->mapped = mapped;
++		list_add_tail(&entry->node, &live_list);
++	}
++	mutex_unlock(&cter_domain_lock);
++
++	mod->cter_domain = domain;
++	pr_info("audit: module=%s domain=%s signature=%s mapping=%s digest=%*phN\n",
++		mod->name, cter_domain_name(domain),
++		mod->sig_ok ? "verified" : "missing",
++		mapped ? "matched" : "unmapped",
++		CTER_DOMAIN_DIGEST_LEN, hash);
++}
++
++static int cter_domain_module_notify(struct notifier_block *nb,
++				     unsigned long event, void *data)
++{
++	struct module *mod = data;
++	struct cter_domain_live *entry, *tmp;
++
++	if (event != MODULE_STATE_GOING)
++		return NOTIFY_DONE;
++
++	mutex_lock(&cter_domain_lock);
++	list_for_each_entry_safe(entry, tmp, &live_list, node) {
++		if (!strcmp(entry->name, mod->name)) {
++			list_del(&entry->node);
++			kfree(entry);
++			break;
++		}
++	}
++	mutex_unlock(&cter_domain_lock);
++	return NOTIFY_DONE;
++}
++
++static struct notifier_block cter_domain_nb = {
++	.notifier_call = cter_domain_module_notify,
++};
++
++static int cter_domain_show(struct seq_file *m, void *v)
++{
++	struct cter_domain_live *entry;
++
++	mutex_lock(&cter_domain_lock);
++	cter_domain_db_load();
++	seq_puts(m, "module\tdomain\tsignature\tmapping\tdigest\n");
++	list_for_each_entry(entry, &live_list, node)
++		seq_printf(m, "%s\t%s\t%s\t%s\t%*phN\n", entry->name,
++			   cter_domain_name(entry->domain),
++			   entry->sig_ok ? "verified" : "missing",
++			   entry->mapped ? "matched" : "unmapped",
++			   CTER_DOMAIN_DIGEST_LEN, entry->digest);
++	mutex_unlock(&cter_domain_lock);
++	return 0;
++}
++
++static int __init cter_domain_init(void)
++{
++	proc_create_single("cter_module_domains", 0444, NULL, cter_domain_show);
++	register_module_notifier(&cter_domain_nb);
++	return 0;
++}
++late_initcall(cter_domain_init);
+diff --git a/kernel/module/internal.h b/kernel/module/internal.h
+index 061161cc7..bf600eaf5 100644
+--- a/kernel/module/internal.h
++++ b/kernel/module/internal.h
+@@ -69,6 +69,11 @@ struct load_info {
+ 	char *secstrings, *strtab;
+ 	unsigned long symoffs, stroffs, init_typeoffs, core_typeoffs;
+ 	bool sig_ok;
++#ifdef CONFIG_CTER_DOMAINS
++	/* SHA-256 of the unsigned image, taken before ELF processing. */
++	u8 cter_digest[CTER_DOMAIN_DIGEST_LEN];
++	int cter_digest_err;
++#endif
+ #ifdef CONFIG_KALLSYMS
+ 	unsigned long mod_kallsyms_init_off;
+ #endif
+diff --git a/kernel/module/main.c b/kernel/module/main.c
+index 34e0204ea..ceb49b1df 100644
+--- a/kernel/module/main.c
++++ b/kernel/module/main.c
+@@ -3473,6 +3473,15 @@ static int load_module(struct load_info *info, const char __user *uargs,
+ 	if (err)
+ 		goto free_copy;
+ 
++#ifdef CONFIG_CTER_DOMAINS
++	/*
++	 * Hash the unsigned image before ELF processing rewrites section
++	 * headers in place.  The build records the digest of the same range.
++	 */
++	info->cter_digest_err = cter_domain_digest(info->hdr, info->len,
++						   info->cter_digest);
++#endif
++
+ 	/*
+ 	 * Do basic sanity checks against the ELF header and
+ 	 * sections. Cache useful sections and set the
+@@ -3508,6 +3517,15 @@ static int load_module(struct load_info *info, const char __user *uargs,
+ 	 */
+ 	module_augment_kernel_taints(mod, info);
+ 
++#ifdef CONFIG_CTER_DOMAINS
++	/*
++	 * Fix the module's CTER privilege domain once the signature status is
++	 * known.  The decision is never revisited: reloading is the only way
++	 * to change it.
++	 */
++	cter_domain_assign(mod, info->cter_digest, !info->cter_digest_err);
++#endif
++
+ 	/* To avoid stressing percpu allocator, do this once we're unique. */
+ 	err = percpu_modalloc(mod, info);
+ 	if (err)

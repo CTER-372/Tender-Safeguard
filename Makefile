@@ -19,7 +19,11 @@ test-desktop:
 	python3 ./scripts/qemu-desktop-test.py
 
 test-uefi:
-	python3 ./scripts/qemu-test-uefi.py
+	@if [ "$$(cat dist/signing.state 2>/dev/null)" != signed ]; then \
+		echo 'SKIP: UEFI Secure Boot needs CTER-signed artefacts; this build is unsigned'; \
+	else \
+		python3 ./scripts/qemu-test-uefi.py; \
+	fi
 
 test-high-security:
 	@if [ "$$(cat dist/signing.state 2>/dev/null)" != signed ]; then \

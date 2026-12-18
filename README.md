@@ -10,13 +10,13 @@
 
 ## 构建
 
-需要 GCC、GNU Make、bc、bison、flex、libelf、OpenSSL 开发头文件、cpio、GRUB、xorriso、mtools、dosfstools、sbsigntool 和 curl。在 Debian/Ubuntu 上可安装：
+需要 GCC、GNU Make、bc、bison、flex、libelf、OpenSSL 开发头文件、cpio、GRUB、xorriso、mtools、dosfstools、sbsigntool、Python 3 和 curl。在 Debian/Ubuntu 上可安装：
 
 ```sh
 apt-get update
 apt-get install -y build-essential bc bison flex libelf-dev libssl-dev \
   cpio gzip bzip2 xz-utils patch grub-pc-bin grub-common xorriso curl \
-  ca-certificates mtools dosfstools sbsigntool
+  ca-certificates mtools dosfstools sbsigntool python3
 make
 ```
 
@@ -77,6 +77,7 @@ CTER 证书保留在内核信任根中，用于标识和验证本项目的引导
 - 默认启动为 `ima_appraise=log`，不加载要求 `imasig` 的 IMA 评估规则；未签名及第三方用户程序仍可在用户态运行。
 - 高安全模式的签名清单覆盖可执行文件和 ELF 共享库，避免动态链接程序因 `MMAP_CHECK` 缺少库签名而无法启动。
 - 内核模块强制签名：`CONFIG_MODULE_SIG_FORCE` 开启，未签名、签名无效和签名被剥离的 `.ko` 一律拒绝加载；镜像自带的模块由内核构建时生成的密钥签名并受信任。
+- 可加载模块的 CTER 权限域在加载时一次性判定：`scripts/gen-module-domains.py` 按模块签名证书的 EKU 生成 `/etc/tender-safeguard/module-domains.tsv`（以未签名镜像的 SHA-256 为键），内核据此把模块固定为伪 Ring 1 或伪 Ring 2；表中无匹配、验签失败或未签名一律落入受限域。判定结果写入内核日志，并通过只读的 `/proc/cter_module_domains` 导出。当前阶段只完成域判定与审计，按域裁剪内核接口的准入检查随后续工作项逐项接入。
 - 未签名的内核镜像同样不被接受：UEFI 只引导 CTER 签名的引导链，`kexec_file_load` 也要求签名校验通过。
 - UEFI Secure Boot 验证 CTER 引导链，但不会仅因 Secure Boot 把普通用户程序限制为 CTER 签名。
 - 只有独立的 **High security** 启动项同时传入 `ima_appraise=enforce tender_ima=enforce desktop=0`，才加载原有的 BPRM/MMAP 签名评估规则。需要更严格的内核锁定时，也可由管理员显式启用相应 lockdown 策略。
@@ -179,10 +180,10 @@ dmesg | grep tender-root
 make test
 ```
 
-测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落、默认策略允许未签名脚本和 ELF，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
+测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、vmwgfx 的 CTER 权限域判定、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落、默认策略允许未签名脚本和 ELF，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
 
 ```sh
-make test-modules        # 额外验证剥离签名并改名的第三方 .ko 可加载/卸载
+make test-modules        # 额外验证剥离签名并改名的第三方 .ko 被拒绝加载
 make test-high-security  # 验证显式高安全模式仍拒绝未签名程序
 make test-desktop        # 验证 Xorg/Openbox/xterm、HPYC 提权扫描和退出清理
 make test-uefi           # 验证 Secure Boot 正负路径及默认非白名单策略

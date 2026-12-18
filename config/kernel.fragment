@@ -43,6 +43,11 @@ CONFIG_MODULE_UNLOAD=y
 CONFIG_MODULE_SIG=y
 CONFIG_MODULE_SIG_ALL=y
 CONFIG_MODULE_SIG_FORCE=y
+# CTER privilege domains.  The domain of a loadable module is decided at load
+# time from a digest-keyed table generated at build time from the signing
+# certificate's EKU; anything not in the table runs in the restricted domain.
+CONFIG_CTER_DOMAINS=y
+CONFIG_CRYPTO_SHA256=y
 # CONFIG_IMA_ARCH_POLICY is not set
 # CONFIG_IMA_APPRAISE_BUILD_POLICY is not set
 
