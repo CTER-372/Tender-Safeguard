@@ -6,6 +6,8 @@ dist/
 *.log
 .DS_Store
 
-# Signing private keys are supplied out-of-band and must never be committed.
+# Signing material and the PKI set are supplied out-of-band and never committed.
 *.pfx
 *.p12
+certs/
+.uploads/

@@ -24,7 +24,13 @@ xterm 构建所需的 X11/utempter 开发包由构建脚本自动安装。桌面
 
 源码缓存和中间构建目录默认位于 `/tmp/tender-safeguard-cache` 与 `/tmp/tender-safeguard-build`。上游源码及 shim/GRUB 引导包固定版本并校验 SHA-256；桌面 deb 依赖固定为 `config/desktop-packages.txt` 中的版本，并由 APT 仓库签名验证。
 
-CTER 签名私钥（`.pfx`）不入库。构建前需将四份 PKCS#12 放到 `.uploads/`，或通过 `CERT_SRC=/path/to/keys make` 指定目录；缺少时 `scripts/extract-certs.sh` 会明确报错退出。
+CTER PKI 公钥证书不随仓库分发。构建前把整套证书放进 `certs/`，或用 `CERT_SRC=/path/to/certs make` 指定目录；`scripts/load-certs.sh` 会校验整条链：
+
+- 根 CA 自签、中间 CA 由根签发、每张叶子由中间 CA 签发；
+- 按叶子 EKU 生成域映射 `/etc/tender-safeguard/pki/domains.tsv`（userspace、kernel-module、privileged-domain、restricted-domain、system-extension、virtualization）；
+- 生成内核 `CONFIG_SYSTEM_TRUSTED_KEYS` 信任包、IMA `x509_ima.der`，以及供固件登记的 `dist/CTER-db.pem`。
+
+证书只用于信任根和权限域识别，**不作为可执行白名单**。构建不要求私钥：`certs/` 中缺少对应 `.key` 时签名环节自动跳过，产物为未签名镜像（仅能在关闭 Secure Boot 时启动），`make test-high-security` 也会跳过。用 `CERT_SRC=/path/to/certs make` 可替换整套 PKI。
 
 构建产物位于 `dist/`：
 
@@ -32,6 +38,7 @@ CTER 签名私钥（`.pfx`）不入库。构建前需将四份 PKCS#12 放到 `.
 - `initramfs.img`：BusyBox、kexec-tools、X11/Openbox、xterm、VMware Tools、vmwgfx 模块与自动启动 `/init`；
 - `crash-initramfs.img`：上游 `crash_init.c` 静态编译的蓝屏环境；
 - `tender-safeguard-x86_64.iso`：BIOS 与 UEFI 可启动 ISO，UEFI 引导链使用 Microsoft 签名 shim 和 CTER 签名 GRUB；
+- `CTER-db.pem`：当前 PKI 的根 CA，用于把 CTER 信任根登记到固件 db；
 - `kernel.config` 与 `SHA256SUMS`：实际内核配置和产物校验值。
 
 `initramfs.img`（约 115 MB）和 `tender-safeguard-x86_64.iso`（约 139 MB）超过 GitHub 单文件 100 MB 限制，因此不纳入 Git；它们由 `make` 在本地生成，需要分发时作为 Release 附件上传。其余产物仍随仓库跟踪。
@@ -65,12 +72,13 @@ tender-desktop-toggle               # 在文本控制台启动桌面
 
 ### 程序与驱动签名策略
 
-四张 CTER 证书保留在内核信任根中，用于标识和验证本项目的引导链、内核模块及用户态程序，但**不是默认运行白名单**：
+CTER 证书保留在内核信任根中，用于标识和验证本项目的引导链、内核模块及用户态程序，但**不是用户态运行白名单**：
 
-- 默认启动为 `ima_appraise=log`，不加载要求 `imasig` 的 IMA 评估规则；其他签名、未签名及第三方用户程序默认可以运行。
+- 默认启动为 `ima_appraise=log`，不加载要求 `imasig` 的 IMA 评估规则；未签名及第三方用户程序仍可在用户态运行。
 - 高安全模式的签名清单覆盖可执行文件和 ELF 共享库，避免动态链接程序因 `MMAP_CHECK` 缺少库签名而无法启动。
-- `CONFIG_MODULE_SIG_FORCE` 关闭，且没有内置签名强制 IMA 策略；普通第三方模块通过正常 ELF、 vermagic 和模块检查后可以加载、卸载。
-- UEFI Secure Boot 验证 CTER 引导链，但不会仅因 Secure Boot 把普通用户程序或模块限制为 CTER 签名。
+- 内核模块强制签名：`CONFIG_MODULE_SIG_FORCE` 开启，未签名、签名无效和签名被剥离的 `.ko` 一律拒绝加载；镜像自带的模块由内核构建时生成的密钥签名并受信任。
+- 未签名的内核镜像同样不被接受：UEFI 只引导 CTER 签名的引导链，`kexec_file_load` 也要求签名校验通过。
+- UEFI Secure Boot 验证 CTER 引导链，但不会仅因 Secure Boot 把普通用户程序限制为 CTER 签名。
 - 只有独立的 **High security** 启动项同时传入 `ima_appraise=enforce tender_ima=enforce desktop=0`，才加载原有的 BPRM/MMAP 签名评估规则。需要更严格的内核锁定时，也可由管理员显式启用相应 lockdown 策略。
 
 ### HPYC 使用
@@ -120,7 +128,7 @@ HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件
 | --- | --- | --- |
 | 压缩交换缓存 | `ZSWAP` + `ZSWAP_DEFAULT_ON` + lz4 | 换出的页先在内存里压缩，减少低内存机器的磁盘往返 |
 | 分配器调试 | `SLUB_DEBUG` 关闭 | 去掉每次分配的调试校验与 `STACKDEPOT` 追踪开销 |
-| 跟踪设施 | `FTRACE`、`UPROBES`、`FPROBE` 关闭；`KPROBES` 仅供 HPYC 内建传感器使用 | 保留 HPYC 必需的 syscall 探针，不开放其他跟踪设施；可加载模块保留，但不强制 CTER 签名 |
+| 跟踪设施 | `FTRACE`、`UPROBES`、`FPROBE` 关闭；`KPROBES` 仅供 HPYC 内建传感器使用 | 保留 HPYC 必需的 syscall 探针，不开放其他跟踪设施；可加载模块保留，但强制签名校验 |
 
 **移除的个人电脑不需要的功能**：`NET_9P`/`9P_FS`（虚拟机共享目录）、`NETCONSOLE`（服务器远程内核日志）。
 

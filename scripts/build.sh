@@ -115,23 +115,27 @@ for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
 done
 mkdir -p "$CACHE_DIR" "$WORK_DIR" "$OUTPUT_DIR"
 
-log 'Extracting CTER signing material'
+log 'Loading the CTER PKI trust set'
 CERT_DIR="$WORK_DIR/certs"
-# Signing private keys are never committed.  Supply the PKCS#12 bundles via
-# CERT_SRC (defaults to the local .uploads directory) before building.
-CERT_SRC="${CERT_SRC:-$ROOT/.uploads}"
-"$ROOT/scripts/extract-certs.sh" "$CERT_SRC" "$CERT_DIR"
-SYSTEM_TRUSTED_PEM="$CERT_DIR/system-trusted.pem"
+# Certificates are public material and ship with the repository; a different
+# PKI can be supplied with CERT_SRC=/path/to/certs.
+CERT_SRC="${CERT_SRC:-$ROOT/certs}"
+"$ROOT/scripts/load-certs.sh" "$CERT_SRC" "$CERT_DIR"
+# shellcheck disable=SC1091
+. "$CERT_DIR/signing.env"
+SYSTEM_TRUSTED_PEM="$CERT_DIR/trusted.pem"
 IMA_X509_DER="$CERT_DIR/ima-x509.der"
-ROOT_KEY="$CERT_DIR/cter-root-ca.key"
-ROOT_CERT="$CERT_DIR/cter-root-ca.pem"
-USER_KEY="$CERT_DIR/cter-userspace-sign.key"
-USER_CERT="$CERT_DIR/cter-userspace-sign.pem"
-[[ -f "$SYSTEM_TRUSTED_PEM" ]] || die "missing system-trusted.pem"
+[[ -f "$SYSTEM_TRUSTED_PEM" ]] || die "missing trusted.pem"
 [[ -f "$IMA_X509_DER" ]] || die "missing ima-x509.der"
 # SYSTEM_TRUSTED_KEYS is a build-directory-absolute path, so it cannot live in
 # the static fragment; inject it through a tiny generated fragment instead.
 printf 'CONFIG_SYSTEM_TRUSTED_KEYS="%s"\n' "$SYSTEM_TRUSTED_PEM" > "$WORK_DIR/certs.fragment"
+if [[ "$SIGNING_AVAILABLE" != 1 ]]; then
+	log 'No CTER private keys supplied: building unsigned (trust anchors only)'
+	printf 'unsigned\n' > "$OUTPUT_DIR/signing.state"
+else
+	printf 'signed\n' > "$OUTPUT_DIR/signing.state"
+fi
 
 log 'Fetching and verifying pinned sources'
 fetch "linux-$KERNEL_VERSION.tar.gz" \
@@ -285,13 +289,18 @@ rm -f "$WORK_DIR/modtree/lib/modules/$KERNEL_RELEASE/build" \
 SIGN_FILE="$KERNEL_SRC/scripts/sign-file"
 [[ -x "$SIGN_FILE" ]] || die "scripts/sign-file was not built (CONFIG_IMA_APPRAISE_MODSIG required)"
 
-log 'Signing the kernel image with the CTER root key (Authenticode)'
-cp "$KERNEL_SRC/arch/x86/boot/bzImage" "$OUTPUT_DIR/bzImage.unsigned"
-sbsign --key "$ROOT_KEY" --cert "$ROOT_CERT" \
-	--output "$OUTPUT_DIR/bzImage" "$OUTPUT_DIR/bzImage.unsigned" >/dev/null
-sbverify --cert "$ROOT_CERT" "$OUTPUT_DIR/bzImage" >/dev/null \
-	|| die "bzImage Authenticode signature failed verification"
-rm -f "$OUTPUT_DIR/bzImage.unsigned"
+if [[ "$SIGNING_AVAILABLE" == 1 ]]; then
+	log 'Signing the kernel image with the CTER root key (Authenticode)'
+	cp "$KERNEL_SRC/arch/x86/boot/bzImage" "$OUTPUT_DIR/bzImage.unsigned"
+	sbsign --key "$ROOT_KEY" --cert "$ROOT_CERT" \
+		--output "$OUTPUT_DIR/bzImage" "$OUTPUT_DIR/bzImage.unsigned" >/dev/null
+	sbverify --cert "$ROOT_CERT" "$OUTPUT_DIR/bzImage" >/dev/null \
+		|| die "bzImage Authenticode signature failed verification"
+	rm -f "$OUTPUT_DIR/bzImage.unsigned"
+else
+	log 'Installing an unsigned kernel image (Secure Boot will reject it)'
+	install -m 0644 "$KERNEL_SRC/arch/x86/boot/bzImage" "$OUTPUT_DIR/bzImage"
+fi
 install -m 0644 "$KERNEL_SRC/.config" "$OUTPUT_DIR/kernel.config"
 
 log "Building static BusyBox $BUSYBOX_VERSION"
@@ -565,12 +574,11 @@ printf 'root\n' > "$ROOTFS/etc/tender-safeguard/admins"
 chmod 0444 "$ROOTFS/etc/tender-safeguard/admins"
 
 log 'Installing IMA trust material and generating imasig blobs'
-# The userspace signing leaf (re-issued with a SubjectKeyIdentifier by
-# extract-certs.sh) is loaded onto the .ima keyring at boot by
-# CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH.  The appraisal policy loaded
-# from here (BPRM_CHECK + MMAP_CHECK, requiring an imasig in the security.ima
-# xattr) is what turns ima_appraise=enforce into "only CTER-signed programs may
-# run".
+# The userspace signing leaf is loaded onto the .ima keyring at boot by
+# CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH.  When private keys are supplied
+# the appraisal policy (BPRM_CHECK + MMAP_CHECK, requiring an imasig in the
+# security.ima xattr) turns ima_appraise=enforce into "only CTER-signed programs
+# may run".
 #
 # The appended-modsig form is deliberately NOT used: on a stock kernel
 # ima_bprm_check() passes buf=NULL for exec(), so appended signatures are never
@@ -580,6 +588,17 @@ log 'Installing IMA trust material and generating imasig blobs'
 # boot (see rootfs/init) before the policy is loaded.
 mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima" "$ROOTFS/etc/ima/sigs"
 install -m 0444 "$IMA_X509_DER" "$ROOTFS/etc/keys/x509_ima.der"
+# Ship the full PKI set so the runtime can resolve a certificate (or a
+# signature made with it) to the privilege domain named by its EKU.  These are
+# public trust anchors, not an execution whitelist.
+install -d -m 0555 "$ROOTFS/etc/tender-safeguard/pki"
+install -m 0444 "$CERT_DIR"/pki/*.pem "$ROOTFS/etc/tender-safeguard/pki/"
+install -m 0444 "$CERT_DIR/domains.tsv" "$ROOTFS/etc/tender-safeguard/pki/domains.tsv"
+install -m 0444 "$CERT_DIR/CTER-db.pem" "$ROOTFS/etc/tender-safeguard/pki/CTER-db.pem"
+if compgen -G "$CERT_DIR/pki/crl/*.pem" >/dev/null; then
+	install -d -m 0555 "$ROOTFS/etc/tender-safeguard/pki/crl"
+	install -m 0444 "$CERT_DIR"/pki/crl/*.pem "$ROOTFS/etc/tender-safeguard/pki/crl/"
+fi
 # Default boot loads an empty custom measurement policy; IMA keeps its normal
 # measurement records without requiring signatures.  The optional enforce boot
 # entry loads signature-policy instead, preserving the old high-security mode.
@@ -589,8 +608,9 @@ appraise func=BPRM_CHECK appraise_type=imasig
 appraise func=MMAP_CHECK appraise_type=imasig
 EOF
 chmod 0444 "$ROOTFS/etc/ima/policy" "$ROOTFS/etc/ima/signature-policy"
-USER_CERT_SKID="$CERT_DIR/cter-userspace-sign-skid.pem"
-[[ -f "$USER_CERT_SKID" ]] || die "missing SKID userspace cert for signing"
+if [[ "$SIGNING_AVAILABLE" == 1 ]]; then
+USER_CERT_SKID="$USER_CERT"
+[[ -f "$USER_CERT_SKID" ]] || die "missing userspace cert for signing"
 # Sign every executable regular file with the CTER userspace leaf.  /boot is
 # excluded: the kernel and crash images are Authenticode-signed (verified by
 # firmware and by kexec_file_load), not IMA-appraised.
@@ -639,6 +659,12 @@ done < "$exec_list"
 chmod 0444 "$manifest"
 chmod 0555 "$ROOTFS/etc/ima/sigs"
 printf 'Signed %d shipped executables with the CTER userspace leaf (imasig xattr blobs)\n' "$signed"
+else
+	: > "$ROOTFS/etc/ima/sigs/manifest"
+	chmod 0444 "$ROOTFS/etc/ima/sigs/manifest"
+	chmod 0555 "$ROOTFS/etc/ima/sigs"
+	log 'Skipping imasig generation: no CTER signing keys'
+fi
 
 # The restricted session is uid 0 without CAP_DAC_OVERRIDE, so read-only modes
 # are what keeps the policy file and the system tree out of its reach.  A 0444
@@ -747,10 +773,16 @@ GRUB_CORE_MODULES='normal linux boot echo test true configfile search search_fs_
 grub-mkimage --sbat "$WORK_DIR/grub-sbat.csv" \
 	--directory "$GRUB_MODS" --prefix /boot/grub --format x86_64-efi \
 	--output "$WORK_DIR/grubx64.efi" $GRUB_CORE_MODULES
-sbsign --key "$ROOT_KEY" --cert "$ROOT_CERT" \
-	--output "$WORK_DIR/grubx64-signed.efi" "$WORK_DIR/grubx64.efi" >/dev/null
-sbverify --cert "$ROOT_CERT" "$WORK_DIR/grubx64-signed.efi" >/dev/null \
-	|| die "GRUB EFI Authenticode signature failed verification"
+if [[ "$SIGNING_AVAILABLE" == 1 ]]; then
+	sbsign --key "$ROOT_KEY" --cert "$ROOT_CERT" \
+		--output "$WORK_DIR/grubx64-signed.efi" "$WORK_DIR/grubx64.efi" >/dev/null
+	sbverify --cert "$ROOT_CERT" "$WORK_DIR/grubx64-signed.efi" >/dev/null \
+		|| die "GRUB EFI Authenticode signature failed verification"
+	GRUB_EFI="$WORK_DIR/grubx64-signed.efi"
+else
+	log 'Installing unsigned GRUB (Secure Boot must stay disabled)'
+	GRUB_EFI="$WORK_DIR/grubx64.efi"
+fi
 objdump -h "$WORK_DIR/grubx64.efi" | grep -q '\.sbat' \
 	|| die "GRUB is missing its .sbat section"
 
@@ -761,7 +793,7 @@ rm -f "$WORK_DIR/efi.img"
 mkfs.vfat -C "$WORK_DIR/efi.img" 8192 >/dev/null
 mmd -i "$WORK_DIR/efi.img" ::EFI ::EFI/BOOT
 mcopy -o -i "$WORK_DIR/efi.img" "$SHIM_EFI" ::EFI/BOOT/BOOTX64.EFI
-mcopy -o -i "$WORK_DIR/efi.img" "$WORK_DIR/grubx64-signed.efi" ::EFI/BOOT/grubx64.efi
+mcopy -o -i "$WORK_DIR/efi.img" "$GRUB_EFI" ::EFI/BOOT/grubx64.efi
 mcopy -o -i "$WORK_DIR/efi.img" "$MOK_EFI" ::EFI/BOOT/mmx64.efi
 # 4. Rebuild the ISO from the full tree with the signed ESP, preserving both
 #    the BIOS and UEFI El Torito boot entries.
@@ -780,7 +812,8 @@ xorriso -indev "$OUTPUT_DIR/tender-safeguard-x86_64.iso" -report_el_torito plain
 
 (
 	cd "$OUTPUT_DIR"
-	sha256sum bzImage initramfs.img crash-initramfs.img kernel.config tender-safeguard-x86_64.iso > SHA256SUMS
+	install -m 0444 "$CERT_DIR/CTER-db.pem" CTER-db.pem
+	sha256sum bzImage initramfs.img crash-initramfs.img kernel.config CTER-db.pem tender-safeguard-x86_64.iso > SHA256SUMS
 )
 
 log 'Build complete'

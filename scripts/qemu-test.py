@@ -421,21 +421,24 @@ def main():
             print("PASS: unsigned scripts and ELF executables run under the default log policy")
 
             if os.environ.get("TEST_UNSIGNED_MODULE") == "1":
-                send(process, "tender-root -c \"insmod /tmp/tender-third-party.ko && "
-                              "test -d /sys/module/xx_third_party && "
-                              "test -s /sys/module/xx_third_party/coresize; "
-                              "echo INSMOD_RC=$?; rmmod xx_third_party; echo RMMOD_RC=$?; "
-                              "test ! -d /sys/module/xx_third_party; echo REMOVED_RC=$?\"")
+                start = len(transcript)
+                send(process, "tender-root -c \"insmod /tmp/tender-third-party.ko "
+                              ">/tmp/insmod.out 2>&1; echo INSMOD_RC=$?; "
+                              "test ! -d /sys/module/xx_third_party; echo ABSENT_RC=$?\"")
                 module_result = wait_pattern(
-                    process,
-                    rb"INSMOD_RC=(\d+)[\s\S]*?RMMOD_RC=(\d+)[\s\S]*?REMOVED_RC=(\d+)",
-                    25)
-                if any(result != b"0" for result in module_result.groups()):
-                    window = transcript[start:].decode(errors="replace")
+                    process, rb"INSMOD_RC=(\d+)[\s\S]*?ABSENT_RC=(\d+)", 25)
+                if module_result.group(1) == b"0":
                     raise RuntimeError(
-                        "unsigned/renamed third-party module load/remove verification failed: "
-                        + window[-2500:])
-                print("PASS: stripped, renamed third-party kernel module loads and unloads")
+                        "unsigned kernel module was loaded despite module signature "
+                        "enforcement")
+                if module_result.group(2) != b"0":
+                    raise RuntimeError(
+                        "rejected kernel module still left a live module behind")
+                window = transcript[start:].decode(errors="replace")
+                if "module verification failed" not in window:
+                    raise RuntimeError(
+                        "no module signature rejection recorded: " + window[-1500:])
+                print("PASS: unsigned kernel modules are rejected outright")
 
         # 7. Panic from the full root session reaches the crash kernel.
         send(process, "tender-root")

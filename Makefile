@@ -22,5 +22,9 @@ test-uefi:
 	python3 ./scripts/qemu-test-uefi.py
 
 test-high-security:
+	@if [ "$$(cat dist/signing.state 2>/dev/null)" != signed ]; then \
+		echo 'SKIP: high-security mode needs CTER-signed artefacts; this build is unsigned'; \
+	else \
 	QEMU_APPEND='console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce tender_ima=enforce desktop=0' \
-		python3 ./scripts/qemu-test.py
+		python3 ./scripts/qemu-test.py; \
+	fi
