@@ -138,9 +138,15 @@ else
 fi
 
 log 'Fetching and verifying pinned sources'
+# LINUX_SRC_DIR is a development escape hatch for hosts where the GitHub
+# archive endpoint is rate limited: point it at an existing v$KERNEL_VERSION
+# checkout and the pinned tarball is skipped.  It bypasses the SHA-256 pin, so
+# only use it for local bring-up.
+if [[ -z "${LINUX_SRC_DIR:-}" ]]; then
 fetch "linux-$KERNEL_VERSION.tar.gz" \
 	"https://github.com/torvalds/linux/archive/refs/tags/v$KERNEL_VERSION.tar.gz" \
 	'82992140f2ad30987797e29b35a68e84dcbd6a51d4e66815ebb26952429eb825'
+fi
 fetch "busybox-$BUSYBOX_VERSION.tar.bz2" \
 	"https://busybox.net/downloads/busybox-$BUSYBOX_VERSION.tar.bz2" \
 	'3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4'
@@ -169,7 +175,14 @@ ROOTFS="$WORK_DIR/rootfs"
 CRASH_ROOT="$WORK_DIR/crash-rootfs"
 ISO_ROOT="$WORK_DIR/iso-root"
 
-extract "linux-$KERNEL_VERSION.tar.gz" "$KERNEL_SRC" Makefile
+if [[ -n "${LINUX_SRC_DIR:-}" ]]; then
+	rm -rf "$KERNEL_SRC"
+	mkdir -p "$KERNEL_SRC"
+	cp -a "$LINUX_SRC_DIR"/. "$KERNEL_SRC"/
+	[[ -f "$KERNEL_SRC/Makefile" ]] || die "LINUX_SRC_DIR has no kernel Makefile"
+else
+	extract "linux-$KERNEL_VERSION.tar.gz" "$KERNEL_SRC" Makefile
+fi
 extract "busybox-$BUSYBOX_VERSION.tar.bz2" "$BUSYBOX_SRC" Makefile
 extract "kexec-tools-$KEXEC_VERSION.tar.xz" "$KEXEC_SRC" Makefile.in
 extract "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" "$PANIC_SRC" crash/crash_init.c
