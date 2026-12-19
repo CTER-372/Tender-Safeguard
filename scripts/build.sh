@@ -359,30 +359,21 @@ if [[ ! -f "$DESKTOP_STAGE/.complete" ]]; then
 	rm -rf "$DESKTOP_DEBS" "$DESKTOP_STAGE"
 	mkdir -p "$DESKTOP_DEBS" "$DESKTOP_STAGE"
 	apt-get update -qq >/dev/null 2>&1 || true
-	# Resolve the full download closure with a simulated install.  The build
-	# host already has most of the X11 stack installed, and plain
-	# `apt-get install -d` refuses to re-download satisfied packages, which
-	# silently dropped libc, libX11, libxcb, libdrm, pixman, fontconfig and
-	# friends from the closure.  apt-get download fetches every package
-	# regardless of installed state, so the staging tree ends up with a
-	# complete dynamic loader + library set for the desktop binaries.
-	if ! apt-get install -s -y --no-install-recommends "${DESKTOP_PKGS[@]}" \
+	# Point apt at an empty dpkg status file so it believes nothing is
+	# installed and the download closure includes every dependency - libc,
+	# libX11, libxcb, libdrm, pixman, fontconfig, freetype... - regardless of
+	# what the build host already has.  Plain `install -d` against the real
+	# system state refuses to re-download satisfied packages, which silently
+	# dropped the whole dynamic loader + core X11 library set on an earlier
+	# build and left an initramfs that could not exec anything.
+	: > "$WORK_DIR/empty-dpkg-status"
+	if ! apt-get -o "Dir::State::status=$WORK_DIR/empty-dpkg-status" \
+		-o "Dir::Cache::archives=$DESKTOP_DEBS" \
+		install -d -y --no-install-recommends "${DESKTOP_PKGS[@]}" \
 		> "$WORK_DIR/desktop-apt.log" 2>&1; then
 		cat "$WORK_DIR/desktop-apt.log" >&2
-		die "apt simulate of the desktop packages failed"
+		die "apt download of the desktop packages failed"
 	fi
-	closure=(
-		$(sed -n 's/^Inst \([^ :]*\).*/\1/p' "$WORK_DIR/desktop-apt.log")
-		"${DESKTOP_PKGS[@]}"
-	)
-	mapfile -t closure < <(printf '%s\n' "${closure[@]}" | sort -u)
-	for pkg in "${closure[@]}"; do
-		(cd "$DESKTOP_DEBS" && apt-get download "$pkg") \
-			>> "$WORK_DIR/desktop-apt.log" 2>&1 || {
-			cat "$WORK_DIR/desktop-apt.log" >&2
-			die "apt-get download failed for $pkg"
-		}
-	done
 	[[ -n "$(echo "$DESKTOP_DEBS"/*.deb)" ]] || die "no desktop packages were downloaded"
 	for deb in "$DESKTOP_DEBS"/*.deb; do
 		dpkg -x "$deb" "$DESKTOP_STAGE"
