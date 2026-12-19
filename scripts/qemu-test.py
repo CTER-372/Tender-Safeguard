@@ -275,7 +275,10 @@ def main():
         wait_for(process, "full-root# ", 20)
         send(process, "echo c > /proc/sysrq-trigger")
         wait_for(process, "Kernel panic", 20)
-        deadline = time.monotonic() + 12
+        # Capture the frame quickly: the preloaded crash kernel takes the
+        # console over within a few seconds and wipes the framebuffer, so
+        # waiting too long loses the blue screen entirely.
+        deadline = time.monotonic() + 3
         while time.monotonic() < deadline:
             read_output(process)
             time.sleep(0.05)
