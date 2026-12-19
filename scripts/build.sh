@@ -227,7 +227,7 @@ make -C "$KERNEL_SRC" defconfig >/dev/null
 for option in KEXEC CRASH_DUMP PROC_VMCORE BLK_DEV_INITRD DEVTMPFS IKCONFIG_PROC \
 	MAGIC_SYSRQ SERIAL_8250_CONSOLE VT_CONSOLE DRM_SIMPLEDRM PSTORE \
 	NET KPROBES KRETPROBES HPYC_KMOD HPYC_HV \
-	INPUT_EVDEV KEYBOARD_ATKBD MOUSE_PS2 SERIO_I8042 DRM_VIRTIO_GPU; do
+	INPUT_EVDEV KEYBOARD_ATKBD MOUSE_PS2 SERIO_I8042 DRM_VIRTIO_GPU DRM_BOCHS; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
 # Consumer tuning: enforce that the optimisations survived olddefconfig.

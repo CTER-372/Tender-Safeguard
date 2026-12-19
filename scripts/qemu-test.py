@@ -145,7 +145,7 @@ def main():
     DESK_PPM.unlink(missing_ok=True)
     DESK_PNG.unlink(missing_ok=True)
     command = [
-        "qemu-system-x86_64", "-m", "2048M", "-smp", "2", "-vga", "virtio",
+        "qemu-system-x86_64", "-m", "2048M", "-smp", "2", "-vga", "std",
         "-display", "none", "-serial", "stdio", "-monitor", f"unix:{MONITOR},server,nowait",
         "-no-reboot", "-kernel", str(DIST / "bzImage"), "-initrd", str(DIST / "initramfs.img"),
         "-append", "console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce",
@@ -286,13 +286,7 @@ def main():
         # 8. Panic from the full root session reaches the crash kernel.
         send(process, "tender-root")
         wait_for(process, "full-root# ", 20)
-        # Rebind the framebuffer console: after Xorg released DRM master the
-        # virtio-gpu scanout can still point at its buffers, and only a fresh
-        # fbcon bind re-commits the fbdev framebuffer to the display.
-        send(process,
-             "echo 0 > /sys/class/vtconsole/vtcon0/bind 2>/dev/null; "
-             "echo 1 > /sys/class/vtconsole/vtcon0/bind 2>/dev/null; "
-             "sleep 2; echo c > /proc/sysrq-trigger")
+        send(process, "echo c > /proc/sysrq-trigger")
         wait_for(process, "Kernel panic", 20)
         # Capture the frame quickly: the preloaded crash kernel takes the
         # console over within a few seconds and wipes the framebuffer, so
