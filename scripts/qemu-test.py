@@ -261,6 +261,15 @@ def main():
         wait_for(process, "restricted# ", 90)
         print("PASS: closing the desktop session returned to the restricted shell")
 
+        # The X server shuts down asynchronously after xterm exits; until Xorg
+        # is gone and the kernel VT is handed back, fbcon cannot render the
+        # panic screen on the VGA console.  Wait for Xorg to exit, force the
+        # console back onto vt1, and let fbcon settle before the crash.
+        send(process,
+             "while pgrep -x Xorg >/dev/null; do sleep 1; done; "
+             "chvt 1 2>/dev/null; sleep 2; echo VTCLEAR")
+        wait_for(process, "VTCLEAR", 30)
+
         # 8. Panic from the full root session reaches the crash kernel.
         send(process, "tender-root")
         wait_for(process, "full-root# ", 20)
