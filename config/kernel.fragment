@@ -114,6 +114,10 @@ CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
 CONFIG_KPROBES=y
 CONFIG_KRETPROBES=y
 CONFIG_HPYC_KMOD=y
+# HPYC's host micro-hypervisor (VMX root + EPT page protection) is built in but
+# opt-in: boot stays a plain kernel, takeover only when allow_takeover=1 or
+# /proc/hpyc_hv_vmm_ctl "arm" is written.
+CONFIG_HPYC_HV=y
 
 # Features that only make sense on servers, hypervisor hosts, or lab setups
 # CONFIG_NET_9P is not set
