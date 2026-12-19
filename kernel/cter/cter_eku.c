@@ -12,12 +12,13 @@
  */
 #include "cter_eku.h"
 
+#ifdef __KERNEL__
+#include <linux/err.h>
+#include <linux/string.h>
+#else
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-
-#ifdef __KERNEL__
-#include <linux/err.h>
 #endif
 
 /*
@@ -946,4 +947,82 @@ int cter_pki_classify(uint32_t label_mask, uint8_t label_count,
 		*declarations = (label_mask != 0);
 	}
 	return 0;
+}
+
+int cter_pki_find_cms_signer(const uint8_t *cms, size_t cms_len,
+			     const struct cter_der_ref *anchor_spki,
+			     const struct cter_der_ref *issuer,
+			     struct cter_cert_info *out)
+{
+	struct der_ctx c = DER_CTX_INIT(cms, cms_len);
+	uint8_t tag;
+	size_t tlen;
+	const uint8_t *tc;
+	int err;
+
+	/* ContentInfo ::= SEQUENCE { contentType OID,
+	 *                          [0] EXPLICIT SignedData } */
+	err = der_read(&c, &tag, &tlen, &tc, false);
+	if (err || tag != 0x30)
+		return -CTER_REJECT_STRUCTURE;
+	{
+		struct der_ctx ci = { tc, tlen };
+
+		err = der_read(&ci, &tag, &tlen, &tc, false);
+		if (err || tag != 0x06)
+			return -CTER_REJECT_STRUCTURE;
+		/* [0] EXPLICIT SignedData */
+		err = der_read(&ci, &tag, &tlen, &tc, false);
+		if (err || tag != 0xa0)
+			return -CTER_REJECT_STRUCTURE;
+		/* SignedData ::= SEQUENCE { version, digestAlgorithms,
+		 *  encapContentInfo, [0] CertificateSet, [1] CRLs,
+		 *  signerInfos } */
+		{
+			struct der_ctx sd = { tc, tlen };
+
+			err = der_read(&sd, &tag, &tlen, &tc, true);
+			if (err || tag != 0x02)	/* version */
+				return -CTER_REJECT_STRUCTURE;
+			err = der_read(&sd, &tag, &tlen, &tc, false);
+			if (err || tag != 0x31)	/* digestAlgorithms */
+				return -CTER_REJECT_STRUCTURE;
+			err = der_read(&sd, &tag, &tlen, &tc, false);
+			if (err || tag != 0x30)	/* encapContentInfo */
+				return -CTER_REJECT_STRUCTURE;
+			/* [0] IMPLICIT CertificateSet */
+			err = der_read(&sd, &tag, &tlen, &tc, false);
+			if (err || tag != 0xa0)
+				return -CTER_REJECT_SIGNER;
+			{
+				struct der_ctx cs = { tc, tlen };
+
+				for (; cs.len > 0;) {
+					struct cter_cert_info cand;
+					uint8_t ct;
+					size_t cl;
+					const uint8_t *cc;
+
+					err = der_read(&cs, &ct, &cl, &cc,
+						       false);
+					if (err || ct != 0x30)
+						return -CTER_REJECT_STRUCTURE;
+					err = cter_pki_parse_cert(cc, cl,
+								 &cand);
+					if (err)
+						continue;
+					if (tlv_eq(cand.spki.data,
+						   cand.spki.len,
+						   anchor_spki->data,
+						   anchor_spki->len) &&
+					    cter_pki_name_equal(cand.issuer,
+								*issuer)) {
+						*out = cand;
+						return 0;
+					}
+				}
+			}
+		}
+	}
+	return -CTER_REJECT_SIGNER;
 }

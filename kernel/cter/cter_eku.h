@@ -8,12 +8,22 @@
 #ifndef _CTER_EKU_H
 #define _CTER_EKU_H
 
-#include <stddef.h>
-#include <stdint.h>
-
 #ifdef __KERNEL__
+#include <linux/types.h>
 #include <linux/kernel.h>
 #include <linux/err.h>
+
+/* The kernel type set is u8/u16/u32/s64/size_t/bool (linux/types.h);
+ * alias the stdint names this header uses so host and kernel builds
+ * compile from the same source. */
+typedef u8		uint8_t;
+typedef u16		uint16_t;
+typedef u32		uint32_t;
+typedef s64		int64_t;
+#else
+#include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
 #endif
 
 /* Maximum accepted certificate size.  Anything larger is rejected
@@ -250,5 +260,32 @@ int cter_pki_name_equal(struct cter_der_ref a, struct cter_der_ref b);
  * blob, or 0 if not RSA.
  */
 uint16_t cter_pki_rsa_bits(const uint8_t *der, size_t len);
+
+/*
+ * Locate the signer certificate inside a CMS SignedData blob by
+ * matching its SubjectPublicKeyInfo (and issuer name) against the
+ * expected anchor.  Walks the CMS structure manually:
+ *
+ *   ContentInfo ::= SEQUENCE { contentType OID,
+ *                              [0] EXPLICIT SignedData }
+ *   SignedData ::= SEQUENCE { version, digestAlgorithms,
+ *                             encapContentInfo,
+ *                             [0] IMPLICIT CertificateSet,
+ *                             [1] IMPLICIT CRLs OPTIONAL,
+ *                             signerInfos }
+ *
+ * Every certificate in the set is parsed with
+ * cter_pki_parse_cert(); the first one whose SPKI bytes equal
+ * @anchor_spki and whose issuer equals @issuer wins.  @out is filled
+ * with that certificate's parsed view.
+ *
+ * Returns 0 on success, -CTER_REJECT_SIGNER if no certificate
+ * matches, or -CTER_REJECT_STRUCTURE/-CTER_REJECT_FORMAT on malformed
+ * CMS input.  Does not allocate.
+ */
+int cter_pki_find_cms_signer(const uint8_t *cms, size_t cms_len,
+			     const struct cter_der_ref *anchor_spki,
+			     const struct cter_der_ref *issuer,
+			     struct cter_cert_info *out);
 
 #endif /* _CTER_EKU_H */

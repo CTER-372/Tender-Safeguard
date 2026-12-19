@@ -177,9 +177,10 @@ if [[ ! -f "$PANIC_SRC/.tender-safeguard-patched" ]]; then
 fi
 
 # CTER-PKI-LOADER-001: apply the CTER PKI loader patch to the kernel tree.
-# This adds kernel/cter/, hooks cter_pki_selftest into system_keyring, and
-# hooks cter_pki_verify_module into module.c.
-"$ROOT/scripts/cter-pki-apply.sh" "$KERNEL_SRC"
+# This adds kernel/cter/, hooks cter_pki_selftest into system_keyring,
+# hooks cter_pki_verify_module into kernel/module/signing.c, and embeds
+# the two trust anchors (DER) from the extracted CTER material.
+"$ROOT/scripts/cter-pki-apply.sh" "$KERNEL_SRC" "$CERT_DIR"
 
 log "Configuring mainline Linux $KERNEL_VERSION"
 make -C "$KERNEL_SRC" defconfig >/dev/null

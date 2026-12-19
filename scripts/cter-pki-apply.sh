@@ -5,14 +5,17 @@
 #   1. Copies kernel/cter/ sources into the kernel tree.
 #   2. Registers Kconfig / Makefile entries.
 #   3. Hooks cter_pki_selftest into certs/system_keyring.c.
-#   4. Hooks cter_pki_verify_module into kernel/module.c.
+#   4. Hooks cter_pki_verify_module into kernel/module/signing.c.
+#   5. Generates certs/cter_anchors.c (DER arrays of the two trust
+#      anchors) from the CTER material in <cert-dir> and registers it.
 #
 # The generated fragment (CONFIG_CTER_PKI_LOADER, MODULE_SIG_KEY, etc.)
 # is injected by build.sh via merge_config.sh.
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-KERNEL_SRC="${1:?usage: cter-pki-apply.sh <kernel-src-dir>}"
+KERNEL_SRC="${1:?usage: cter-pki-apply.sh <kernel-src-dir> <cert-dir>}"
+CERT_DIR="${2:?usage: cter-pki-apply.sh <kernel-src-dir> <cert-dir>}"
 
 CTER_DIR="$KERNEL_SRC/kernel/cter"
 mkdir -p "$CTER_DIR"
@@ -41,102 +44,143 @@ fi
 
 # --- certs/system_keyring.c: hook cter_pki_selftest ---
 SKC="$KERNEL_SRC/certs/system_keyring.c"
-if [[ -f "$SKC" ]] && ! grep -q 'cter_pki_selftest' "$SKC"; then
-	python3 - "$SKC" "$KERNEL_SRC" << 'PYEOF'
+if [[ -f "$SKC" ]]; then
+	# 1) make <linux/cter_pki.h> reachable (idempotent; independent of
+	#    the selftest hook so re-runs repair a missing include)
+	if ! grep -q '<linux/cter_pki.h>' "$SKC"; then
+		python3 - "$SKC" << 'PYEOF'
 import sys
 
 skc = sys.argv[1]
-kroot = sys.argv[2]
-
 with open(skc, 'r') as f:
     content = f.read()
 
-# 1) Add #include <linux/cter_pki.h> (already copied to include/linux/ above)
-if '<linux/cter_pki.h>' not in content:
-    inc_marker = '#include <crypto/pkcs7.h>'
-    inc_idx = content.find(inc_marker)
-    if inc_idx > 0:
-        line_end = content.find('\n', inc_idx)
-        content = content[:line_end + 1] + '#include <linux/cter_pki.h>\n' + content[line_end + 1:]
-
-# 2) Hook selftest into system_keyring init
-if 'cter_pki_selftest' not in content:
-    lines = content.split('\n')
-    # Find the function that loads the system keyring
-    # In mainline it is typically:
-    #   static int __init system_keyring_init(void)
-    target = None
-    for i, l in enumerate(lines):
-        if 'system_keyring_init' in l or '__init' in l and 'keyring' in l.lower():
-            target = i
-            break
-    if target is not None:
-        # Insert the selftest hook right after the function opening brace
-        for i in range(target, min(target + 20, len(lines))):
-            if '{' in lines[i]:
-                lines.insert(i + 1, '\t/* CTER-PKI-LOADER-001: PKI selftest; '
-                             'fail -> global disable */\n'
-                             '\t{ int rc = cter_pki_selftest(); if (rc) '
-                             'pr_crit("CTER PKI selftest failed: %d\\n", rc); }\n')
-                break
-    content = '\n'.join(lines)
+inc_marker = '#include <crypto/pkcs7.h>'
+inc_idx = content.find(inc_marker)
+if inc_idx > 0:
+    line_end = content.find('\n', inc_idx)
+    content = content[:line_end + 1] + '#include <linux/cter_pki.h>\n' + content[line_end + 1:]
 
 with open(skc, 'w') as f:
     f.write(content)
-print(f"Patch applied: {skc}")
+print(f"Patch applied: {skc} (include)")
 PYEOF
-fi
-
-# --- kernel/module.c: hook cter_pki_verify_module ---
-MC="$KERNEL_SRC/kernel/module.c"
-if [[ -f "$MC" ]] && ! grep -q 'cter_pki_verify_module' "$MC"; then
-	python3 - "$MC" << 'PYEOF'
+	fi
+	# 2) hook the selftest into system_keyring_init (idempotent)
+	if ! grep -q 'cter_pki_selftest' "$SKC"; then
+		python3 - "$SKC" << 'PYEOF'
 import sys
 
-mc = sys.argv[1]
-with open(mc, 'r') as f:
+skc = sys.argv[1]
+with open(skc, 'r') as f:
+    lines = f.read().split('\n')
+
+target = None
+for i, l in enumerate(lines):
+    if 'system_keyring_init' in l:
+        target = i
+        break
+if target is not None:
+    # Insert the selftest hook right after the function opening brace
+    for i in range(target, min(target + 20, len(lines))):
+        if '{' in lines[i]:
+            lines.insert(i + 1, '\t/* CTER-PKI-LOADER-001: PKI selftest; '
+                         'fail -> global disable */\n'
+                         '\t{ int rc = cter_pki_selftest(); if (rc) '
+                         'pr_crit("CTER PKI selftest failed: %d\\n", rc); }\n')
+            break
+
+with open(skc, 'w') as f:
+    f.write('\n'.join(lines))
+print(f"Patch applied: {skc} (selftest hook)")
+PYEOF
+	fi
+fi
+
+# --- kernel/module/signing.c: hook cter_pki_verify_module ---
+# In 7.4-rc6 module signature verification lives in kernel/module/signing.c
+# (kernel/module.c does not exist); the CTER policy check runs on top of
+# the standard verify_pkcs7_signature() call in mod_verify_sig().
+SIGNING_C="$KERNEL_SRC/kernel/module/signing.c"
+if [[ -f "$SIGNING_C" ]]; then
+	# 1) make <linux/cter_pki.h> reachable (idempotent)
+	if ! grep -q '<linux/cter_pki.h>' "$SIGNING_C"; then
+		python3 - "$SIGNING_C" << 'PYEOF'
+import sys
+
+path = sys.argv[1]
+with open(path, 'r') as f:
     content = f.read()
 
-if 'cter_pki_verify_module' not in content:
-    # Insert after the existing signature check in check_module_sig()
-    # The function validates the PKCS#7 signature.  We hook the CTER
-    # PKI check right before it returns success.
-    marker = 'check_module_sig'
-    idx = content.find(marker)
-    if idx > 0:
-        # Find end of that function (brace matching)
-        start = content.find('{', idx)
-        depth = 0
-        end = start
-        for i in range(start, min(start + 20000, len(content))):
-            if content[i] == '{':
-                depth += 1
-            elif content[i] == '}':
-                depth -= 1
-                if depth == 0:
-                    end = i + 1
-                    break
-        hook = '''
-#ifdef CONFIG_CTER_PKI_LOADER
-	/* CTER-PKI-LOADER-001: CTER PKI domain check.
-	 * Runs after the standard PKCS#7 verify; enforces EKU label rules
-	 * and maps the signer to a ring.  Reject codes 0x01-0x0d. */
-	{
-		int cter_rc;
-		if ((cter_rc = cter_pki_verify_module(mod)) != 0) {
-			pr_err("CTER PKI: module %s rejected (0x%02x)\\n",
-			       mod->name, (unsigned)cter_rc);
-			return cter_rc;
-		}
-	}
-#endif
-'''
-        content = content[:end] + hook + content[end:]
+marker = '#include "internal.h"'
+idx = content.find(marker)
+if idx > 0:
+    line_end = content.find('\n', idx)
+    content = content[:line_end + 1] + '#include <linux/cter_pki.h>\n' + content[line_end + 1:]
 
-with open(mc, 'w') as f:
+with open(path, 'w') as f:
     f.write(content)
-print(f"Patch applied: {mc}")
+print(f"Patch applied: {path} (include)")
 PYEOF
+	fi
+	# 2) replace the terminal verify_pkcs7_signature() return with the
+	#    CTER policy check (idempotent)
+	if ! grep -q 'cter_pki_verify_module' "$SIGNING_C"; then
+		python3 - "$SIGNING_C" << 'PYEOF'
+import sys
+
+path = sys.argv[1]
+with open(path, 'r') as f:
+    content = f.read()
+
+start = content.find('return verify_pkcs7_signature(')
+if start > 0:
+    # span the balanced parens, then the terminating ';'
+    end = start
+    depth = 0
+    while end < len(content):
+        if content[end] == '(':
+            depth += 1
+        elif content[end] == ')':
+            depth -= 1
+            if depth == 0:
+                end += 1
+                break
+        end += 1
+    while end < len(content) and content[end] != ';':
+        end += 1
+    end += 1
+    hook = (
+        'ret = verify_pkcs7_signature(mod, modlen, mod + modlen, sig_len,\n'
+        '\t\t\t      VERIFY_USE_SECONDARY_KEYRING,\n'
+        '\t\t\t      VERIFYING_MODULE_SIGNATURE, NULL, NULL);\n'
+        '\tif (ret)\n'
+        '\t\treturn ret;\n'
+        '#ifdef CONFIG_CTER_PKI_LOADER\n'
+        '\t/* CTER-PKI-LOADER-001: classify the signer against the embedded\n'
+        '\t * anchors and enforce the CTER policy on top of the standard\n'
+        '\t * keyring check above. */\n'
+        '\t{\n'
+        '\t\tuint32_t cter_domain;\n'
+        '\t\tbool cter_declarations;\n'
+        '\t\tret = cter_pki_verify_module(mod + modlen, sig_len,\n'
+        '\t\t\t\t\t mod, modlen,\n'
+        '\t\t\t\t\t &cter_domain, &cter_declarations);\n'
+        '\t\tif (ret) {\n'
+        '\t\t\tpr_warn("CTER: module signature rejected (code %d)\\n", ret);\n'
+        '\t\t\treturn ret;\n'
+        '\t\t}\n'
+        '\t}\n'
+        '#endif\n'
+        '\treturn 0;\n'
+    )
+    content = content[:start] + hook + content[end:]
+
+with open(path, 'w') as f:
+    f.write(content)
+print(f"Patch applied: {path} (mod_verify_sig hook)")
+PYEOF
+	fi
 fi
 
 # --- include/linux/module.h: add cter domain fields ---
@@ -177,5 +221,52 @@ fi
 # include/linux/ so any .c file can #include <linux/cter_pki.h>.
 cp "$ROOT/kernel/cter/cter_pki.h" "$KERNEL_SRC/include/linux/cter_pki.h"
 cp "$ROOT/kernel/cter/cter_eku.h"  "$KERNEL_SRC/include/linux/cter_eku.h"
+
+# --- certs/cter_anchors.c: embed the two trust anchors as DER ---
+# Anchor 1: CTER root CA (cter-root-ca.pem).  Anchor 2: CTER
+# kernel-module-signing leaf (cter-kernel-module-sign.pem); the uploaded
+# chain has no intermediate CA, so the leaf itself is the second anchor.
+ANCHORS_C="$KERNEL_SRC/certs/cter_anchors.c"
+if [[ ! -f "$ANCHORS_C" ]]; then
+	python3 - "$CERT_DIR" "$ANCHORS_C" << 'PYEOF'
+import os
+import subprocess
+import sys
+
+certdir, out = sys.argv[1], sys.argv[2]
+
+def der_of(pem):
+    return subprocess.check_output(
+        ['openssl', 'x509', '-in', pem, '-outform', 'DER'])
+
+root = der_of(os.path.join(certdir, 'cter-root-ca.pem'))
+leaf = der_of(os.path.join(certdir, 'cter-kernel-module-sign.pem'))
+
+def arr(b):
+    rows = [',\t'.join('0x%02x' % x for x in b[i:i + 12]) + ','
+            for i in range(0, len(b), 12)]
+    return '\n\t'.join(rows)
+
+with open(out, 'w') as f:
+    f.write('// SPDX-License-Identifier: GPL-2.0-only\n')
+    f.write('/*\n')
+    f.write(' * CTER-PKI-LOADER-001: embedded trust anchors (DER).\n')
+    f.write(' * Generated by scripts/cter-pki-apply.sh from the CTER signing\n')
+    f.write(' * material.  Anchor 1: CTER root CA.  Anchor 2: CTER\n')
+    f.write(' * kernel-module-signing leaf (the uploaded chain has no\n')
+    f.write(' * intermediate CA; the root signs the leaf directly).\n')
+    f.write(' */\n')
+    f.write('#include <linux/types.h>\n\n')
+    f.write('const u8 cter_root_der[] = {\n\t%s\n};\n' % arr(root))
+    f.write('const unsigned int cter_root_der_size = sizeof(cter_root_der);\n\n')
+    f.write('const u8 cter_ca_der[] = {\n\t%s\n};\n' % arr(leaf))
+    f.write('const unsigned int cter_ca_der_size = sizeof(cter_ca_der);\n')
+print(f"Generated: {out} (root {len(root)}B + leaf {len(leaf)}B DER)")
+PYEOF
+fi
+# Register the anchor object with the certs/ build
+if ! grep -q 'cter_anchors.o' "$KERNEL_SRC/certs/Makefile"; then
+	printf 'obj-$(CONFIG_CTER_PKI_LOADER) += cter_anchors.o\n' >> "$KERNEL_SRC/certs/Makefile"
+fi
 
 echo "CTER PKI loader patches applied to $KERNEL_SRC"

@@ -40,6 +40,12 @@
 int cter_pki_selftest(void);
 
 /*
+ * cter_pki_init(): module_init/device_initcall entry.  Runs the
+ * self-test; on failure module admission stays globally disabled.
+ */
+int cter_pki_init(void);
+
+/*
  * cter_pki_verify_module(): verify a module's CMS/PKCS#7 modsig against
  * the embedded anchors.  @modsig/@modsig_len is the appended modsig
  * blob; @moddata/@moddata_len is the module file data (detached data
