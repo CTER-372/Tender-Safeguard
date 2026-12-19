@@ -144,16 +144,13 @@ int __init cter_pki_selftest(const u8 *data, unsigned long size)
 		struct cter_cert_info root_info;
 		int rc2;
 
-		rc2 = cter_pki_parse_cert(cter_ca_raw, cter_ca_raw_len,
-					   &info);
+		rc2 = cter_pki_parse_cert(cter_ca_raw, cter_ca_raw_len, &info);
 		if (rc2 != 0)
-			return cter_selftest_failed(rc2 == 0 ?
-					CTER_REJECT_STRUCTURE : rc2);
+			return cter_selftest_failed(rc2);
 		rc2 = cter_pki_parse_cert(cter_root_raw, cter_root_raw_len,
 					   &root_info);
 		if (rc2 != 0)
-			return cter_selftest_failed(rc2 == 0 ?
-					CTER_REJECT_STRUCTURE : rc2);
+			return cter_selftest_failed(rc2);
 		/*
 		 * CA issuer must byte-match root subject.  The issuer ref
 		 * from the CA parse and the subject ref from the root parse
