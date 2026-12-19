@@ -580,7 +580,7 @@ if [[ -f "$PRE_SIGNED/manifest.list" ]]; then
 	done < "$PRE_SIGNED/manifest.list"
 	find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima" -prune -o \
 		"${prune[@]}" \
-		-o -type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$online_list"
+		-type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$online_list"
 else
 	cp "$exec_list" "$online_list"
 fi
