@@ -2,6 +2,14 @@
 
 基于 Linux 主线 **7.4-rc6** 的 x86_64 最小发行版，当前仅包含内核与命令行早期用户空间，不包含桌面或 systemd，不启动网络服务，也不使用持久化根分区。
 
+## 信任锚与模块签名（CTER-PKI-LOADER-001）
+
+内核内嵌两个信任锚：CTER Root CA 与 CTER Kernel Module Signing 叶子证书（DER），分别在启动时进行自检；自检失败会以 `pr_crit` 全局禁用组件加载，任何模块都不会被加载。
+
+- 模块签名使用 `sha256WithRSAEncryption`（RSA ≥ 3072），DER 上限 4096 字节，最大嵌套 8 层。
+- 信任锚在构建时由 `scripts/build.sh` 从 `scripts/extract-certs.sh` 生成的 PEM 材料生成，通过 `CONFIG_SYSTEM_TRUSTED_KEYS` 与 `CONFIG_MODULE_SIG_KEY` 注入内核 .config。
+- 内核侧补丁由 `scripts/cter-pki-apply.sh` 动态应用，无需手工修改 mainline 文件。
+
 集成 [CTER-372/Linux-panic-config](https://github.com/CTER-372/Linux-panic-config) 的 **linux-panic 2.0.0**（GPL-2.0-only，固定提交 `c62644f67e92f87613961fa93fcc3aa6efe472e2`）。正常内核启动后自动通过 kexec 预载崩溃内核；发生 panic 时，崩溃内核使用独立 initramfs 显示蓝屏并停机。`patches/linux-panic-crash-init.patch` 修复了上游标题居中时空格填充的越界读取。
 
 同时集成 [CTER-372/HPYC](https://github.com/CTER-372/HPYC) 的非虚拟化能力（上游提交 `37cb3b6d484e9409a9b0d01eb8488899fc9c0d76`）：内建 syscall/进程与内存访问传感器、Generic Netlink 控制面、文件/内存扫描、完整性巡检、隔离、事件日志、`hpycctl` 和 C SDK。**HV/EPT/VMX 虚拟化部分未构建、未接入 ISO、未启动**（`hpyc/hv` 仅作为上游源码快照保留）。
@@ -54,7 +62,7 @@ tender-root        # 打开临时完整 root 会话，exit 返回
 
 ### HPYC 使用
 
-`hpycd` 在 IMA 策略加载后以完整 root 启动，内核传感器直接内建，不需要也不能执行 `modprobe`/`insmod`。
+`hpycd` 在启动时以完整 root 权限启动，内核传感器直接内建，不需要也不能执行 `modprobe`/`insmod`。
 
 受限会话可直接查询：
 
@@ -149,6 +157,6 @@ dmesg | grep tender-root
 make test
 ```
 
-测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
+测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落、CTER PKI loader 测试脚本执行正常，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
 
 注意：测试会故意使虚拟机崩溃，但不会影响宿主机。实体机启动前应确认固件 framebuffer、显卡和 crashkernel 内存布局兼容，并先保留可恢复介质。

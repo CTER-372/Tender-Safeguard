@@ -33,7 +33,14 @@ CONFIG_CRASH_DUMP=y
 CONFIG_PROC_VMCORE=y
 CONFIG_MAGIC_SYSRQ=y
 CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1
-# CONFIG_MODULES is not set
+# Loadable modules with CTER restricted PKI loader (CTER-PKI-LOADER-001)
+# Only CTER-CA-signed modules are admitted; the root + CA are embedded in the
+# kernel image and self-tested at boot.
+CONFIG_MODULES=y
+CONFIG_MODULE_SIG=y
+CONFIG_MODULE_SIG_FORCE=y
+CONFIG_MODULE_SIG_SHA256=y
+CONFIG_CTER_PKI_LOADER=y
 
 # Panic log persistence and recovery
 CONFIG_PSTORE=y
@@ -128,20 +135,18 @@ CONFIG_SECURITY_YAMA=y
 CONFIG_IO_STRICT_DEVMEM=y
 
 # ---------------------------------------------------------------------------
-# Trusted boot and code integrity
+# Trusted boot and code integrity (CTER-PKI-LOADER-001)
 #
-# The CTER root CA and its three signing leaves (kernel module, virtualization
-# module, userspace program) are compiled into the kernel's .system keyring.
-# CONFIG_SYSTEM_TRUSTED_KEYS points at the PEM bundle and its path is set at
-# build time by scripts/build.sh (it varies per build directory, so it cannot
-# live in this fragment).  That makes modules and kexec images signed by CTER
-# trusted once Secure Boot lockdown is active (lockdown=integrity on the
-# command line, added by grub.cfg when ${secureboot} is true).
+# The CTER root CA and its signing leaves are compiled into the kernel's
+# .system keyring.  CONFIG_SYSTEM_TRUSTED_KEYS points at the PEM bundle and
+# its path is set at build time by scripts/build.sh (it varies per build
+# directory, so it cannot live in this fragment).  The CTER PKI loader
+# (CONFIG_CTER_PKI_LOADER) performs in-kernel selftest at boot; if the
+# embedded root/CA anchors fail, the whole component is disabled globally
+# (pr_crit) and no module is loaded.
 #
-# The userspace signing leaf is additionally loaded onto the .ima keyring at
-# boot from CONFIG_IMA_X509_PATH.  Every executable shipped in the initramfs
-# carries an appended IMA modsig (kernel scripts/sign-file format) generated at
-# build time, so with ima_appraise=enforce only CTER-signed programs can run.
+# IMA_LOAD_X509 / IMA_X509_PATH are not needed: the CTER PKI loader embeds
+# its own trust anchors and does not rely on an external DER file at boot.
 # ---------------------------------------------------------------------------
 CONFIG_SECURITY_LOCKDOWN_LSM=y
 CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
@@ -162,21 +167,22 @@ CONFIG_SIGNED_PE_FILE_VERIFICATION=y
 CONFIG_KEYS=y
 CONFIG_SECURITYFS=y
 
+# IMA remains enabled for policy support but IMA_LOAD_X509 and IMA_X509_PATH
+# are disabled: the CTER PKI loader handles trust anchors in-kernel.
 CONFIG_IMA=y
 CONFIG_IMA_APPRAISE=y
-CONFIG_IMA_APPRAISE_MODSIG=y
 CONFIG_IMA_WRITE_POLICY=y
 CONFIG_IMA_READ_POLICY=y
 CONFIG_IMA_APPRAISE_BOOTPARAM=y
-CONFIG_IMA_LOAD_X509=y
-CONFIG_IMA_X509_PATH="/etc/keys/x509_ima.der"
+# CONFIG_IMA_LOAD_X509 is not set
+# CONFIG_IMA_X509_PATH is not set
 CONFIG_IMA_KEYRINGS_PERMIT_SIGNED_BY_BUILTIN_OR_SECONDARY=y
 CONFIG_IMA_QUEUE_EARLY_BOOT_KEYS=y
 
-# Verify the bzImage Authenticode signature on kexec_file_load() against the
-# trusted keyrings.  Under lockdown the legacy kexec_load syscall is blocked and
-# a valid signature is required, so the crash kernel must be signed (it is,
-# with the CTER root key, in scripts/build.sh).
+# Verify the bzImage signature on kexec_file_load() against the trusted
+# keyrings.  Under lockdown the legacy kexec_load syscall is blocked and
+# a valid signature is required, so the crash kernel must be signed
+# (with the CTER kernel-module-signing leaf, in scripts/build.sh).
 CONFIG_KEXEC_SIG=y
 CONFIG_KEXEC_BZIMAGE_VERIFY_SIG=y
 

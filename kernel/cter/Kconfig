@@ -1,0 +1,11 @@
+# CTER-PKI-LOADER-001: restricted PKI loader for kernel modules
+config CTER_PKI_LOADER
+	bool "CTER restricted PKI module loader (CTER-PKI-LOADER-001)"
+	depends on MODULES && ASYMMETRIC_PUBLIC_KEY_SUBTYPE
+	default n
+	help
+	  Embeds the CTER root CA and CTER Code Signing CA in the kernel
+	  image and verifies every loaded module's PKCS#7 modsig against
+	  them.  Boot-time self-test failure disables module loading
+	  globally.  Modules without a CTER CA-issued signer are rejected;
+	  there is no degraded "verify signature value only" path.
