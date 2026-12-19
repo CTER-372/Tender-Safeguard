@@ -461,59 +461,57 @@ printf 'root\n' > "$ROOTFS/etc/tender-safeguard/admins"
 chmod 0444 "$ROOTFS/etc/tender-safeguard/admins"
 
 log 'Installing IMA trust material and generating imasig blobs'
-# The userspace signing leaf (re-issued with a SubjectKeyIdentifier by
-# extract-certs.sh) is loaded onto the .ima keyring at boot by
-# CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH.  The appraisal policy loaded
-# from here (BPRM_CHECK + MMAP_CHECK, requiring an imasig in the security.ima
-# xattr) is what turns ima_appraise=enforce into "only CTER-signed programs may
-# run".
+# Signatures come from the CTER online signing service
+# (https://cter-code.traesite.cn).  The CTER_Code_Signing_CA certificate is the
+# IMA trust anchor (loaded onto the .ima keyring at boot by
+# CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH): every service leaf - userspace,
+# privileged_domain, restricted_domain, system_extension - chains to that CA,
+# so one keyring key verifies all of them.  The appraisal policy loaded from
+# here (BPRM_CHECK + MMAP_CHECK, requiring an imasig in the security.ima xattr)
+# is what turns ima_appraise=enforce into "only CTER-signed programs may run".
 #
 # The appended-modsig form is deliberately NOT used: on a stock kernel
 # ima_bprm_check() passes buf=NULL for exec(), so appended signatures are never
-# read for execution appraisal — only the security.ima xattr form is enforced.
+# read for execution appraisal - only the security.ima xattr form is enforced.
 # cpio initramfs archives cannot carry xattrs, so the raw imasig blobs are
 # generated here, shipped as regular files, and re-applied to the rootfs at
 # boot (see rootfs/init) before the policy is loaded.
 mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima" "$ROOTFS/etc/ima/sigs"
-install -m 0444 "$IMA_X509_DER" "$ROOTFS/etc/keys/x509_ima.der"
+curl -sfL --retry 3 --connect-timeout 15 \
+	-o "$WORK_DIR/ct-code-signing-ca.crt" \
+	"https://cter-code.traesite.cn/static/pki/cter-code-signing-ca.crt" \
+	|| die "cannot fetch the CTER code signing CA from the signing service"
+openssl x509 -in "$WORK_DIR/ct-code-signing-ca.crt" \
+	-outform DER -out "$ROOTFS/etc/keys/x509_ima.der"
+install -m 0444 "$ROOTFS/etc/keys/x509_ima.der" "$ROOTFS/etc/keys/x509_ima.der"
 cat > "$ROOTFS/etc/ima/policy" <<'EOF'
 appraise func=BPRM_CHECK appraise_type=imasig
 appraise func=MMAP_CHECK appraise_type=imasig
 EOF
 chmod 0444 "$ROOTFS/etc/ima/policy"
-USER_CERT_SKID="$CERT_DIR/cter-userspace-sign-skid.pem"
-[[ -f "$USER_CERT_SKID" ]] || die "missing SKID userspace cert for signing"
-# Sign every executable regular file and every shared library with the CTER
-# userspace leaf.  /boot is excluded: the kernel and crash images are
-# Authenticode-signed (verified by firmware and by kexec_file_load), not
-# IMA-appraised.  Shared libraries must be signed too: the appraisal policy
-# appraises files mapped with PROT_EXEC (MMAP_CHECK), so an unsigned .so would
-# refuse to load under ima_appraise=enforce.
+# Sign every executable regular file and every shared library.  /boot is
+# excluded: the kernel and crash images are Authenticode-signed (verified by
+# firmware and by kexec_file_load), not IMA-appraised.  Shared libraries must
+# be signed too: the appraisal policy appraises files mapped with PROT_EXEC
+# (MMAP_CHECK), so an unsigned .so would refuse to load under
+# ima_appraise=enforce.
 exec_list="$WORK_DIR/exec-files.list"
 find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima/sigs" -prune \
 	-o -type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$exec_list"
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
+SIGN_TOKENS="${SIGN_TOKENS:-$ROOT/.tender-sign-tokens}"
+[[ -r "$SIGN_TOKENS" ]] || die "missing signing-service tokens: $SIGN_TOKENS"
 manifest="$ROOTFS/etc/ima/sigs/manifest"
 : > "$manifest"
-signed=0
-while IFS= read -r -d '' f; do
-	rel="${f#$ROOTFS/}"                        # e.g. bin/busybox
-	blob="$(printf '%s' "$rel" | tr '/' '.').sig"  # e.g. bin.busybox.sig
-	# evmctl writes the raw imasig blob to <file>.sig.  On this build host it
-	# also tries setxattr("security.ima"), which the host IMA policy rejects
-	# with EPERM and makes evmctl exit non-zero (rc 125); the .sig file is
-	# still correct, so verify the blob rather than the exit code.
-	LD_LIBRARY_PATH="$EVMCTL_LD" "$EVMCTL" ima_sign --sigfile \
-		--key "$USER_KEY" --keyid-from-cert "$USER_CERT_SKID" "$f" >/dev/null 2>&1 || true
-	[[ -s "$f.sig" ]] || die "evmctl produced no signature blob for $f"
-	install -m 0644 "$f.sig" "$ROOTFS/etc/ima/sigs/$blob"
-	rm -f "$f.sig"
-	printf '%s %s\n' "$rel" "$blob" >> "$manifest"
-	signed=$((signed + 1))
-done < "$exec_list"
+python3 "$ROOT/scripts/sign-online.py" \
+	--list "$exec_list" --root "$ROOTFS" \
+	--tokens "$SIGN_TOKENS" --sigs "$ROOTFS/etc/ima/sigs" \
+	--manifest "$manifest" --cache "$WORK_DIR/ima-sig-cache" \
+	|| die "online signing failed"
+signed=$(wc -l < "$manifest")
 chmod 0444 "$manifest"
 chmod 0555 "$ROOTFS/etc/ima/sigs"
-printf 'Signed %d shipped executables and shared libraries with the CTER userspace leaf (imasig xattr blobs)\n' "$signed"
+printf 'Signed %d shipped executables and shared libraries via the CTER online signing service\n' "$signed"
 
 # The restricted session is uid 0 without CAP_DAC_OVERRIDE, so read-only modes
 # are what keeps the policy file and the system tree out of its reach.  A 0444

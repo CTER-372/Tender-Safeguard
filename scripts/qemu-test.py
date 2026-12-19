@@ -259,6 +259,8 @@ def main():
         print("PASS: Xorg + openbox came up on the VGA console")
         wait_for(process, "DESKTOP_OK", 30)
         print("PASS: the desktop terminal announced itself on the serial console")
+        send(process, "grep -E 'LoadModule|fbdev|modesett' /tmp/Xorg.0.log; echo XDRIVER_DONE")
+        wait_for(process, "XDRIVER_DONE", 20)
         screendump(DESK_PPM)
         save_png_and_check(DESK_PPM, DESK_PNG, require_panic=False)
         wait_for(process, "restricted# ", 90)
