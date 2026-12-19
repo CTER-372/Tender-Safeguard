@@ -497,6 +497,7 @@ chmod 0444 "$ROOTFS/etc/ima/policy"
 # ima_appraise=enforce.
 exec_list="$WORK_DIR/exec-files.list"
 find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima/sigs" -prune \
+	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/gconv" -prune \
 	-o -type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$exec_list"
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
 SIGN_TOKENS="${SIGN_TOKENS:-$ROOT/.tender-sign-tokens}"

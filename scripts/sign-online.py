@@ -19,6 +19,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import sys
 import threading
 import time
@@ -112,9 +113,7 @@ def sign_one(tokens, sigs_dir, cache_dir, rel, fpath, lock, manifest_lines):
     blob = rel.replace("/", ".") + ".sig"
     cached = os.path.join(cache_dir, f"{digest[:32]}-{label}.sig")
     if os.path.isfile(cached) and os.path.getsize(cached) > 0:
-        target = os.path.join(sigs_dir, blob)
-        if os.path.abspath(cached) != os.path.abspath(target):
-            os.replace(cached, target)
+        shutil.copyfile(cached, os.path.join(sigs_dir, blob))
         with lock:
             manifest_lines.append(f"{rel} {blob}")
         return
@@ -140,7 +139,7 @@ def sign_one(tokens, sigs_dir, cache_dir, rel, fpath, lock, manifest_lines):
             os.makedirs(cache_dir, exist_ok=True)
             with open(cached, "wb") as fh:
                 fh.write(sig_data)
-            os.replace(cached, os.path.join(sigs_dir, blob))
+            shutil.copyfile(cached, os.path.join(sigs_dir, blob))
             with lock:
                 manifest_lines.append(f"{rel} {blob}")
             return
@@ -165,37 +164,54 @@ def main():
     tokens = load_tokens(args.tokens)
     lock = threading.Lock()
     manifest_lines = []
-    entries = []
+    files = {}
     with open(args.list, "rb") as fh:
         for raw in fh.read().split(b"\0"):
             if not raw:
                 continue
             fpath = raw.decode()
             rel = fpath[len(args.root):].lstrip("/")
-            entries.append((rel, fpath))
-    if not entries:
+            files[rel] = fpath
+    if not files:
         print("sign-online: no files to sign", file=sys.stderr)
         return 1
 
     os.makedirs(args.cache, exist_ok=True)
     os.makedirs(args.sigs, exist_ok=True)
     failures = []
+    # The signing service accepts only one in-flight request per token, so a
+    # concurrent first pass signs the bulk and every 404 falls out into a
+    # serial retry phase (single-threaded, so no request ever collides).
     with futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         work = {
             pool.submit(sign_one, tokens, args.sigs, args.cache, rel, fpath,
                         lock, manifest_lines): rel
-            for rel, fpath in entries
+            for rel, fpath in files.items()
         }
         for future in futures.as_completed(work):
             rel = work[future]
             try:
                 future.result()
-            except Exception as error:  # noqa: BLE001 - report and abort the build
-                failures.append(f"{rel}: {error}")
-                print(f"sign-online: ERROR {rel}: {error}", file=sys.stderr)
+            except Exception as error:  # noqa: BLE001 - retried serially below
+                failures.append((rel, files[rel]))
+                print(f"sign-online: deferred {rel}: {error}", file=sys.stderr)
+    retry_round = 0
+    while failures and retry_round < 8:
+        retry_round += 1
+        still = []
+        for rel, fpath in failures:
+            try:
+                sign_one(tokens, args.sigs, args.cache, rel, fpath,
+                         lock, manifest_lines)
+            except Exception as error:  # noqa: BLE001
+                still.append((rel, fpath))
+                print(f"sign-online: retry {retry_round} {rel}: {error}",
+                      file=sys.stderr)
+            time.sleep(1)
+        failures = still
     if failures:
-        print(f"sign-online: {len(failures)} file(s) failed to sign",
-              file=sys.stderr)
+        print(f"sign-online: {len(failures)} file(s) still failed after "
+              f"{retry_round} serial retry rounds", file=sys.stderr)
         return 1
     with open(args.manifest, "w", encoding="utf-8") as fh:
         fh.write("\n".join(manifest_lines) + "\n")
