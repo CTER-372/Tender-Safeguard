@@ -355,20 +355,43 @@ DESKTOP_PKGS=(xserver-xorg-core xserver-xorg-input-evdev \
 	xauth x11-xserver-utils xkb-data util-linux)
 DESKTOP_DEBS="$WORK_DIR/desktop-debs"
 DESKTOP_STAGE="$WORK_DIR/desktop-staging"
-if [[ ! -x "$DESKTOP_STAGE/usr/bin/Xorg" || ! -x "$DESKTOP_STAGE/usr/bin/mcookie" ]]; then
+if [[ ! -f "$DESKTOP_STAGE/.complete" ]]; then
 	rm -rf "$DESKTOP_DEBS" "$DESKTOP_STAGE"
 	mkdir -p "$DESKTOP_DEBS" "$DESKTOP_STAGE"
 	apt-get update -qq >/dev/null 2>&1 || true
-	if ! apt-get install -y -qq --no-install-recommends -d \
-		-o "Dir::Cache::archives=$DESKTOP_DEBS" "${DESKTOP_PKGS[@]}" \
+	# Resolve the full download closure with a simulated install.  The build
+	# host already has most of the X11 stack installed, and plain
+	# `apt-get install -d` refuses to re-download satisfied packages, which
+	# silently dropped libc, libX11, libxcb, libdrm, pixman, fontconfig and
+	# friends from the closure.  apt-get download fetches every package
+	# regardless of installed state, so the staging tree ends up with a
+	# complete dynamic loader + library set for the desktop binaries.
+	if ! apt-get install -s -y --no-install-recommends "${DESKTOP_PKGS[@]}" \
 		> "$WORK_DIR/desktop-apt.log" 2>&1; then
 		cat "$WORK_DIR/desktop-apt.log" >&2
-		die "apt download of the desktop packages failed"
+		die "apt simulate of the desktop packages failed"
 	fi
+	closure=(
+		$(sed -n 's/^Inst \([^ :]*\).*/\1/p' "$WORK_DIR/desktop-apt.log")
+		"${DESKTOP_PKGS[@]}"
+	)
+	mapfile -t closure < <(printf '%s\n' "${closure[@]}" | sort -u)
+	for pkg in "${closure[@]}"; do
+		(cd "$DESKTOP_DEBS" && apt-get download "$pkg") \
+			>> "$WORK_DIR/desktop-apt.log" 2>&1 || {
+			cat "$WORK_DIR/desktop-apt.log" >&2
+			die "apt-get download failed for $pkg"
+		}
+	done
+	[[ -n "$(echo "$DESKTOP_DEBS"/*.deb)" ]] || die "no desktop packages were downloaded"
 	for deb in "$DESKTOP_DEBS"/*.deb; do
 		dpkg -x "$deb" "$DESKTOP_STAGE"
 	done
 	[[ -x "$DESKTOP_STAGE/usr/bin/Xorg" ]] || die "desktop staging is missing Xorg"
+	[[ -x "$DESKTOP_STAGE/usr/bin/mcookie" ]] || die "desktop staging is missing mcookie"
+	[[ -e "$DESKTOP_STAGE/lib/x86_64-linux-gnu/libc.so.6" ]] ||
+		die "desktop staging is missing glibc (closure incomplete)"
+	touch "$DESKTOP_STAGE/.complete"
 fi
 
 log 'Assembling the command-line root filesystem'
@@ -388,6 +411,11 @@ install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
 # generation below, so every desktop executable and shared library is signed
 # with the CTER userspace leaf like everything else.
 cp -a "$DESKTOP_STAGE/." "$ROOTFS/"
+# The util-linux tools from the closure (e.g. rtcwake) are dynamic PIE
+# binaries; one of them shadowed bin/busybox on a previous build, breaking
+# /bin/sh before IMA is even loaded.  Reinstall BusyBox after the merge so
+# bin/busybox and all applet links are unconditionally the static build.
+make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install >/dev/null
 install -m 0755 "$HPYC_SRC/src/hpycd" "$ROOTFS/usr/sbin/hpycd"
 install -m 0755 "$HPYC_SRC/cli/hpycctl" "$ROOTFS/usr/bin/hpycctl"
 install -m 0755 "$HPYC_SRC/sdk/example_client" "$ROOTFS/usr/bin/hpyc-sdk-example"
