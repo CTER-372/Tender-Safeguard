@@ -131,21 +131,28 @@ static int is_admin(uid_t uid)
 	return 0;
 }
 
-static int receive_tty(int client)
+/*
+ * The first message carries the request kind ('R' = temporary full root shell,
+ * 'D' = one X11 desktop session) and, for 'R', the console tty handed over
+ * through SCM_RIGHTS.  Both must arrive in the same message: on a stream
+ * socket the ancillary fd is delivered with the bytes it was sent with, so a
+ * separate recv() before recvmsg() would silently discard it.
+ */
+static int receive_request(int client, char *kind)
 {
 	struct timeval timeout = { .tv_sec = 5, .tv_usec = 0 };
 	char control[CMSG_SPACE(sizeof(int))];
 	struct msghdr message;
 	struct cmsghdr *cmsg;
 	struct iovec iov;
-	char payload;
 	int tty = -1;
 
+	*kind = 0;
 	setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
 	memset(&message, 0, sizeof(message));
 	memset(control, 0, sizeof(control));
-	iov.iov_base = &payload;
-	iov.iov_len = sizeof(payload);
+	iov.iov_base = kind;
+	iov.iov_len = 1;
 	message.msg_iov = &iov;
 	message.msg_iovlen = 1;
 	message.msg_control = control;
@@ -164,6 +171,67 @@ static int receive_tty(int client)
 		tty = -1;
 	}
 	return tty;
+}
+
+/*
+ * One full-root desktop session.  Unlike the shell path the X server runs on
+ * the VGA console (vt1), not on the handed-over tty, so the serial or text
+ * console keeps showing the restricted shell.  The child keeps the supervisor's
+ * full capability set; Xorg needs DRM master and input device access.  The
+ * session runs /usr/libexec/tender-desktop-session (startx + openbox + xterm)
+ * and ends when the X server exits.
+ */
+static int run_desktop_session(int client)
+{
+	struct pollfd request = { .fd = client, .events = POLLIN | POLLHUP };
+	pid_t child;
+	int status = 0;
+
+	child = fork();
+	if (child < 0) {
+		dprintf(client, "error fork %s\n", strerror(errno));
+		return -1;
+	}
+	if (child == 0) {
+		setpgid(0, 0);
+		setenv("TENDER_SESSION", "desktop", 1);
+		execl("/usr/libexec/tender-desktop-session",
+		      "tender-desktop-session", (char *)NULL);
+		_exit(127);
+	}
+
+	dprintf(client, "granted\n");
+
+	for (;;) {
+		pid_t finished = waitpid(child, &status, WNOHANG);
+		char scratch;
+
+		if (finished == child)
+			break;
+		/*
+		 * The client normally stays connected until the session ends.
+		 * If it dies early (e.g. the shell that ran tender-desktop was
+		 * killed), tear the session down instead of leaking it.
+		 */
+		if (poll(&request, 1, 200) > 0 &&
+		    (request.revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL))) {
+			if (recv(client, &scratch, 1, MSG_DONTWAIT) == 0) {
+				kill(child, SIGTERM);
+				for (;;) {
+					finished = waitpid(child, &status, WNOHANG);
+					if (finished == child)
+						break;
+					if (poll(&request, 1, 500) <= 0) {
+						kill(child, SIGKILL);
+						waitpid(child, &status, 0);
+						break;
+					}
+				}
+				break;
+			}
+		}
+	}
+	return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
 }
 
 static int run_full_root_shell(int client, int console)
@@ -225,6 +293,7 @@ static void handle_request(int client)
 {
 	struct ucred credential;
 	socklen_t length = sizeof(credential);
+	char kind;
 	int status;
 	int console;
 	int lock;
@@ -250,8 +319,20 @@ static void handle_request(int client)
 	if (lock >= 0)
 		flock(lock, LOCK_EX);
 
-	console = receive_tty(client);
-	if (console < 0) {
+	console = receive_request(client, &kind);
+	if (kind == 'D') {
+		/*
+		 * Desktop sessions run on the VGA console (vt1), not on the
+		 * console tty, so no terminal handoff is needed.
+		 */
+		if (console >= 0)
+			close(console);
+		audit("desktop granted uid=%u pid=%d", (unsigned)credential.uid, (int)credential.pid);
+		status = run_desktop_session(client);
+		if (status >= 0)
+			dprintf(client, "exit %d\n", status);
+		audit("desktop closed uid=%u status=%d", (unsigned)credential.uid, status);
+	} else if (console < 0) {
 		audit("no usable terminal for uid=%u", (unsigned)credential.uid);
 		dprintf(client, "error no terminal\n");
 	} else {

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Client program executed by xinit inside the desktop session: a window manager
+# plus one terminal.  xinit watches this process and kills the X server when it
+# exits, so the session ends when the terminal is closed.
+echo "tender-desktop: X ready on :0; starting openbox and a terminal"
+openbox &
+exec xterm -e sh /usr/libexec/tender-desktop-terminal

@@ -226,7 +226,8 @@ make -C "$KERNEL_SRC" defconfig >/dev/null
 )
 for option in KEXEC CRASH_DUMP PROC_VMCORE BLK_DEV_INITRD DEVTMPFS IKCONFIG_PROC \
 	MAGIC_SYSRQ SERIAL_8250_CONSOLE VT_CONSOLE DRM_SIMPLEDRM PSTORE \
-	NET KPROBES KRETPROBES HPYC_KMOD HPYC_HV; do
+	NET KPROBES KRETPROBES HPYC_KMOD HPYC_HV \
+	INPUT_EVDEV KEYBOARD_ATKBD MOUSE_PS2 SERIO_I8042 DRM_VIRTIO_GPU; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
 # Consumer tuning: enforce that the optimisations survived olddefconfig.
@@ -306,7 +307,7 @@ log 'Building the privilege boundary'
 PRIV_BIN="$WORK_DIR/privilege-bin"
 rm -rf "$PRIV_BIN"
 mkdir -p "$PRIV_BIN"
-for program in tender-restricted-shell tender-privd tender-root xset; do
+for program in tender-restricted-shell tender-privd tender-root tender-desktop xset; do
 	gcc -static -Os -s -Wall -Wextra -Werror \
 		-o "$PRIV_BIN/$program" "$ROOT/src/$program.c"
 done
@@ -331,6 +332,45 @@ make -C "$HPYC_SRC/cli" clean >/dev/null
 make -C "$HPYC_SRC/cli" -j"$JOBS" \
 	CFLAGS='-O2 -Os -Wall -Wextra -std=c11 -D_GNU_SOURCE -static' hpycctl >/dev/null
 
+# ---------------------------------------------------------------------------
+# Desktop userspace
+#
+# The X11 stack (Xorg, openbox, xterm, fonts) is dynamically linked, which the
+# otherwise static initramfs cannot provide, so the needed closure is pulled
+# from the build host's Debian/Ubuntu archive, unpacked with dpkg -x, and
+# merged into the rootfs.  Unlike the pinned kernel/BusyBox sources these
+# packages are not version-pinned; the extracted tree is cached in WORK_DIR so
+# rebuilds on the same host reuse it unchanged.  The --no-install-recommends
+# keeps the closure to hard dependencies (no udev daemon, no dbus, no systemd).
+# The rootfs stays read-only at runtime; Xorg is started with full capabilities
+# through tender-privd (tender-desktop) and logs to /tmp on the in-RAM root.
+log 'Fetching and unpacking the desktop X11 closure'
+# Noble (like 22.04+) ships no xkbcomp/xkeyboard-config binaries; the XKB
+# data moved to xkb-data and the server compiles keymaps in-process
+# (libxkbcommon), so xkb-data covers keyboard input.  startx hard-fails
+# ("Couldn't create cookie") without mcookie, which BusyBox does not provide;
+# util-linux ships it.
+DESKTOP_PKGS=(xserver-xorg-core xserver-xorg-input-evdev \
+	xserver-xorg-video-fbdev xinit xterm openbox fonts-dejavu-core fontconfig \
+	xauth x11-xserver-utils xkb-data util-linux)
+DESKTOP_DEBS="$WORK_DIR/desktop-debs"
+DESKTOP_STAGE="$WORK_DIR/desktop-staging"
+if [[ ! -x "$DESKTOP_STAGE/usr/bin/Xorg" || ! -x "$DESKTOP_STAGE/usr/bin/mcookie" ]]; then
+	rm -rf "$DESKTOP_DEBS" "$DESKTOP_STAGE"
+	mkdir -p "$DESKTOP_DEBS" "$DESKTOP_STAGE"
+	apt-get update -qq >/dev/null 2>&1 || true
+	if ! apt-get install -y -qq --no-install-recommends -d \
+		-o "Dir::Cache::archives=$DESKTOP_DEBS" "${DESKTOP_PKGS[@]}" \
+		> "$WORK_DIR/desktop-apt.log" 2>&1; then
+		cat "$WORK_DIR/desktop-apt.log" >&2
+		die "apt download of the desktop packages failed"
+	fi
+	for deb in "$DESKTOP_DEBS"/*.deb; do
+		dpkg -x "$deb" "$DESKTOP_STAGE"
+	done
+	[[ -x "$DESKTOP_STAGE/usr/bin/Xorg" ]] || die "desktop staging is missing Xorg"
+fi
+
 log 'Assembling the command-line root filesystem'
 rm -rf "$ROOTFS"
 make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install >/dev/null
@@ -342,7 +382,12 @@ install -m 0755 "$KEXEC_SRC/build/sbin/kexec" "$ROOTFS/sbin/kexec"
 install -m 0755 "$PRIV_BIN/tender-restricted-shell" "$ROOTFS/usr/libexec/tender-restricted-shell"
 install -m 0755 "$PRIV_BIN/tender-privd" "$ROOTFS/usr/libexec/tender-privd"
 install -m 0755 "$PRIV_BIN/tender-root" "$ROOTFS/usr/bin/tender-root"
+install -m 0755 "$PRIV_BIN/tender-desktop" "$ROOTFS/usr/bin/tender-desktop"
 install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
+# Merge the X11 closure into the rootfs.  This is done before the imasig
+# generation below, so every desktop executable and shared library is signed
+# with the CTER userspace leaf like everything else.
+cp -a "$DESKTOP_STAGE/." "$ROOTFS/"
 install -m 0755 "$HPYC_SRC/src/hpycd" "$ROOTFS/usr/sbin/hpycd"
 install -m 0755 "$HPYC_SRC/cli/hpycctl" "$ROOTFS/usr/bin/hpycctl"
 install -m 0755 "$HPYC_SRC/sdk/example_client" "$ROOTFS/usr/bin/hpyc-sdk-example"
@@ -405,11 +450,15 @@ EOF
 chmod 0444 "$ROOTFS/etc/ima/policy"
 USER_CERT_SKID="$CERT_DIR/cter-userspace-sign-skid.pem"
 [[ -f "$USER_CERT_SKID" ]] || die "missing SKID userspace cert for signing"
-# Sign every executable regular file with the CTER userspace leaf.  /boot is
-# excluded: the kernel and crash images are Authenticode-signed (verified by
-# firmware and by kexec_file_load), not IMA-appraised.
+# Sign every executable regular file and every shared library with the CTER
+# userspace leaf.  /boot is excluded: the kernel and crash images are
+# Authenticode-signed (verified by firmware and by kexec_file_load), not
+# IMA-appraised.  Shared libraries must be signed too: the appraisal policy
+# appraises files mapped with PROT_EXEC (MMAP_CHECK), so an unsigned .so would
+# refuse to load under ima_appraise=enforce.
 exec_list="$WORK_DIR/exec-files.list"
-find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -type f -perm /111 -print0 > "$exec_list"
+find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima/sigs" -prune \
+	-o -type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$exec_list"
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
 manifest="$ROOTFS/etc/ima/sigs/manifest"
 : > "$manifest"
@@ -431,7 +480,7 @@ while IFS= read -r -d '' f; do
 done < "$exec_list"
 chmod 0444 "$manifest"
 chmod 0555 "$ROOTFS/etc/ima/sigs"
-printf 'Signed %d shipped executables with the CTER userspace leaf (imasig xattr blobs)\n' "$signed"
+printf 'Signed %d shipped executables and shared libraries with the CTER userspace leaf (imasig xattr blobs)\n' "$signed"
 
 # The restricted session is uid 0 without CAP_DAC_OVERRIDE, so read-only modes
 # are what keeps the policy file and the system tree out of its reach.  A 0444
@@ -446,6 +495,8 @@ find "$ROOTFS" \
 chmod 0555 "$ROOTFS/etc/tender-safeguard"
 
 for path in bin/sh sbin/kexec usr/bin/linux-panic usr/bin/tender-root \
+	usr/bin/tender-desktop usr/libexec/tender-desktop-session \
+	usr/libexec/tender-xinitrc usr/libexec/tender-desktop-terminal \
 	usr/sbin/hpycd usr/bin/hpycctl usr/bin/hpyc-sdk-example \
 	etc/hpyc/hpyc.conf etc/hpyc/rules.hpyc usr/lib/libhpyc_sdk.a \
 	usr/include/hpyc/hpyc_sdk.h \
@@ -461,7 +512,7 @@ cat > "$ROOTFS/etc/os-release" <<EOF
 NAME=Tender Safeguard
 ID=tender-safeguard
 VERSION_ID=$KERNEL_VERSION
-PRETTY_NAME=Tender Safeguard (Linux $KERNEL_VERSION, kernel-only)
+PRETTY_NAME=Tender Safeguard (Linux $KERNEL_VERSION, X11 desktop)
 EOF
 pack_initramfs "$ROOTFS" "$OUTPUT_DIR/initramfs.img"
 

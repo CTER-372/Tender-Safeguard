@@ -1,6 +1,6 @@
 # Tender Safeguard
 
-基于 Linux 主线 **7.4-rc6** 的 x86_64 最小发行版，当前仅包含内核与命令行早期用户空间，不包含桌面或 systemd，不启动网络服务，也不使用持久化根分区。
+基于 Linux 主线 **7.4-rc6** 的 x86_64 最小发行版：内核 + 静态 BusyBox 命令行用户空间 + 完整 X11 桌面会话（Xorg + openbox + xterm），不包含 systemd，不启动网络服务，也不使用持久化根分区。
 
 集成 [CTER-372/Linux-panic-config](https://github.com/CTER-372/Linux-panic-config) 的 **linux-panic 2.0.0**（GPL-2.0-only，固定提交 `c62644f67e92f87613961fa93fcc3aa6efe472e2`）。正常内核启动后自动通过 kexec 预载崩溃内核；发生 panic 时，崩溃内核使用独立 initramfs 显示蓝屏并停机。`patches/linux-panic-crash-init.patch` 修复了上游标题居中时空格填充的越界读取。
 
@@ -21,7 +21,7 @@ apt-get install -y build-essential bc bison flex libelf-dev libssl-dev \
 make
 ```
 
-源码缓存和中间构建目录默认位于 `/tmp/tender-safeguard-cache` 与 `/tmp/tender-safeguard-build`。所有下载均固定版本并校验 SHA-256。
+源码缓存和中间构建目录默认位于 `/tmp/tender-safeguard-cache` 与 `/tmp/tender-safeguard-build`。内核与 BusyBox 源码固定版本并校验 SHA-256；X11 桌面闭包（`xserver-xorg-core`、`xterm`、`openbox`、字体等）通过宿主 apt 拉取、`dpkg -x` 解开后并入 rootfs，`--no-install-recommends` 保证闭包只含硬依赖，解出的树缓存在 `WORK_DIR` 供重建复用（未固定版本）。
 
 构建产物位于 `dist/`：
 
@@ -45,11 +45,12 @@ make run
 make run-iso
 ```
 
-默认分配 1536 MiB 内存，其中启动参数 `crashkernel=512M` 为崩溃内核预留 512 MiB。可通过 `MEMORY=2G CPUS=2 make run` 调整。启动后为受限 root 命令行，无密码，所有修改仅保存在内存中。QEMU 串口模式下可按 `Ctrl-a` 后按 `x` 退出。
+默认分配 2048 MiB 内存，其中启动参数 `crashkernel=512M` 为崩溃内核预留 512 MiB。可通过 `MEMORY=2G CPUS=2 make run` 调整。启动后为受限 root 命令行，无密码，所有修改仅保存在内存中。QEMU 串口模式下可按 `Ctrl-a` 后按 `x` 退出。
 
 ```sh
 linux-panic status
 tender-root        # 打开临时完整 root 会话，exit 返回
+tender-desktop     # 在 VGA 控制台（vt1）启动 X11 桌面会话
 cat /proc/hpyc_hv_vmm   # state: armed（默认已接管）/ idle（allow_takeover=0 或非 VMX）
 ```
 
@@ -81,6 +82,20 @@ exit
 ```
 
 HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件位于 `/run/hpyc`（内存 tmpfs），重启后清空；只读配置与规则位于 `/etc/hpyc/`。C SDK 静态库、头文件和示例分别安装在 `/usr/lib/libhpyc_sdk.a`、`/usr/include/hpyc/` 与 `/usr/bin/hpyc-sdk-example`。
+
+### X11 桌面（tender-desktop）
+
+`tender-desktop` 通过与 `tender-root` 相同的提权路径，由 `tender-privd` 在 **VGA 控制台 vt1** 上启动完整 X11 会话：`startx` 拉起 `Xorg :0`（modesetting 驱动，virtio-gpu 或任意 KMS 设备）＋ `openbox` 窗口管理器 ＋ `xterm` 终端。会话以监督进程保留的完整能力运行——Xorg 需要 DRM master 与输入设备访问权——而串口/文本控制台仍显示受限 shell，不受桌面会话影响：
+
+```sh
+tender-desktop      # 桌面就绪后，xterm 即桌面内的终端
+```
+
+- 同一时刻只有一个完整权限会话（root shell 或桌面）可运行，两者经 `/run/tender-root.lock` 互斥；
+- 桌面会话结束时（关闭最后一个 xterm，或 X server 退出）自动归还控制台并回到受限 shell，`tender-desktop` 以会话退出码返回；
+- Xorg 日志写入 `/tmp/Xorg.0.log`（rootfs 只读，`/var/log` 不可写）；所有桌面二进制与共享库随 rootfs 一起被 IMA 签名，`ima_appraise=enforce` 下无需额外步骤；
+- 键盘/鼠标经 PS/2（i8042/atkbd）或 virtio 输入设备提供，Xorg 的 evdev 驱动直接从 `/dev/input/event*` 枚举，不依赖 udev 守护进程；
+- QEMU 测试/运行使用 `-vga virtio`，让 Xorg 的 modesetting 驱动获得 DRM 设备（内核已内建 `DRM_VIRTIO_GPU` + KMS）。
 
 ### 微虚拟化层（HPYC HV）
 
@@ -147,7 +162,8 @@ echo selftest > /proc/hpyc_hv_vmm_ctl   # EPT 自检：guest 页写应被拦截
 
 1. 请求方通过 `/run/tender-root.sock` 连接，`SO_PEERCRED` 给出的 uid 列在 `/etc/tender-safeguard/admins` 中（默认仅 `root`，只读 `0444`）；其他账户可以发起请求，但一律被拒绝；
 2. 校验通过后，`tender-privd` 在控制台前台启动**一个**全能力 `sh`，提示符为 `full-root# `；
-3. 该会话执行 `exit` 后自动结束，控制台回到受限 shell，`tender-root` 以同样的状态码返回。
+3. 该会话执行 `exit` 后自动结束，控制台回到受限 shell，`tender-root` 以同样的状态码返回；
+4. 请求类型 `'D'`（`tender-desktop`）则改在 VGA 控制台启动完整 X11 桌面会话（Xorg + openbox + xterm），结束后以会话退出码返回；root shell 与桌面共享同一互斥锁。
 
 `guest`（uid 1000）不在名单中，任何提升请求都会被拒绝。授予与拒绝都会写入 `/dev/kmsg`，并实时出现在控制台上；由于默认开启 `SECURITY_DMESG_RESTRICT`，完整历史需要在 `tender-root` 会话内查看：
 
@@ -166,6 +182,6 @@ dmesg | grep tender-root
 make test
 ```
 
-测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志和截图保存为 `dist/qemu-boot.log` 与 `dist/panic-screen.png`。
+测试会启动 QEMU，依次验证：主线版本与 `READY=yes`、受限会话 `CapEff` 为空、管理名单不可被改写、`mount`/`kexec` 被拒绝、管理员可提升为全能力会话、`guest` 被拒绝、退出后权限回落、`tender-desktop` 在 VGA 控制台拉起 Xorg + openbox、桌面终端经串口回报 `DESKTOP_OK`、关闭会话回到受限 shell，最后在完整 root 会话内触发 SysRq panic 并检查崩溃内核蓝屏。日志与截图保存为 `dist/qemu-boot.log`、`dist/panic-screen.png` 与 `dist/desktop-screen.png`。
 
 注意：测试会故意使虚拟机崩溃，但不会影响宿主机。实体机启动前应确认固件 framebuffer、显卡和 crashkernel 内存布局兼容，并先保留可恢复介质。

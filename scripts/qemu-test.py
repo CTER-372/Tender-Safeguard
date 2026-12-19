@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Boot the distribution, preload linux-panic, and verify a real QEMU panic."""
+"""Boot the distribution and verify the full security surface in QEMU:
+linux-panic preload, restricted-root model, tender-root elevation, the X11
+desktop session, IMA enforce, and a real QEMU panic through the crash kernel."""
 
 import os
 from pathlib import Path
@@ -17,6 +19,8 @@ DIST = ROOT / "dist"
 LOG = DIST / "qemu-boot.log"
 PPM = Path(f"/tmp/tender-safeguard-panic-{os.getpid()}.ppm")
 PNG = DIST / "panic-screen.png"
+DESK_PPM = Path(f"/tmp/tender-safeguard-desktop-{os.getpid()}.ppm")
+DESK_PNG = DIST / "desktop-screen.png"
 MONITOR = Path(f"/tmp/tender-safeguard-qemu-{os.getpid()}.monitor")
 transcript = bytearray()
 
@@ -67,18 +71,18 @@ def send(process, command):
     process.stdin.flush()
 
 
-def screendump():
+def screendump(ppm=PPM):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
         client.settimeout(5)
         client.connect(str(MONITOR))
         client.recv(4096)
-        client.sendall(f"screendump {PPM}\n".encode())
+        client.sendall(f"screendump {ppm}\n".encode())
         time.sleep(1)
         client.recv(4096)
 
 
-def save_png_and_check():
-    data = PPM.read_bytes()
+def save_png_and_check(ppm=PPM, png=PNG, require_panic=True):
+    data = ppm.read_bytes()
     header = re.match(rb"P6\s+(\d+)\s+(\d+)\s+(\d+)\s", data)
     if not header:
         raise RuntimeError("QEMU did not produce a valid PPM screenshot")
@@ -91,6 +95,7 @@ def save_png_and_check():
 
     blue = 0
     white = 0
+    colored = 0
     rows = []
     for y in range(height):
         row = pixels[y * width * 3:(y + 1) * width * 3]
@@ -101,20 +106,29 @@ def save_png_and_check():
                 blue += 1
             if red > 180 and green > 180 and blue_value > 180:
                 white += 1
+            if red > 30 or green > 30 or blue_value > 30:
+                colored += 1
 
     def chunk(kind, payload):
         return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload))
 
-    png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
-    png += chunk(b"IEND", b"")
-    PNG.write_bytes(png)
+    png_bytes = b"\x89PNG\r\n\x1a\n"
+    png_bytes += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    png_bytes += chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
+    png_bytes += chunk(b"IEND", b"")
+    png.write_bytes(png_bytes)
 
-    blue_ratio = blue / (width * height)
-    if blue_ratio < 0.30 or white < 100:
-        raise RuntimeError(f"panic screen not detected: blue={blue_ratio:.1%}, white_pixels={white}")
-    print(f"\nPASS: panic screen detected ({blue_ratio:.1%} blue, {white} white pixels)")
+    total = width * height
+    blue_ratio = blue / total
+    colored_ratio = colored / total
+    if require_panic:
+        if blue_ratio < 0.30 or white < 100:
+            raise RuntimeError(f"panic screen not detected: blue={blue_ratio:.1%}, white_pixels={white}")
+        print(f"PASS: panic screen detected ({blue_ratio:.1%} blue, {white} white pixels)")
+    else:
+        if colored_ratio < 0.001:
+            raise RuntimeError(f"desktop screenshot is blank: colored={colored_ratio:.1%}")
+        print(f"PASS: desktop screenshot saved ({colored_ratio:.1%} non-black pixels)")
 
 
 def main():
@@ -125,8 +139,10 @@ def main():
     MONITOR.unlink(missing_ok=True)
     PPM.unlink(missing_ok=True)
     PNG.unlink(missing_ok=True)
+    DESK_PPM.unlink(missing_ok=True)
+    DESK_PNG.unlink(missing_ok=True)
     command = [
-        "qemu-system-x86_64", "-m", "1536M", "-smp", "2", "-vga", "std",
+        "qemu-system-x86_64", "-m", "2048M", "-smp", "2", "-vga", "virtio",
         "-display", "none", "-serial", "stdio", "-monitor", f"unix:{MONITOR},server,nowait",
         "-no-reboot", "-kernel", str(DIST / "bzImage"), "-initrd", str(DIST / "initramfs.img"),
         "-append", "console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce",
@@ -227,7 +243,25 @@ def main():
             raise RuntimeError("no IMA appraisal denial recorded for the unsigned script")
         print("PASS: unsigned programs are refused under IMA enforce")
 
-        # 7. Panic from the full root session reaches the crash kernel.
+        # 7. An administrator can start the X11 desktop session.  The session
+        #    runs under the supervisor's full capability set (Xorg needs DRM
+        #    master and input devices) while the serial console keeps showing
+        #    the restricted shell.  The /tmp/desktop-demo marker makes the
+        #    desktop terminal announce itself on /dev/console (the serial
+        #    line) and exit, which closes xterm -> xinit -> Xorg and hands the
+        #    console back to the restricted shell.
+        send(process, "touch /tmp/desktop-demo")
+        send(process, "tender-desktop")
+        wait_for(process, "tender-desktop: X ready on :0", 90)
+        print("PASS: Xorg + openbox came up on the VGA console")
+        wait_for(process, "DESKTOP_OK", 30)
+        print("PASS: the desktop terminal announced itself on the serial console")
+        screendump(DESK_PPM)
+        save_png_and_check(DESK_PPM, DESK_PNG, require_panic=False)
+        wait_for(process, "restricted# ", 90)
+        print("PASS: closing the desktop session returned to the restricted shell")
+
+        # 8. Panic from the full root session reaches the crash kernel.
         send(process, "tender-root")
         wait_for(process, "full-root# ", 20)
         send(process, "echo c > /proc/sysrq-trigger")
@@ -250,6 +284,7 @@ def main():
         LOG.write_bytes(transcript)
         MONITOR.unlink(missing_ok=True)
         PPM.unlink(missing_ok=True)
+        DESK_PPM.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

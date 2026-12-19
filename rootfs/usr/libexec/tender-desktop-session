@@ -1,0 +1,14 @@
+#!/bin/sh
+# One full-root X11 desktop session, launched by tender-privd with the full
+# capability set.  The X server takes the VGA console (vt1) while the text or
+# serial console keeps the restricted shell.  The session ends when the last
+# client (the terminal inside X) exits, because xinit terminates the server as
+# soon as the client program terminates.
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root
+export LANG=C
+
+echo "tender-desktop: starting Xorg on vt1 (display :0)"
+exec /usr/bin/startx /usr/libexec/tender-xinitrc -- \
+	/usr/bin/Xorg :0 vt1 -keeptty -noreset -nolisten tcp \
+	-logfile /tmp/Xorg.0.log

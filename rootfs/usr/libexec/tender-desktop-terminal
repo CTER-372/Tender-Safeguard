@@ -1,0 +1,10 @@
+#!/bin/sh
+# The terminal inside the desktop session.  When /tmp/desktop-demo exists the
+# session runs a short self-closing demo (used by the automated QEMU test)
+# instead of an interactive shell.
+if [ -f /tmp/desktop-demo ]; then
+	echo DESKTOP_OK > /dev/console
+	sleep 5
+	exit 0
+fi
+exec sh
