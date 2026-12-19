@@ -482,8 +482,8 @@ curl -sfL --retry 3 --connect-timeout 15 \
 	"https://cter-code.traesite.cn/static/pki/cter-code-signing-ca.crt" \
 	|| die "cannot fetch the CTER code signing CA from the signing service"
 openssl x509 -in "$WORK_DIR/ct-code-signing-ca.crt" \
-	-outform DER -out "$ROOTFS/etc/keys/x509_ima.der"
-install -m 0444 "$ROOTFS/etc/keys/x509_ima.der" "$ROOTFS/etc/keys/x509_ima.der"
+	-outform DER -out "$WORK_DIR/x509_ima.der"
+install -m 0444 "$WORK_DIR/x509_ima.der" "$ROOTFS/etc/keys/x509_ima.der"
 cat > "$ROOTFS/etc/ima/policy" <<'EOF'
 appraise func=BPRM_CHECK appraise_type=imasig
 appraise func=MMAP_CHECK appraise_type=imasig
