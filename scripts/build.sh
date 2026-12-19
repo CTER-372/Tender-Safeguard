@@ -380,8 +380,13 @@ if [[ ! -f "$DESKTOP_STAGE/.complete" ]]; then
 	done
 	[[ -x "$DESKTOP_STAGE/usr/bin/Xorg" ]] || die "desktop staging is missing Xorg"
 	[[ -x "$DESKTOP_STAGE/usr/bin/mcookie" ]] || die "desktop staging is missing mcookie"
-	[[ -e "$DESKTOP_STAGE/lib/x86_64-linux-gnu/libc.so.6" ]] ||
+	# Ubuntu noble ships glibc under /usr/lib (usrmerge); the /lib and /lib64
+	# symlinks are created by ldconfig/package postinst on the host, not by any
+	# .deb data payload, so assert the real files dpkg -x produces.
+	[[ -e "$DESKTOP_STAGE/usr/lib/x86_64-linux-gnu/libc.so.6" ]] ||
 		die "desktop staging is missing glibc (closure incomplete)"
+	[[ -e "$DESKTOP_STAGE/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2" ]] ||
+		die "desktop staging is missing the dynamic loader"
 	touch "$DESKTOP_STAGE/.complete"
 fi
 
@@ -402,6 +407,15 @@ install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
 # generation below, so every desktop executable and shared library is signed
 # with the CTER userspace leaf like everything else.
 cp -a "$DESKTOP_STAGE/." "$ROOTFS/"
+# No ldconfig runs inside the initramfs, and the /lib64 loader symlink is
+# generated at package-install time on the build host.  Recreate it here:
+# every dynamically linked binary carries PT_INTERP
+# /lib64/ld-linux-x86-64.so.2, and execve fails without that exact path.
+if [[ ! -e "$ROOTFS/lib64/ld-linux-x86-64.so.2" ]]; then
+	mkdir -p "$ROOTFS/lib64"
+	ln -sfn /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \
+		"$ROOTFS/lib64/ld-linux-x86-64.so.2"
+fi
 # The util-linux tools from the closure (e.g. rtcwake) are dynamic PIE
 # binaries; one of them shadowed bin/busybox on a previous build, breaking
 # /bin/sh before IMA is even loaded.  Reinstall BusyBox after the merge so
