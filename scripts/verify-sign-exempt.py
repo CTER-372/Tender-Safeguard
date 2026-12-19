@@ -45,9 +45,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
     parser.add_argument("--exempt", action="append", default=[])
+    parser.add_argument("--pre-signed-dir",
+                        help="directory holding offline/user-signed imasig blobs "
+                             "(named <rel>. with '/' -> '.' plus .sig); excluded "
+                             "files that already have a signature there are fine "
+                             "to be NEEDED at runtime")
     args = parser.parse_args()
 
     exempt = list(dict.fromkeys(args.exempt or EXEMPT))
+    pre_signed = set()
+    if args.pre_signed_dir:
+        for rel in exempt:
+            blob = rel.replace("/", ".") + ".sig"
+            if os.path.isfile(os.path.join(args.pre_signed_dir, blob)):
+                pre_signed.add(rel)
     exempt_abs = [os.path.join(args.root, rel) for rel in exempt]
     # Collect NEEDED references only from files that ARE signed (i.e. not the
     # excluded ones themselves), because a .so referencing another excluded
@@ -73,6 +84,8 @@ def main():
 
     problems = []
     for rel, abs_path in zip(exempt, exempt_abs):
+        if rel in pre_signed:
+            continue
         base = os.path.basename(rel)
         hits = set(referrers.get(base, []))
         # DT_NEEDED uses the soname; also match shorter soname prefixes.

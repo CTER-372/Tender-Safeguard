@@ -563,7 +563,11 @@ find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima/sigs" -prun
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
 # Fail the build if any excluded file is actually loadable by a signed one
 # (the MMAP_CHECK appraisal would refuse to map it under ima_appraise=enforce).
+# Files listed in PRE_SIGNED already carry an offline/user-provided imasig
+# (staged under pre-signed-sigs/), so being loadable is fine for them.
+PRE_SIGNED="${PRE_SIGNED:-$ROOT/pre-signed-sigs}"
 python3 "$ROOT/scripts/verify-sign-exempt.py" --root "$ROOTFS" \
+	--pre-signed-dir "$PRE_SIGNED" \
 	|| die "excluded signing-service files are loadable at runtime"
 SIGN_TOKENS="${SIGN_TOKENS:-$ROOT/.tender-sign-tokens}"
 [[ -r "$SIGN_TOKENS" ]] || die "missing signing-service tokens: $SIGN_TOKENS"
@@ -576,10 +580,26 @@ python3 "$ROOT/scripts/sign-online.py" \
 	--tokens "$SIGN_TOKENS" --sigs "$ROOTFS/etc/ima/sigs" \
 	--manifest "$manifest" --cache "$OUTPUT_DIR/ima-sig-cache" \
 	|| die "online signing failed"
+# Merge the offline/user-signed blobs (the files too large or otherwise
+# rejected by the CTER signing service) into the same manifest layout.  The
+# rel<->blob mapping is explicit because the blob name collapses '/' to '.'
+# and cannot be reversed from the file name alone (e.g. libLLVM.so.20.1).
+pre_signed_count=0
+if [[ -f "$PRE_SIGNED/manifest.list" ]]; then
+	while read -r rel blob; do
+		[[ -n "$rel" ]] || continue
+		[[ -f "$PRE_SIGNED/$blob" ]] || die "missing pre-signed blob: $blob"
+		[[ -f "$ROOTFS/$rel" ]] || die "pre-signed rel missing from rootfs: $rel"
+		install -m 0644 "$PRE_SIGNED/$blob" "$ROOTFS/etc/ima/sigs/$blob"
+		printf '%s %s\n' "$rel" "$blob" >> "$manifest"
+		pre_signed_count=$((pre_signed_count + 1))
+	done < "$PRE_SIGNED/manifest.list"
+fi
 signed=$(wc -l < "$manifest")
 chmod 0444 "$manifest"
 chmod 0555 "$ROOTFS/etc/ima/sigs"
 printf 'Signed %d shipped executables and shared libraries via the CTER online signing service\n' "$signed"
+printf 'Merged %d offline pre-signed blobs (signing-service rejects)\n' "$pre_signed_count"
 
 # The restricted session is uid 0 without CAP_DAC_OVERRIDE, so read-only modes
 # are what keeps the policy file and the system tree out of its reach.  A 0444
