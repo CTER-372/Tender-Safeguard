@@ -277,10 +277,22 @@ def main():
              "echo VTCLEAR")
         wait_for(process, "VTCLEAR", 30)
 
+        # fbcon must be visible on the VGA console before the panic screen can
+        # render; capture that state to tell scanout loss apart from a failing
+        # panic display.
+        screendump()
+        save_png_and_check(PPM, PNG, require_panic=False)
+
         # 8. Panic from the full root session reaches the crash kernel.
         send(process, "tender-root")
         wait_for(process, "full-root# ", 20)
-        send(process, "echo c > /proc/sysrq-trigger")
+        # Rebind the framebuffer console: after Xorg released DRM master the
+        # virtio-gpu scanout can still point at its buffers, and only a fresh
+        # fbcon bind re-commits the fbdev framebuffer to the display.
+        send(process,
+             "echo 0 > /sys/class/vtconsole/vtcon0/bind 2>/dev/null; "
+             "echo 1 > /sys/class/vtconsole/vtcon0/bind 2>/dev/null; "
+             "sleep 2; echo c > /proc/sysrq-trigger")
         wait_for(process, "Kernel panic", 20)
         # Capture the frame quickly: the preloaded crash kernel takes the
         # console over within a few seconds and wipes the framebuffer, so
