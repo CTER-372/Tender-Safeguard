@@ -1,0 +1,364 @@
+
+==> Extracting CTER signing material
+Certificate request self-signature ok
+subject=C = CN, O = CTER Code, CN = CTER_Userspace_Program_Signing
+Certificates extracted to /tmp/tender-safeguard-build/certs
+  cter-root-ca                 CN=CTER,OU=CTER,C=CN
+  cter-kernel-module-sign      CN=CTER_Kernel_Module_Signing,O=CTER Code,C=CN
+  cter-virt-module-sign        O=CTER,C=CN
+  cter-userspace-sign          CN=CTER_Userspace_Program_Signing,O=CTER Code,C=CN
+
+==> Fetching and verifying pinned sources
+
+==> Applying CTER-PKI loader (embedded anchors + module-signature hook)
+CTER-PKI applied to /tmp/tender-safeguard-build/linux-7.4-rc6
+
+==> Configuring mainline Linux 7.4-rc6
+Using .config as base
+Merging /workspace/config/kernel.fragment
+Value of CONFIG_LOCALVERSION is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_LOCALVERSION=""
+New value: CONFIG_LOCALVERSION="-tender-safeguard"
+
+Value of CONFIG_LOCALVERSION_AUTO is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_LOCALVERSION_AUTO=y
+New value: CONFIG_LOCALVERSION_AUTO=n
+
+Value of CONFIG_PREEMPT is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_PREEMPT is not set
+New value: CONFIG_PREEMPT=y
+
+Value of CONFIG_PREEMPT_LAZY is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_PREEMPT_LAZY=y
+New value: # CONFIG_PREEMPT_LAZY is not set
+
+Value of CONFIG_IKCONFIG is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_IKCONFIG is not set
+New value: CONFIG_IKCONFIG=y
+
+Value of CONFIG_CC_OPTIMIZE_FOR_SIZE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_CC_OPTIMIZE_FOR_SIZE is not set
+New value: CONFIG_CC_OPTIMIZE_FOR_SIZE=y
+
+Value of CONFIG_EXPERT is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_EXPERT is not set
+New value: CONFIG_EXPERT=y
+
+Value of CONFIG_KEXEC_FILE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_KEXEC_FILE is not set
+New value: CONFIG_KEXEC_FILE=y
+
+Value of CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL is not set
+New value: CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y
+
+Value of CONFIG_UPROBES is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_UPROBES=y
+New value: # CONFIG_UPROBES is not set
+
+Value of CONFIG_MODULES is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_MODULES=y
+New value: # CONFIG_MODULES is not set
+
+Value of CONFIG_ZSWAP is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_ZSWAP is not set
+New value: CONFIG_ZSWAP=y
+
+Value of CONFIG_TRANSPARENT_HUGEPAGE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_TRANSPARENT_HUGEPAGE is not set
+New value: CONFIG_TRANSPARENT_HUGEPAGE=y
+
+Value of CONFIG_NET_9P is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_NET_9P=y
+New value: # CONFIG_NET_9P is not set
+
+Value of CONFIG_SYSFB_SIMPLEFB is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SYSFB_SIMPLEFB is not set
+New value: CONFIG_SYSFB_SIMPLEFB=y
+
+Value of CONFIG_NETCONSOLE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_NETCONSOLE=y
+New value: # CONFIG_NETCONSOLE is not set
+
+Value of CONFIG_DRM_FBDEV_EMULATION is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_DRM_FBDEV_EMULATION is not set
+New value: CONFIG_DRM_FBDEV_EMULATION=y
+
+Value of CONFIG_DRM_SIMPLEDRM is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_DRM_SIMPLEDRM is not set
+New value: CONFIG_DRM_SIMPLEDRM=y
+
+Value of CONFIG_DRM_BOCHS is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_DRM_BOCHS is not set
+New value: CONFIG_DRM_BOCHS=y
+
+Value of CONFIG_FB is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_FB is not set
+New value: CONFIG_FB=y
+
+Value of CONFIG_HPYC_KMOD is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_HPYC_KMOD is not set
+New value: CONFIG_HPYC_KMOD=y
+
+Value of CONFIG_HPYC_HV is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_HPYC_HV is not set
+New value: CONFIG_HPYC_HV=y
+
+Value of CONFIG_PSTORE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_PSTORE is not set
+New value: CONFIG_PSTORE=y
+
+Value of CONFIG_SECURITY_DMESG_RESTRICT is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITY_DMESG_RESTRICT is not set
+New value: CONFIG_SECURITY_DMESG_RESTRICT=y
+
+Value of CONFIG_SECURITYFS is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITYFS is not set
+New value: CONFIG_SECURITYFS=y
+
+Value of CONFIG_SECURITY_YAMA is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITY_YAMA is not set
+New value: CONFIG_SECURITY_YAMA=y
+
+Value of CONFIG_SECURITY_LOCKDOWN_LSM is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITY_LOCKDOWN_LSM is not set
+New value: CONFIG_SECURITY_LOCKDOWN_LSM=y
+
+Value of CONFIG_INTEGRITY_SIGNATURE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_INTEGRITY_SIGNATURE is not set
+New value: CONFIG_INTEGRITY_SIGNATURE=y
+
+Value of CONFIG_IMA is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_IMA is not set
+New value: CONFIG_IMA=y
+
+Value of CONFIG_SIGNED_PE_FILE_VERIFICATION is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SIGNED_PE_FILE_VERIFICATION is not set
+New value: CONFIG_SIGNED_PE_FILE_VERIFICATION=y
+
+Value of CONFIG_SECONDARY_TRUSTED_KEYRING is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECONDARY_TRUSTED_KEYRING is not set
+New value: CONFIG_SECONDARY_TRUSTED_KEYRING=y
+
+Value of CONFIG_SYSTEM_BLACKLIST_KEYRING is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SYSTEM_BLACKLIST_KEYRING is not set
+New value: CONFIG_SYSTEM_BLACKLIST_KEYRING=y
+
+Value of CONFIG_CTER_PKI_LOADER is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_CTER_PKI_LOADER is not set
+New value: CONFIG_CTER_PKI_LOADER=y
+
+Value of CONFIG_SLUB_DEBUG is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_SLUB_DEBUG=y
+New value: # CONFIG_SLUB_DEBUG is not set
+
+Value of CONFIG_FTRACE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_FTRACE=y
+New value: # CONFIG_FTRACE is not set
+
+Value of CONFIG_IO_STRICT_DEVMEM is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_IO_STRICT_DEVMEM is not set
+New value: CONFIG_IO_STRICT_DEVMEM=y
+
+Merging /tmp/tender-safeguard-build/certs.fragment
+Value of CONFIG_SYSTEM_TRUSTED_KEYS is redefined by fragment /tmp/tender-safeguard-build/certs.fragment:
+Previous value: CONFIG_SYSTEM_TRUSTED_KEYS=""
+New value: CONFIG_SYSTEM_TRUSTED_KEYS="/tmp/tender-safeguard-build/certs/system-trusted.pem"
+
+#
+# merged configuration written to .config (needs make)
+#
+
+==> Building Linux 7.4-rc6 with 2 jobs
+make: Entering directory '/tmp/tender-safeguard-build/linux-7.4-rc6'
+  SYNC    include/config/auto.conf.cmd
+  DESCEND objtool
+  UPD     kernel/config_data
+  GZIP    kernel/config_data.gz
+  CC      kernel/configs.o
+  CC      certs/system_keyring.o
+  AR      kernel/built-in.a
+  CERT    certs/x509_certificate_list
+  CC      certs/cter_loader.o
+  CC      certs/cter_eku.o
+  CC      certs/cter_anchors.o
+  AS      certs/system_certificates.o
+  AR      certs/built-in.a
+  CC      drivers/gpu/drm/tiny/bochs.o
+  AR      drivers/gpu/drm/tiny/built-in.a
+  AR      drivers/gpu/drm/built-in.a
+  AR      drivers/gpu/built-in.a
+  CC      drivers/hpyc/hpyc_main.o
+  CC      drivers/hpyc/hpyc_hooks.o
+  CC      drivers/hpyc/hpyc_scan.o
+  CC      drivers/hpyc/hv/hpyc_hv_probe.o
+  CC      drivers/hpyc/hv/hpyc_hv_vmm_main.o
+  CC      drivers/hpyc/hv/hpyc_hv_ept.o
+  CC      drivers/hpyc/hv/hpyc_hv_vmx.o
+  AS      drivers/hpyc/hv/hpyc_hv_exit.o
+  AR      drivers/hpyc/hv/built-in.a
+  AR      drivers/hpyc/built-in.a
+  AR      drivers/built-in.a
+  AR      built-in.a
+  AR      built-in-fixup.a
+  COPY    vmlinux.a
+  LD      vmlinux.o
+vmlinux.o: warning: objtool: lace_vmx_launch+0x2f: 'naked' return found in MITIGATION_RETHUNK build
+vmlinux.o: warning: objtool: lace_vmx_exit_entry+0x1: redundant CLD
+vmlinux.o: warning: objtool: lace_vmx_guest_resume() is missing an ELF size annotation
+vmlinux.o: warning: objtool: lace_vmx_boot_cpu+0x683: relocation to !ENDBR: lace_vmx_launch+0x2b
+  MODPOST vmlinux.symvers
+  CC      .vmlinux.export.o
+  KSYMS   .tmp_vmlinux0.kallsyms.S
+  AS      .tmp_vmlinux0.kallsyms.o
+  LD      .tmp_vmlinux1
+  KSYMS   .tmp_vmlinux1.kallsyms.S
+  AS      .tmp_vmlinux1.kallsyms.o
+  LD      .tmp_vmlinux2
+  KSYMS   .tmp_vmlinux2.kallsyms.S
+  AS      .tmp_vmlinux2.kallsyms.o
+  LD      vmlinux.unstripped
+  SYSMAP  System.map
+  SORTTAB vmlinux.unstripped
+  OBJCOPY vmlinux
+  GEN     modules.builtin.modinfo
+  GEN     modules.builtin
+  VOFFSET arch/x86/boot/compressed/../voffset.h
+  OBJCOPY arch/x86/boot/compressed/vmlinux.bin
+  RELOCS  arch/x86/boot/compressed/vmlinux.relocs
+  CC      arch/x86/boot/compressed/misc.o
+  GZIP    arch/x86/boot/compressed/vmlinux.bin.gz
+  MKPIGGY arch/x86/boot/compressed/piggy.S
+  AS      arch/x86/boot/compressed/piggy.o
+  LD      arch/x86/boot/compressed/vmlinux
+  ZOFFSET arch/x86/boot/zoffset.h
+  OBJCOPY arch/x86/boot/vmlinux.bin
+  AS      arch/x86/boot/header.o
+  LD      arch/x86/boot/setup.elf
+  OBJCOPY arch/x86/boot/setup.bin
+  BUILD   arch/x86/boot/bzImage
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+make: Leaving directory '/tmp/tender-safeguard-build/linux-7.4-rc6'
+
+==> Signing the kernel image with the CTER root key (Authenticode)
+Signing Unsigned original image
+
+==> Building static BusyBox 1.37.0
+make: Entering directory '/tmp/tender-safeguard-build/busybox-1.37.0'
+  SPLIT   include/autoconf.h -> include/config/*
+  GEN     include/bbconfigopts.h
+  GEN     include/common_bufsiz.h
+  GEN     include/embedded_scripts.h
+  HOSTCC  applets/usage
+  HOSTCC  applets/applet_tables
+applets/usage.c: In function 'main':
+applets/usage.c:52:17: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+   52 |                 write(STDOUT_FILENO, usage_array[i].usage, strlen(usage_array[i].usage) + 1);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  GEN     include/usage_compressed.h
+  GEN     include/applet_tables.h include/NUM_APPLETS.h
+  GEN     include/applet_tables.h include/NUM_APPLETS.h
+  HOSTCC  applets/usage_pod
+  CC      applets/applets.o
+  LD      applets/built-in.o
+  DOC     busybox.pod
+  DOC     BusyBox.txt
+  DOC     busybox.1
+  CC      libbb/appletlib.o
+libbb/appletlib.c: In function 'check_suid':
+libbb/appletlib.c:637:17: warning: ignoring return value of 'setgid' declared with attribute 'warn_unused_result' [-Wunused-result]
+  637 |                 setgid(rgid);
+      |                 ^~~~~~~~~~~~
+libbb/appletlib.c:638:17: warning: ignoring return value of 'setuid' declared with attribute 'warn_unused_result' [-Wunused-result]
+  638 |                 setuid(ruid);
+      |                 ^~~~~~~~~~~~
+  CC      shell/ash.o
+  CC      libbb/lineedit.o
+shell/ash.c: In function 'preadfd':
+shell/ash.c:10872:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+10872 |                         write(STDOUT_FILENO, "^C\n", 3);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/ash.c:10876:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+10876 |                         write(STDOUT_FILENO, "^C\n", 3);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/ash.c:10898:41: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+10898 |                                         write(STDOUT_FILENO, "\n", 1);
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  CC      libbb/vfork_daemon_rexec.o
+  AR      libbb/lib.a
+  CC      shell/hush.o
+shell/hush.c: In function 'get_user_input':
+shell/hush.c:2716:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+ 2716 |                         write(STDOUT_FILENO, "^C\n", 3);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/hush.c:2727:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+ 2727 |                         write(STDOUT_FILENO, "\n", 1);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/hush.c: In function 'expand_one_var':
+shell/hush.c:6642:15: warning: 'exp_word' is used uninitialized [-Wuninitialized]
+ 6642 |         char *exp_word = exp_word; /* for compiler */
+      |               ^~~~~~~~
+shell/hush.c:6642:15: note: 'exp_word' was declared here
+ 6642 |         char *exp_word = exp_word; /* for compiler */
+      |               ^~~~~~~~
+  AR      shell/lib.a
+  DOC     BusyBox.html
+  LINK    busybox_unstripped
+Static linking against glibc, can't use --gc-sections
+Trying libraries: crypt m resolv rt
+ Library crypt is not needed, excluding it
+ Library m is needed, can't exclude it (yet)
+ Library resolv is needed, can't exclude it (yet)
+ Library rt is not needed, excluding it
+ Library m is needed, can't exclude it (yet)
+ Library resolv is needed, can't exclude it (yet)
+Final link with: m resolv
+make: Leaving directory '/tmp/tender-safeguard-build/busybox-1.37.0'
+
+==> Building static kexec-tools 2.0.32
+make: Nothing to be done for 'all'.
+
+==> Building evmctl 1.5 for imasig blob generation
+
+==> Building the linux-panic crash initramfs
+
+==> Building the privilege boundary
+
+==> Building HPYC userspace and SDK (full tree: kmod/hv/tests/packaging/dkms/init)
+/usr/bin/ld: report.o: in function `lace_http_post':
+report.c:(.text+0x263): warning: Using 'getaddrinfo' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+
+==> Fetching and unpacking the desktop X11 closure
+
+==> Assembling the command-line root filesystem
+
+==> Installing IMA trust material and generating imasig blobs
+Signed 1023 shipped executables and shared libraries with the CTER userspace leaf (imasig xattr blobs)
+
+==> Creating the Secure Boot signed bootable ISO
+Signing Unsigned original image
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Environment variable SOURCE_DATE_EPOCH encountered with value 1796596436
+Drive current: -outdev 'stdio:/workspace/dist/tender-safeguard-x86_64.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 20.4g free
+Added to ISO image: directory '/'='/tmp/tender-safeguard-build/iso-tree'
+xorriso : UPDATE :     592 files added in 1 seconds
+xorriso : UPDATE :     592 files added in 1 seconds
+xorriso : UPDATE :  71.57% done
+xorriso : UPDATE : Thank you for being patient. Working since 1 seconds.
+xorriso : UPDATE : Thank you for being patient. Working since 2 seconds.
+ISO image produced: 108983 sectors
+Written to medium : 108983 sectors at LBA 0
+Writing to 'stdio:/workspace/dist/tender-safeguard-x86_64.iso' completed successfully.
+
+
+==> Build complete
+Kernel release: 7.4.0-rc6-tender-safeguard
+-rw-r--r-- 1 root root  13M Dec 19 11:56 /workspace/dist/bzImage
+-rw-r--r-- 1 root root 308K Dec 19 11:56 /workspace/dist/crash-initramfs.img
+-rw-r--r-- 1 root root 190M Dec 19 11:57 /workspace/dist/initramfs.img
+-rw-r--r-- 1 root root 213M Dec 19 11:57 /workspace/dist/tender-safeguard-x86_64.iso
+BUILD_EXIT=0

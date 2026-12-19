@@ -1,0 +1,449 @@
+
+==> Extracting CTER signing material
+Certificate request self-signature ok
+subject=C = CN, O = CTER Code, CN = CTER_Userspace_Program_Signing
+Certificates extracted to /tmp/tender-safeguard-build/certs
+  cter-root-ca                 CN=CTER,OU=CTER,C=CN
+  cter-kernel-module-sign      CN=CTER_Kernel_Module_Signing,O=CTER Code,C=CN
+  cter-virt-module-sign        O=CTER,C=CN
+  cter-userspace-sign          CN=CTER_Userspace_Program_Signing,O=CTER Code,C=CN
+
+==> Fetching and verifying pinned sources
+
+==> Applying CTER-PKI loader (embedded anchors + module-signature hook)
+CTER-PKI applied to /tmp/tender-safeguard-build/linux-7.4-rc6
+
+==> Configuring mainline Linux 7.4-rc6
+Using .config as base
+Merging /workspace/config/kernel.fragment
+Value of CONFIG_LOCALVERSION is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_LOCALVERSION=""
+New value: CONFIG_LOCALVERSION="-tender-safeguard"
+
+Value of CONFIG_LOCALVERSION_AUTO is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_LOCALVERSION_AUTO=y
+New value: CONFIG_LOCALVERSION_AUTO=n
+
+Value of CONFIG_PREEMPT is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_PREEMPT is not set
+New value: CONFIG_PREEMPT=y
+
+Value of CONFIG_PREEMPT_LAZY is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_PREEMPT_LAZY=y
+New value: # CONFIG_PREEMPT_LAZY is not set
+
+Value of CONFIG_IKCONFIG is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_IKCONFIG is not set
+New value: CONFIG_IKCONFIG=y
+
+Value of CONFIG_CC_OPTIMIZE_FOR_SIZE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_CC_OPTIMIZE_FOR_SIZE is not set
+New value: CONFIG_CC_OPTIMIZE_FOR_SIZE=y
+
+Value of CONFIG_EXPERT is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_EXPERT is not set
+New value: CONFIG_EXPERT=y
+
+Value of CONFIG_KEXEC_FILE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_KEXEC_FILE is not set
+New value: CONFIG_KEXEC_FILE=y
+
+Value of CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL is not set
+New value: CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y
+
+Value of CONFIG_UPROBES is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_UPROBES=y
+New value: # CONFIG_UPROBES is not set
+
+Value of CONFIG_MODULES is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_MODULES=y
+New value: # CONFIG_MODULES is not set
+
+Value of CONFIG_ZSWAP is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_ZSWAP is not set
+New value: CONFIG_ZSWAP=y
+
+Value of CONFIG_TRANSPARENT_HUGEPAGE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_TRANSPARENT_HUGEPAGE is not set
+New value: CONFIG_TRANSPARENT_HUGEPAGE=y
+
+Value of CONFIG_NET_9P is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_NET_9P=y
+New value: # CONFIG_NET_9P is not set
+
+Value of CONFIG_SYSFB_SIMPLEFB is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SYSFB_SIMPLEFB is not set
+New value: CONFIG_SYSFB_SIMPLEFB=y
+
+Value of CONFIG_NETCONSOLE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_NETCONSOLE=y
+New value: # CONFIG_NETCONSOLE is not set
+
+Value of CONFIG_DRM_FBDEV_EMULATION is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_DRM_FBDEV_EMULATION is not set
+New value: CONFIG_DRM_FBDEV_EMULATION=y
+
+Value of CONFIG_DRM_SIMPLEDRM is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_DRM_SIMPLEDRM is not set
+New value: CONFIG_DRM_SIMPLEDRM=y
+
+Value of CONFIG_DRM_BOCHS is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_DRM_BOCHS is not set
+New value: CONFIG_DRM_BOCHS=y
+
+Value of CONFIG_FB is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_FB is not set
+New value: CONFIG_FB=y
+
+Value of CONFIG_HPYC_KMOD is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_HPYC_KMOD is not set
+New value: CONFIG_HPYC_KMOD=y
+
+Value of CONFIG_HPYC_HV is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_HPYC_HV is not set
+New value: CONFIG_HPYC_HV=y
+
+Value of CONFIG_PSTORE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_PSTORE is not set
+New value: CONFIG_PSTORE=y
+
+Value of CONFIG_SECURITY_DMESG_RESTRICT is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITY_DMESG_RESTRICT is not set
+New value: CONFIG_SECURITY_DMESG_RESTRICT=y
+
+Value of CONFIG_SECURITYFS is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITYFS is not set
+New value: CONFIG_SECURITYFS=y
+
+Value of CONFIG_SECURITY_YAMA is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITY_YAMA is not set
+New value: CONFIG_SECURITY_YAMA=y
+
+Value of CONFIG_SECURITY_LOCKDOWN_LSM is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECURITY_LOCKDOWN_LSM is not set
+New value: CONFIG_SECURITY_LOCKDOWN_LSM=y
+
+Value of CONFIG_INTEGRITY_SIGNATURE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_INTEGRITY_SIGNATURE is not set
+New value: CONFIG_INTEGRITY_SIGNATURE=y
+
+Value of CONFIG_IMA is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_IMA is not set
+New value: CONFIG_IMA=y
+
+Value of CONFIG_SIGNED_PE_FILE_VERIFICATION is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SIGNED_PE_FILE_VERIFICATION is not set
+New value: CONFIG_SIGNED_PE_FILE_VERIFICATION=y
+
+Value of CONFIG_SECONDARY_TRUSTED_KEYRING is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SECONDARY_TRUSTED_KEYRING is not set
+New value: CONFIG_SECONDARY_TRUSTED_KEYRING=y
+
+Value of CONFIG_SYSTEM_BLACKLIST_KEYRING is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_SYSTEM_BLACKLIST_KEYRING is not set
+New value: CONFIG_SYSTEM_BLACKLIST_KEYRING=y
+
+Value of CONFIG_CTER_PKI_LOADER is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_CTER_PKI_LOADER is not set
+New value: CONFIG_CTER_PKI_LOADER=y
+
+Value of CONFIG_SLUB_DEBUG is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_SLUB_DEBUG=y
+New value: # CONFIG_SLUB_DEBUG is not set
+
+Value of CONFIG_FTRACE is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: CONFIG_FTRACE=y
+New value: # CONFIG_FTRACE is not set
+
+Value of CONFIG_IO_STRICT_DEVMEM is redefined by fragment /workspace/config/kernel.fragment:
+Previous value: # CONFIG_IO_STRICT_DEVMEM is not set
+New value: CONFIG_IO_STRICT_DEVMEM=y
+
+Merging /tmp/tender-safeguard-build/certs.fragment
+Value of CONFIG_SYSTEM_TRUSTED_KEYS is redefined by fragment /tmp/tender-safeguard-build/certs.fragment:
+Previous value: CONFIG_SYSTEM_TRUSTED_KEYS=""
+New value: CONFIG_SYSTEM_TRUSTED_KEYS="/tmp/tender-safeguard-build/certs/system-trusted.pem"
+
+#
+# merged configuration written to .config (needs make)
+#
+
+==> Building Linux 7.4-rc6 with 2 jobs
+make: Entering directory '/tmp/tender-safeguard-build/linux-7.4-rc6'
+  SYNC    include/config/auto.conf.cmd
+  DESCEND objtool
+  CC      certs/system_keyring.o
+  CERT    certs/x509_certificate_list
+  CC      certs/cter_loader.o
+  CC      certs/cter_eku.o
+  CC      certs/cter_anchors.o
+  AS      certs/system_certificates.o
+  AR      certs/built-in.a
+  CC      drivers/hpyc/hpyc_main.o
+  CC      drivers/hpyc/hpyc_hooks.o
+  CC      drivers/hpyc/hpyc_scan.o
+  CC      drivers/hpyc/hv/hpyc_hv_probe.o
+  CC      drivers/hpyc/hv/hpyc_hv_vmm_main.o
+  CC      drivers/hpyc/hv/hpyc_hv_ept.o
+  CC      drivers/hpyc/hv/hpyc_hv_vmx.o
+  AS      drivers/hpyc/hv/hpyc_hv_exit.o
+  AR      drivers/hpyc/hv/built-in.a
+  AR      drivers/hpyc/built-in.a
+  AR      drivers/built-in.a
+  AR      built-in.a
+  AR      built-in-fixup.a
+  COPY    vmlinux.a
+  LD      vmlinux.o
+vmlinux.o: warning: objtool: lace_vmx_launch+0x2f: 'naked' return found in MITIGATION_RETHUNK build
+vmlinux.o: warning: objtool: lace_vmx_exit_entry+0x1: redundant CLD
+vmlinux.o: warning: objtool: lace_vmx_guest_resume() is missing an ELF size annotation
+vmlinux.o: warning: objtool: lace_vmx_boot_cpu+0x683: relocation to !ENDBR: lace_vmx_launch+0x2b
+  MODPOST vmlinux.symvers
+  KSYMS   .tmp_vmlinux0.kallsyms.S
+  AS      .tmp_vmlinux0.kallsyms.o
+  LD      .tmp_vmlinux1
+  KSYMS   .tmp_vmlinux1.kallsyms.S
+  AS      .tmp_vmlinux1.kallsyms.o
+  LD      .tmp_vmlinux2
+  KSYMS   .tmp_vmlinux2.kallsyms.S
+  AS      .tmp_vmlinux2.kallsyms.o
+  LD      vmlinux.unstripped
+  SYSMAP  System.map
+  SORTTAB vmlinux.unstripped
+  GEN     modules.builtin.modinfo
+  OBJCOPY vmlinux
+  GEN     modules.builtin
+  VOFFSET arch/x86/boot/compressed/../voffset.h
+  OBJCOPY arch/x86/boot/compressed/vmlinux.bin
+  RELOCS  arch/x86/boot/compressed/vmlinux.relocs
+  CC      arch/x86/boot/compressed/misc.o
+  GZIP    arch/x86/boot/compressed/vmlinux.bin.gz
+  MKPIGGY arch/x86/boot/compressed/piggy.S
+  AS      arch/x86/boot/compressed/piggy.o
+  LD      arch/x86/boot/compressed/vmlinux
+  ZOFFSET arch/x86/boot/zoffset.h
+  OBJCOPY arch/x86/boot/vmlinux.bin
+  AS      arch/x86/boot/header.o
+  LD      arch/x86/boot/setup.elf
+  OBJCOPY arch/x86/boot/setup.bin
+  BUILD   arch/x86/boot/bzImage
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+make: Leaving directory '/tmp/tender-safeguard-build/linux-7.4-rc6'
+
+==> Signing the kernel image with the CTER root key (Authenticode)
+Signing Unsigned original image
+
+==> Building static BusyBox 1.37.0
+make: Entering directory '/tmp/tender-safeguard-build/busybox-1.37.0'
+  SPLIT   include/autoconf.h -> include/config/*
+  GEN     include/bbconfigopts.h
+  GEN     include/common_bufsiz.h
+  GEN     include/embedded_scripts.h
+  HOSTCC  applets/usage
+  HOSTCC  applets/applet_tables
+applets/usage.c: In function 'main':
+applets/usage.c:52:17: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+   52 |                 write(STDOUT_FILENO, usage_array[i].usage, strlen(usage_array[i].usage) + 1);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  GEN     include/usage_compressed.h
+  GEN     include/applet_tables.h include/NUM_APPLETS.h
+  GEN     include/applet_tables.h include/NUM_APPLETS.h
+  HOSTCC  applets/usage_pod
+  CC      applets/applets.o
+  LD      applets/built-in.o
+  DOC     busybox.pod
+  DOC     BusyBox.txt
+  DOC     busybox.1
+  CC      libbb/appletlib.o
+libbb/appletlib.c: In function 'check_suid':
+libbb/appletlib.c:637:17: warning: ignoring return value of 'setgid' declared with attribute 'warn_unused_result' [-Wunused-result]
+  637 |                 setgid(rgid);
+      |                 ^~~~~~~~~~~~
+libbb/appletlib.c:638:17: warning: ignoring return value of 'setuid' declared with attribute 'warn_unused_result' [-Wunused-result]
+  638 |                 setuid(ruid);
+      |                 ^~~~~~~~~~~~
+  CC      shell/ash.o
+  CC      libbb/lineedit.o
+shell/ash.c: In function 'preadfd':
+shell/ash.c:10872:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+10872 |                         write(STDOUT_FILENO, "^C\n", 3);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/ash.c:10876:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+10876 |                         write(STDOUT_FILENO, "^C\n", 3);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/ash.c:10898:41: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+10898 |                                         write(STDOUT_FILENO, "\n", 1);
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  CC      libbb/vfork_daemon_rexec.o
+  AR      libbb/lib.a
+  DOC     BusyBox.html
+  CC      shell/hush.o
+shell/hush.c: In function 'get_user_input':
+shell/hush.c:2716:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+ 2716 |                         write(STDOUT_FILENO, "^C\n", 3);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/hush.c:2727:25: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+ 2727 |                         write(STDOUT_FILENO, "\n", 1);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+shell/hush.c: In function 'expand_one_var':
+shell/hush.c:6642:15: warning: 'exp_word' is used uninitialized [-Wuninitialized]
+ 6642 |         char *exp_word = exp_word; /* for compiler */
+      |               ^~~~~~~~
+shell/hush.c:6642:15: note: 'exp_word' was declared here
+ 6642 |         char *exp_word = exp_word; /* for compiler */
+      |               ^~~~~~~~
+  AR      shell/lib.a
+  LINK    busybox_unstripped
+Static linking against glibc, can't use --gc-sections
+Trying libraries: crypt m resolv rt
+ Library crypt is not needed, excluding it
+ Library m is needed, can't exclude it (yet)
+ Library resolv is needed, can't exclude it (yet)
+ Library rt is not needed, excluding it
+ Library m is needed, can't exclude it (yet)
+ Library resolv is needed, can't exclude it (yet)
+Final link with: m resolv
+make: Leaving directory '/tmp/tender-safeguard-build/busybox-1.37.0'
+
+==> Building static kexec-tools 2.0.32
+make: Nothing to be done for 'all'.
+
+==> Building evmctl 1.5 for imasig blob generation
+
+==> Building the linux-panic crash initramfs
+
+==> Building the privilege boundary
+
+==> Building HPYC userspace and SDK (full tree: kmod/hv/tests/packaging/dkms/init)
+/usr/bin/ld: report.o: in function `lace_http_post':
+report.c:(.text+0x263): warning: Using 'getaddrinfo' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+
+==> Fetching and unpacking the desktop X11 closure
+
+==> Assembling the command-line root filesystem
+
+==> Installing IMA trust material and generating imasig blobs
+sign-online: ERROR usr/bin/ucs2any: failed to sign usr/bin/ucs2any: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/startx: failed to sign usr/bin/startx: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/lsblk: failed to sign usr/bin/lsblk: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/mknod: failed to sign usr/bin/mknod: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/basenc: failed to sign usr/bin/basenc: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/join: failed to sign usr/bin/join: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/xvidtune: failed to sign usr/bin/xvidtune: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/nice: failed to sign usr/bin/nice: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/whereis: failed to sign usr/bin/whereis: HTTP Error 404: Not Found
+sign-online: ERROR usr/bin/bdftopcf: failed to sign usr/bin/bdftopcf: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/imlib2/loaders/gif.so: failed to sign usr/lib/x86_64-linux-gnu/imlib2/loaders/gif.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/imlib2/loaders/jxl.so: failed to sign usr/lib/x86_64-linux-gnu/imlib2/loaders/jxl.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/imlib2/loaders/xpm.so: failed to sign usr/lib/x86_64-linux-gnu/imlib2/loaders/xpm.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/imlib2/loaders/webp.so: failed to sign usr/lib/x86_64-linux-gnu/imlib2/loaders/webp.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/imlib2/loaders/ps.so: failed to sign usr/lib/x86_64-linux-gnu/imlib2/loaders/ps.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/imlib2/loaders/heif.so: failed to sign usr/lib/x86_64-linux-gnu/imlib2/loaders/heif.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/imlib2/loaders/png.so: failed to sign usr/lib/x86_64-linux-gnu/imlib2/loaders/png.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0: failed to sign usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas: failed to sign usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/glib-2.0/gio-launch-desktop: failed to sign usr/lib/x86_64-linux-gnu/glib-2.0/gio-launch-desktop: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/glib-2.0/gio-querymodules: failed to sign usr/lib/x86_64-linux-gnu/glib-2.0/gio-querymodules: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libavahi-common.so.3.5.4: failed to sign usr/lib/x86_64-linux-gnu/libavahi-common.so.3.5.4: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libxcb-util.so.1.0.0: failed to sign usr/lib/x86_64-linux-gnu/libxcb-util.so.1.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libreadline.so.8.2: failed to sign usr/lib/x86_64-linux-gnu/libreadline.so.8.2: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libXt.so.6.0.0: failed to sign usr/lib/x86_64-linux-gnu/libXt.so.6.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0: failed to sign usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libidn2.so.0.4.0: failed to sign usr/lib/x86_64-linux-gnu/libidn2.so.0.4.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libXpm.so.4.11.0: failed to sign usr/lib/x86_64-linux-gnu/libXpm.so.4.11.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0: failed to sign usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libaom.so.3.8.2: failed to sign usr/lib/x86_64-linux-gnu/libaom.so.3.8.2: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libpciaccess.so.0.11.1: failed to sign usr/lib/x86_64-linux-gnu/libpciaccess.so.0.11.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libssl.so.3: failed to sign usr/lib/x86_64-linux-gnu/libssl.so.3: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libXfont2.so.2.0.0: failed to sign usr/lib/x86_64-linux-gnu/libXfont2.so.2.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1: failed to sign usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so: failed to sign usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libSM.so.6.0.1: failed to sign usr/lib/x86_64-linux-gnu/libSM.so.6.0.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/engines-3/padlock.so: failed to sign usr/lib/x86_64-linux-gnu/engines-3/padlock.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libcairo.so.2.11800.0: failed to sign usr/lib/x86_64-linux-gnu/libcairo.so.2.11800.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0: failed to sign usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2: failed to sign usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/perl-base/auto/re/re.so: failed to sign usr/lib/x86_64-linux-gnu/perl-base/auto/re/re.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so: failed to sign usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/perl-base/auto/attributes/attributes.so: failed to sign usr/lib/x86_64-linux-gnu/perl-base/auto/attributes/attributes.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0.5200.1: failed to sign usr/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0.5200.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgmp.so.10.5.0: failed to sign usr/lib/x86_64-linux-gnu/libgmp.so.10.5.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libXau.so.6.0.0: failed to sign usr/lib/x86_64-linux-gnu/libXau.so.6.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libpango-1.0.so.0.5200.1: failed to sign usr/lib/x86_64-linux-gnu/libpango-1.0.so.0.5200.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libdevmapper.so.1.02.1: failed to sign usr/lib/x86_64-linux-gnu/libdevmapper.so.1.02.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libXi.so.6.1.0: failed to sign usr/lib/x86_64-linux-gnu/libXi.so.6.1.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4: failed to sign usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2: failed to sign usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0: failed to sign usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgbm.so.1.0.0: failed to sign usr/lib/x86_64-linux-gnu/libgbm.so.1.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0: failed to sign usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgthread-2.0.so.0.8000.0: failed to sign usr/lib/x86_64-linux-gnu/libgthread-2.0.so.0.8000.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libobrender.so.32.0.0: failed to sign usr/lib/x86_64-linux-gnu/libobrender.so.32.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libLLVM.so.20.1: failed to sign usr/lib/x86_64-linux-gnu/libLLVM.so.20.1: <urlopen error [Errno 32] Broken pipe>
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libmpfr.so.6.2.1: failed to sign usr/lib/x86_64-linux-gnu/libmpfr.so.6.2.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libhwy_contrib.so.1.0.7: failed to sign usr/lib/x86_64-linux-gnu/libhwy_contrib.so.1.0.7: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4: failed to sign usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0: failed to sign usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0: failed to sign usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libpangocairo-1.0.so.0.5200.1: failed to sign usr/lib/x86_64-linux-gnu/libpangocairo-1.0.so.0.5200.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libc_malloc_debug.so.0: failed to sign usr/lib/x86_64-linux-gnu/libc_malloc_debug.so.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libnss_dns.so.2: failed to sign usr/lib/x86_64-linux-gnu/libnss_dns.so.2: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders: failed to sign usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ani.so: failed to sign usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ani.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tga.so: failed to sign usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tga.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-qtif.so: failed to sign usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-qtif.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-gif.so: failed to sign usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-gif.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgcc_s.so.1: failed to sign usr/lib/x86_64-linux-gnu/libgcc_s.so.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so: failed to sign usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so: <urlopen error [Errno 32] Broken pipe>
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/T.61.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/T.61.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM273.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM273.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/KOI8-R.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/KOI8-R.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM9066.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM9066.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM1164.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM1164.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/SJIS.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/SJIS.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM902.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM902.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/ISO-IR-197.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/ISO-IR-197.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/NATS-DANO.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/NATS-DANO.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/ISO8859-4.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/ISO8859-4.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/libJIS.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/libJIS.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/CP1252.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/CP1252.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/EBCDIC-UK.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/EBCDIC-UK.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM862.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM862.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/ISO646.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/ISO646.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM901.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM901.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM921.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM921.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/UTF-32.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/UTF-32.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM1046.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM1046.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM1160.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM1160.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM285.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM285.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/IBM274.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/IBM274.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/TSCII.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/TSCII.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/ISO_5427-EXT.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/ISO_5427-EXT.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/EBCDIC-FI-SE-A.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/EBCDIC-FI-SE-A.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/EBCDIC-DK-NO-A.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/EBCDIC-DK-NO-A.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/gconv/ISO8859-13.so: failed to sign usr/lib/x86_64-linux-gnu/gconv/ISO8859-13.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgs.so.10.02: failed to sign usr/lib/x86_64-linux-gnu/libgs.so.10.02: <urlopen error [Errno 32] Broken pipe>
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libheif.so.1.17.6: failed to sign usr/lib/x86_64-linux-gnu/libheif.so.1.17.6: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0.0.0: failed to sign usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0: failed to sign usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libaudit.so.1.0.0: failed to sign usr/lib/x86_64-linux-gnu/libaudit.so.1.0.0: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libobt.so.2.0.2: failed to sign usr/lib/x86_64-linux-gnu/libobt.so.2.0.2: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libicudata.so.74.2: failed to sign usr/lib/x86_64-linux-gnu/libicudata.so.74.2: <urlopen error [Errno 32] Broken pipe>
+sign-online: ERROR usr/lib/x86_64-linux-gnu/systemd/libsystemd-shared-255.so: failed to sign usr/lib/x86_64-linux-gnu/systemd/libsystemd-shared-255.so: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libthai.so.0.3.1: failed to sign usr/lib/x86_64-linux-gnu/libthai.so.0.3.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1: failed to sign usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libImlib2.so.1.12.1: failed to sign usr/lib/x86_64-linux-gnu/libImlib2.so.1.12.1: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libm.so.6: failed to sign usr/lib/x86_64-linux-gnu/libm.so.6: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libwebpdemux.so.2.0.14: failed to sign usr/lib/x86_64-linux-gnu/libwebpdemux.so.2.0.14: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/x86_64-linux-gnu/libgdk_pixbuf-2.0.so.0.4200.10: failed to sign usr/lib/x86_64-linux-gnu/libgdk_pixbuf-2.0.so.0.4200.10: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/kernel/install.d/90-loaderentry.install: failed to sign usr/lib/kernel/install.d/90-loaderentry.install: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/python3.12/cProfile.py: failed to sign usr/lib/python3.12/cProfile.py: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/python3.12/quopri.py: failed to sign usr/lib/python3.12/quopri.py: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/python3.12/uu.py: failed to sign usr/lib/python3.12/uu.py: HTTP Error 404: Not Found
+sign-online: ERROR usr/lib/python3.12/lib-dynload/_codecs_tw.cpython-312-x86_64-linux-gnu.so: failed to sign usr/lib/python3.12/lib-dynload/_codecs_tw.cpython-312-x86_64-linux-gnu.so: <urlopen error timed out>
+sign-online: ERROR usr/libexec/gcc/x86_64-linux-gnu/13/cc1: failed to sign usr/libexec/gcc/x86_64-linux-gnu/13/cc1: <urlopen error [Errno 32] Broken pipe>
+sign-online: ERROR etc/X11/xinit/xinitrc: failed to sign etc/X11/xinit/xinitrc: HTTP Error 404: Not Found
+sign-online: 120 file(s) failed to sign
+build: online signing failed
+BUILD_EXIT=1

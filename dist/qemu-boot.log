@@ -1,0 +1,1516 @@
+[    0.000000] Linux version 7.4.0-rc6-tender-safeguard (builder@tender-safeguard) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Sun Dec  6 22:33:56 UTC 2026
+[    0.000000] Command line: console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdffff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffe0000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 3.0.0 present.
+[    0.000000] DMI: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 2799.968 MHz processor
+[    0.006177] last_pfn = 0x7ffe0 max_arch_pfn = 0x400000000
+[    0.006694] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.006824] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.017739] found SMP MP-table at [mem 0x000f5480-0x000f548f]
+[    0.021549] RAMDISK: [mem 0x742d6000-0x7ffdffff]
+[    0.021916] ACPI: Early table checksum verification disabled
+[    0.022229] ACPI: RSDP 0x00000000000F5290 000014 (v00 BOCHS )
+[    0.022474] ACPI: RSDT 0x000000007FFE1CAD 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.023066] ACPI: FACP 0x000000007FFE1B59 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.023621] ACPI: DSDT 0x000000007FFE0040 001B19 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.023683] ACPI: FACS 0x000000007FFE0000 000040
+[    0.023721] ACPI: APIC 0x000000007FFE1BCD 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.023734] ACPI: HPET 0x000000007FFE1C4D 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.023748] ACPI: WAET 0x000000007FFE1C85 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.023831] ACPI: Reserving FACP table memory at [mem 0x7ffe1b59-0x7ffe1bcc]
+[    0.023853] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe1b58]
+[    0.023860] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.023864] ACPI: Reserving APIC table memory at [mem 0x7ffe1bcd-0x7ffe1c4c]
+[    0.023867] ACPI: Reserving HPET table memory at [mem 0x7ffe1c4d-0x7ffe1c84]
+[    0.023870] ACPI: Reserving WAET table memory at [mem 0x7ffe1c85-0x7ffe1cac]
+[    0.025554] No NUMA configuration found
+[    0.025574] Faking a node at [mem 0x0000000000000000-0x000000007ffdffff]
+[    0.026066] NODE_DATA(0) allocated [mem 0x742d2780-0x742d5fff]
+[    0.026780] crashkernel reserved: 0x0000000054000000 - 0x0000000074000000 (512 MB)
+[    0.027083] ACPI: PM-Timer IO Port: 0x608
+[    0.027456] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.027766] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.027862] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.028061] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.028100] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.028167] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.028173] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.028346] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.028379] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.028679] CPU topo: Max. logical packages:   1
+[    0.028726] CPU topo: Max. logical nodes:      1
+[    0.028733] CPU topo: Num. nodes per package:  1
+[    0.028773] CPU topo: Max. logical dies:       1
+[    0.028779] CPU topo: Max. dies per package:   1
+[    0.028816] CPU topo: Max. threads per core:   1
+[    0.028923] CPU topo: Num. cores per package:     2
+[    0.028935] CPU topo: Num. threads per package:   2
+[    0.028941] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.029642] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.029671] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.029767] [gap 0x80000000-0xfffbffff] available for PCI devices
+[    0.029805] Booting paravirtualized kernel on bare hardware
+[    0.030038] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.038888] Zone ranges:
+[    0.038913]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.038975]   DMA32    [mem 0x0000000001000000-0x000000007ffdffff]
+[    0.038982]   Normal   empty
+[    0.038998] Movable zone start for each node
+[    0.039018] Early memory node ranges
+[    0.039043]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.039047]   node   0: [mem 0x0000000000100000-0x000000007ffdffff]
+[    0.039124] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffdffff]
+[    0.041191] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.041599] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.078636] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.079438] setup_percpu: NR_CPUS:64 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.081354] percpu: Embedded 43 pages/cpu s145944 r0 d30184 u1048576
+[    0.083321] Kernel command line: console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce
+[    0.084483] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.085888] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.086636] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.090418] Fallback order for Node 0: 0 
+[    0.091009] Built 1 zonelists, mobility grouping on.  Total pages: 524158
+[    0.091033] Policy zone: DMA32
+[    0.091284] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.112037] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.116831] Dynamic Preempt: full
+[    0.119654] rcu: Preemptible hierarchical RCU implementation.
+[    0.119666] rcu: 	RCU event tracing is enabled.
+[    0.119686] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=2.
+[    0.119810] 	Trampoline variant of Tasks RCU enabled.
+[    0.119882] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.119904] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.121225] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.121590] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.129927] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.130719] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.135830] Console: colour VGA+ 80x25
+[    0.136210] printk: legacy console [tty0] enabled
+[    0.143500] printk: console [ttyS0] enabled
+[    0.152389] ACPI: Core revision 20260408
+[    0.157439] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.161797] APIC: Switch to symmetric I/O mode setup
+[    0.165911] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.171852] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x285c22a8acf, max_idle_ns: 440795263188 ns
+[    0.172386] Calibrating delay loop (skipped), value calculated using timer frequency.. 5599.93 BogoMIPS (lpj=2799968)
+[    0.175795] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.175971] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.176323] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.176879] Spectre V2 : Mitigation: Retpolines
+[    0.177100] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.177436] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.178187] x86/fpu: x87 FPU will use FXSAVE
+[    0.274114] pid_max: default: 32768 minimum: 301
+[    0.282939] Yama: becoming mindful.
+[    0.283300] SELinux:  Initializing.
+[    0.287740] VFS: Disk quotas dquot_6.6.0
+[    0.287948] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.288902] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.289259] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.297744] VFS: Finished mounting rootfs on nullfs
+[    0.423958] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.434882] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.436620] signal: max sigframe size: 1440
+[    0.438292] rcu: Hierarchical SRCU implementation.
+[    0.438478] rcu: 	Max phase no-delay instances is 400.
+[    0.439796] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.444998] smp: Bringing up secondary CPUs ...
+[    0.451944] smpboot: x86: Booting SMP configuration:
+[    0.452106] .... node  #0, CPUs:      #1
+[    0.520711] smp: Brought up 1 node, 2 CPUs
+[    0.521034] smpboot: Total of 2 processors activated (11200.53 BogoMIPS)
+[    0.531203] Memory: 1303208K/2096632K available (18141K kernel code, 1658K rwdata, 6004K rodata, 2860K init, 792K bss, 790172K reserved, 0K cma-reserved)
+[    0.539321] devtmpfs: initialized
+[    0.549397] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.550458] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.553940] PM: RTC time: 12:03:26, date: 2026-12-19
+[    0.559090] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.561975] audit: initializing netlink subsys (disabled)
+[    0.564612] audit: type=2000 audit(1797681806.403:1): state=initialized audit_enabled=0 res=1
+[    0.569142] thermal_sys: Registered thermal governor 'step_wise'
+[    0.569513] cpuidle: using governor menu
+[    0.573364] PCI: Using configuration type 1 for base access
+[    0.573825] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    0.573958] mtrr: your CPUs had inconsistent variable MTRR settings
+[    0.574070] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    0.574209] mtrr: probably your BIOS does not setup all CPUs.
+[    0.574317] mtrr: corrected configuration.
+[    0.575905] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.579677] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.579775] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.587538] ACPI: Added _OSI(Module Device)
+[    0.587631] ACPI: Added _OSI(Processor Device)
+[    0.587677] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.604047] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.618325] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    0.622620] ACPI: Interpreter enabled
+[    0.624326] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.624431] ACPI: Using IOAPIC for interrupt routing
+[    0.624833] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.624936] PCI: Using E820 reservations for host bridge windows
+[    0.626440] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.661290] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.662330] acpi PNP0A03:00: fail to add MMCONFIG information, can't access extended configuration space under this bridge
+[    0.665755] PCI host bridge to bus 0000:00
+[    0.666384] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.666588] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.666642] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.666740] pci_bus 0000:00: root bus resource [mem 0x80000000-0xfebfffff window]
+[    0.666805] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.666983] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.668202] acpi PNP0A03:00: OS native features: SHPCHotplug- PCIeHotplug- PME- AER- DPC- LTR-
+[    0.669488] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.673887] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.675702] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.676449] pci 0000:00:01.1: BAR 4 [io  0xc040-0xc04f]
+[    0.676600] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.676671] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.676747] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.676806] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.677839] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.678365] pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    0.678651] pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    0.679172] pci 0000:00:02.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    0.680229] pci 0000:00:02.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    0.680449] pci 0000:00:02.0: BAR 2 [mem 0xfebb0000-0xfebb0fff]
+[    0.680531] pci 0000:00:02.0: ROM [mem 0xfeba0000-0xfebaffff pref]
+[    0.680842] pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.681907] pci 0000:00:03.0: [8086:100e] type 00 class 0x020000 conventional PCI endpoint
+[    0.682547] pci 0000:00:03.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    0.682842] pci 0000:00:03.0: BAR 1 [io  0xc000-0xc03f]
+[    0.683217] pci 0000:00:03.0: ROM [mem 0xfeb00000-0xfeb7ffff pref]
+[    0.694735] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.696973] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.697159] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.699029] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.699623] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.704476] iommu: Default domain type: Translated
+[    0.704476] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.706187] SCSI subsystem initialized
+[    0.710214] ACPI: bus type USB registered
+[    0.710747] usbcore: registered new interface driver usbfs
+[    0.711427] usbcore: registered new interface driver hub
+[    0.711740] usbcore: registered new device driver usb
+[    0.712564] pps_core: LinuxPPS API ver. 1 registered
+[    0.712642] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.713459] PTP clock support registered
+[    0.718427] Advanced Linux Sound Architecture Driver Initialized.
+[    0.730947] NetLabel: Initializing
+[    0.731073] NetLabel:  domain hash size = 128
+[    0.731218] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.733892] NetLabel:  unlabeled traffic allowed by default
+[    0.739513] PCI: Using ACPI for IRQ routing
+[    0.740502] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    0.740849] e820: register RAM buffer resource [mem 0x7ffe0000-0x7fffffff]
+[    0.743925] pci 0000:00:02.0: vgaarb: setting as boot VGA device
+[    0.744187] pci 0000:00:02.0: vgaarb: bridge control possible
+[    0.744187] pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    0.745261] vgaarb: loaded
+[    0.747998] hpet: 3 channels of 0 reserved for per-cpu timers
+[    0.748535] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    0.749219] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    0.756747] clocksource: Switched to clocksource tsc-early
+[    0.815584] pnp: PnP ACPI init
+[    0.823458] pnp: PnP ACPI: found 5 devices
+[    0.829666] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.831422] NET: Registered PF_INET protocol family
+[    0.836342] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.848921] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.849595] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.849809] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.850698] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    0.851626] TCP: Hash tables configured (established 16384 bind 16384)
+[    0.852825] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.854785] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.867209] RPC: Registered named UNIX socket transport module.
+[    0.867411] RPC: Registered udp transport module.
+[    0.867500] RPC: Registered tcp transport module.
+[    0.867573] RPC: Registered tcp-with-tls transport module.
+[    0.867653] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.879264] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.879437] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.879530] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.879624] pci_bus 0000:00: resource 7 [mem 0x80000000-0xfebfffff window]
+[    0.879714] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.881437] pci 0000:00:01.0: PIIX3: Enabling Passive Release
+[    0.881670] pci 0000:00:00.0: Limiting direct PCI/PCI transfers
+[    0.881927] PCI: CLS 0 bytes, default 64
+[    0.882913] NET: Registered PF_INET6 protocol family
+[    0.902773] Segment Routing with IPv6
+[    0.903367] In-situ OAM (IOAM) with IPv6
+[    0.922500] Unpacking initramfs...
+[    0.927706] Initialise system trusted keyrings
+[    0.947496] CTER-PKI: embedded anchors verified (root + kernel-module-sign)
+[    0.947778] Key type blacklist registered
+[    0.951463] workingset: timestamp_bits=56 (anon: 51) max_order=19 bucket_order=0 (anon: 0)
+[    0.961669] Key type nfs_keyring registered
+[    0.966539] NFS: Registering the id_resolver key type
+[    0.966811] Key type id_resolver registered
+[    0.966910] Key type id_legacy registered
+[    0.968566] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.968795] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    1.015403] integrity: Platform Keyring initialized
+[    1.019619] Key type asymmetric registered
+[    1.019804] Asymmetric key parser 'x509' registered
+[    1.021634] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 250)
+[    1.023755] io scheduler mq-deadline registered
+[    1.023940] io scheduler kyber registered
+[    1.035887] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    1.039971] ACPI: button: Power Button [PWRF]
+[    1.058141] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.072691] 00:04: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.111172] Non-volatile memory driver v1.3
+[    1.119418] ACPI: bus type drm_connector registered
+[    1.124264] bochs-drm 0000:00:02.0: vgaarb: deactivate vga console
+[    1.129454] Console: switching to colour dummy device 80x25
+[    1.142334] [drm] Found bochs VGA, ID 0xb0c5.
+[    1.142426] [drm] Framebuffer size 16384 kB @ 0xfd000000, mmio @ 0xfebb0000.
+[    1.160882] [drm] Initialized bochs-drm 1.0.0 for 0000:00:02.0 on minor 0
+[    1.204898] fbcon: bochs-drmdrmfb (fb0) is primary device
+[    1.238694] Console: switching to colour frame buffer device 160x50
+[    1.296108] bochs-drm 0000:00:02.0: [drm] fb0: bochs-drmdrmfb frame buffer device
+[    1.355741] loop: module loaded
+[    1.375321] scsi host0: ata_piix
+[    1.378699] scsi host1: ata_piix
+[    1.379362] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc040 irq 14 lpm-pol 0
+[    1.379495] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc048 irq 15 lpm-pol 0
+[    1.385446] e100: Intel(R) PRO/100 Network Driver
+[    1.385558] e100: Copyright(c) 1999-2006 Intel Corporation
+[    1.387878] e1000: Intel(R) PRO/1000 Network Driver
+[    1.387973] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    1.546159] ata2: found unknown device (class 0)
+[    1.559085] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    1.583664] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    1.614991] sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    1.629296] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    1.641944] ACPI: \_SB_.LNKC: Enabled at IRQ 11
+[    1.649030] sr 1:0:0:0: Attached scsi generic sg0 type 5
+[    1.921808] tsc: Refined TSC clocksource calibration: 2799.972 MHz
+[    1.922378] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x285c263cf20, max_idle_ns: 440795281060 ns
+[    1.925341] clocksource: Switched to clocksource tsc
+[    1.945838] e1000 0000:00:03.0 eth0: (PCI:33MHz:32-bit) 52:54:00:12:34:56
+[    1.946532] e1000 0000:00:03.0 eth0: Intel(R) PRO/1000 Network Connection
+[    1.947859] e1000e: Intel(R) PRO/1000 Network Driver
+[    1.947957] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    1.950870] sky2: driver version 1.30
+[    1.955179] usbcore: registered new interface driver usblp
+[    1.958684] usbcore: registered new interface driver usb-storage
+[    1.962894] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.969931] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.972725] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.979858] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    1.982068] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    1.995112] rtc_cmos PNP0B00:00: registered as rtc0
+[    2.001732] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    2.005184] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    2.008017] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    2.012351] hid: raw HID events driver (C) Jiri Kosina
+[    2.016790] usbcore: registered new interface driver usbhid
+[    2.019715] usbhid: USB HID core driver
+[    2.053523] hpyc: loaded, proto v1, mode=enforce
+[    2.056095] hpyc_hv_probe: loaded, see /proc/hpyc_hv
+[    2.058490] hpyc_hv_vmm: cpu0 不具备 VT-x/EPT 条件
+[    2.060093] hpyc_hv_vmm: 启动接管失败 -95（非 VMX 硬件或资源不足），继续普通启动
+[    2.061852] hpyc_hv_vmm: loaded (allow_takeover=1), see /proc/hpyc_hv_vmm
+[    2.076694] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[    2.076694] Please contact the netfilter-devel mailing list if you still need this.
+[    2.082678] Initializing XFRM netlink socket
+[    2.085341] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    2.090325] NET: Registered PF_PACKET protocol family
+[    2.096780] Key type dns_resolver registered
+[    2.102108] IPI shorthand broadcast: enabled
+[    2.142473] sched_clock: Marking stable (2111046758, 30562226)->(2174690439, -33081455)
+[    2.147836] registered taskstats version 1
+[    2.149678] Loading compiled-in X.509 certificates
+[    2.168313] cryptomgr_probe (65) used greatest stack depth: 15264 bytes left
+[    2.169968] Loaded X.509 cert 'CTER: 6d64ea924f5334e1'
+[    2.171354] Loaded X.509 cert 'CTER Code: CTER_Kernel_Module_Signing: 208b676581bef12c'
+[    2.171903] Loaded X.509 cert 'CTER: 17b01fa826166a9e'
+[    2.174558] Loaded X.509 cert 'CTER Code: CTER_Userspace_Program_Signing: 08cf7d8641f4e98f'
+[    2.194477] zswap: loaded using pool lz4
+[    2.197702] Demotion targets for Node 0: null
+[    2.201153] ima: No TPM chip found, activating TPM-bypass!
+[    2.202925] Loading compiled-in module X.509 certificates
+[    2.204720] ima: Allocated hash algorithm: sha1
+[    2.210339] ima: No architecture policies found
+[    2.217069] PM:   Magic number: 6:251:77
+[    2.221351] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    2.224090] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    2.226555] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    2.230249] ALSA device list:
+[    2.231875]   No soundcards found.
+[    2.420464] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    4.707520] clocksource: Watchdog remote CPU 1 read timed out
+[    9.327743] Freeing initrd memory: 193576K
+[    9.330084] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    9.331494] cfg80211: failed to load regulatory.db
+[    9.340144] integrity: Loading X.509 certificate: /etc/keys/x509_ima.der
+[    9.343665] integrity: Loaded X.509 cert 'CTER Code: CTER_Userspace_Program_Signing: 94dd3f1de6137f9e7ebf8a9bb7822d93c90893ce'
+[    9.419566] Freeing unused kernel image (initmem) memory: 2860K
+[    9.421568] Write protecting the kernel read-only data: 24576k
+[    9.424197] Freeing unused kernel image (text/rodata gap) memory: 288K
+[    9.427266] Freeing unused kernel image (rodata/data gap) memory: 140K
+[    9.549842] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    9.551407] Run /init as init process
+[    9.684903] mount (69) used greatest stack depth: 13048 bytes left
+xset: applied 521-byte security.ima to /init
+xset: applied 521-byte security.ima to /usr/share/python3/runtime.d/public_modules.rtinstall
+xset: applied 521-byte security.ima to /usr/share/python3/runtime.d/public_modules.rtremove
+xset: applied 521-byte security.ima to /usr/share/python3/py3versions.py
+xset: applied 521-byte security.ima to /usr/share/debconf/fix_db.pl
+xset: applied 521-byte security.ima to /usr/share/debconf/frontend
+xset: applied 521-byte security.ima to /usr/share/bug/dpkg
+xset: applied 521-byte security.ima to /usr/share/bug/libcryptsetup12
+xset: applied 521-byte security.ima to /usr/share/bug/xserver-xorg-core/script
+xset: applied 521-byte security.ima to /usr/share/bug/libgbm1/script
+xset: applied 521-byte security.ima to /usr/share/bug/libgl1-mesa-dri/script
+xset: applied 521-byte security.ima to /usr/share/bug/mesa-libgallium/script
+xset: applied 521-byte security.ima to /usr/share/bug/libglx-mesa0/script
+xset: applied 521-byte security.ima to /usr/share/bug/libegl-mesa0/script
+xset: applied 521-byte security.ima to /usr/share/bug/systemd/script
+xset: applied 521-byte security.ima to /usr/share/bug/udev/script
+xset: applied 521-byte security.ima to /usr/share/console-setup/kbdnames-maker
+xset: applied 521-byte security.ima to /usr/share/sensible-utils/bin/gettext
+xset: applied 521-byte security.ima to /usr/share/sensible-utils/bin/realpath
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/testsuite
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_13
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_14
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_16
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_06
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_05
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_07
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_10
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_04
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_15
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_03
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_17
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_18
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_12
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_19
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_11
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_08
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_02
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_09
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_01
+xset: applied 521-byte security.ima to /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_20
+xset: applied 521-byte security.ima to /usr/share/initramfs-tools/hooks/console_setup
+xset: applied 521-byte security.ima to /usr/share/initramfs-tools/hooks/udev
+xset: applied 521-byte security.ima to /usr/share/initramfs-tools/scripts/panic/console_setup
+xset: applied 521-byte security.ima to /usr/share/initramfs-tools/scripts/init-top/console_setup
+xset: applied 521-byte security.ima to /usr/share/initramfs-tools/scripts/init-top/udev
+xset: applied 521-byte security.ima to /usr/share/initramfs-tools/scripts/init-bottom/udev
+xset: applied 521-byte security.ima to /usr/share/ucf/ucf_helper_functions.sh
+xset: applied 521-byte security.ima to /usr/share/gdb/auto-load/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33-gdb.py
+xset: applied 521-byte security.ima to /usr/share/gdb/auto-load/usr/lib/x86_64-linux-gnu/libisl.so.23.3.0-gdb.py
+xset: applied 521-byte security.ima to /usr/share/libgcrypt20/clean-up-unmanaged-libraries
+xset: applied 521-byte security.ima to /usr/src/hpyc/src/hpycd
+xset: applied 521-byte security.ima to /usr/src/hpyc/sdk/example_client
+xset: applied 521-byte security.ima to /usr/src/hpyc/cli/hpycctl
+xset: applied 521-byte security.ima to /usr/sbin/dpkg-preconfigure
+xset: applied 521-byte security.ima to /usr/sbin/swapoff
+xset: applied 521-byte security.ima to /usr/sbin/fstab-decode
+xset: applied 521-byte security.ima to /usr/sbin/pivot_root
+xset: applied 521-byte security.ima to /usr/sbin/runuser
+xset: applied 521-byte security.ima to /usr/sbin/hpycd
+xset: applied 521-byte security.ima to /usr/sbin/blkzone
+xset: applied 521-byte security.ima to /usr/sbin/chcpu
+xset: applied 521-byte security.ima to /usr/sbin/update-fonts-alias
+xset: applied 521-byte security.ima to /usr/sbin/blockdev
+xset: applied 521-byte security.ima to /usr/sbin/fsck
+xset: applied 521-byte security.ima to /usr/sbin/ctrlaltdel
+xset: applied 521-byte security.ima to /usr/sbin/swapon
+xset: applied 521-byte security.ima to /usr/sbin/update-fonts-scale
+xset: applied 521-byte security.ima to /usr/sbin/chmem
+xset: applied 521-byte security.ima to /usr/sbin/fsck.cramfs
+xset: applied 521-byte security.ima to /usr/sbin/agetty
+xset: applied 521-byte security.ima to /usr/sbin/start-stop-daemon
+xset: applied 521-byte security.ima to /usr/sbin/fstrim
+xset: applied 521-byte security.ima to /usr/sbin/ldattach
+xset: applied 521-byte security.ima to /usr/sbin/tarcat
+xset: applied 521-byte security.ima to /usr/sbin/update-fonts-dir
+xset: applied 521-byte security.ima to /usr/sbin/zramctl
+xset: applied 521-byte security.ima to /usr/sbin/fsck.minix
+xset: applied 521-byte security.ima to /usr/sbin/blkid
+xset: applied 521-byte security.ima to /usr/sbin/blkdiscard
+xset: applied 521-byte security.ima to /usr/sbin/isosize
+xset: applied 521-byte security.ima to /usr/sbin/mkfs
+xset: applied 521-byte security.ima to /usr/sbin/findfs
+xset: applied 521-byte security.ima to /usr/sbin/mkfs.minix
+xset: applied 521-byte security.ima to /usr/sbin/switch_root
+xset: applied 521-byte security.ima to /usr/sbin/sulogin
+xset: applied 521-byte security.ima to /usr/sbin/dpkg-reconfigure
+xset: applied 521-byte security.ima to /usr/sbin/mkfs.cramfs
+xset: applied 521-byte security.ima to /usr/sbin/swaplabel
+xset: applied 521-byte security.ima to /usr/sbin/losetup
+xset: applied 521-byte security.ima to /usr/sbin/rmt-tar
+xset: applied 521-byte security.ima to /usr/sbin/mkfs.bfs
+xset: applied 521-byte security.ima to /usr/sbin/wipefs
+xset: applied 521-byte security.ima to /usr/sbin/mkswap
+xset: applied 521-byte security.ima to /usr/bin/rm
+xset: applied 521-byte security.ima to /usr/bin/cat
+xset: applied 521-byte security.ima to /usr/bin/fc-list
+xset: applied 521-byte security.ima to /usr/bin/setxkbmap
+xset: applied 521-byte security.ima to /usr/bin/xkbcomp
+xset: applied 521-byte security.ima to /usr/bin/py3compile
+xset: applied 521-byte security.ima to /usr/bin/fc-query
+xset: applied 521-byte security.ima to /usr/bin/systemd-hwdb
+xset: applied 521-byte security.ima to /usr/bin/date
+xset: applied 521-byte security.ima to /usr/bin/link
+xset: applied 521-byte security.ima to /usr/bin/chown
+xset: applied 521-byte security.ima to /usr/bin/systemd-inhibit
+xset: applied 521-byte security.ima to /usr/bin/base64
+xset: applied 521-byte security.ima to /usr/bin/xset
+xset: applied 521-byte security.ima to /usr/bin/systemd-tty-ask-password-agent
+xset: applied 521-byte security.ima to /usr/bin/systemd-stdio-bridge
+xset: applied 521-byte security.ima to /usr/bin/ipcmk
+xset: applied 521-byte security.ima to /usr/bin/sensible-editor
+xset: applied 521-byte security.ima to /usr/bin/xgamma
+xset: applied 521-byte security.ima to /usr/bin/su
+xset: applied 521-byte security.ima to /usr/bin/xrefresh
+xset: applied 521-byte security.ima to /usr/bin/systemd-ac-power
+xset: applied 521-byte security.ima to /usr/bin/printenv
+xset: applied 521-byte security.ima to /usr/bin/base32
+xset: applied 521-byte security.ima to /usr/bin/tender-root
+xset: applied 521-byte security.ima to /usr/bin/debconf-communicate
+xset: applied 521-byte security.ima to /usr/bin/setpriv
+xset: applied 521-byte security.ima to /usr/bin/loginctl
+xset: applied 521-byte security.ima to /usr/bin/perl5.38.2
+xset: applied 521-byte security.ima to /usr/bin/ucfr
+xset: applied 521-byte security.ima to /usr/bin/b2sum
+xset: applied 521-byte security.ima to /usr/bin/dpkg-query
+xset: applied 521-byte security.ima to /usr/bin/uclampset
+xset: applied 521-byte security.ima to /usr/bin/update-alternatives
+xset: applied 521-byte security.ima to /usr/bin/systemd-escape
+xset: applied 521-byte security.ima to /usr/bin/systemd-analyze
+xset: applied 521-byte security.ima to /usr/bin/xstdcmap
+xset: applied 521-byte security.ima to /usr/bin/xkbprint
+xset: applied 521-byte security.ima to /usr/bin/systemd-creds
+xset: applied 521-byte security.ima to /usr/bin/systemd-detect-virt
+xset: applied 521-byte security.ima to /usr/bin/systemd-cgls
+xset: applied 521-byte security.ima to /usr/bin/pinky
+xset: applied 521-byte security.ima to /usr/bin/udevadm
+xset: applied 521-byte security.ima to /usr/bin/stty
+xset: applied 521-byte security.ima to /usr/bin/busctl
+xset: applied 521-byte security.ima to /usr/bin/showrgb
+xset: applied 521-byte security.ima to /usr/bin/debconf
+xset: applied 521-byte security.ima to /usr/bin/setterm
+xset: applied 521-byte security.ima to /usr/bin/mountpoint
+xset: applied 521-byte security.ima to /usr/bin/systemd-delta
+xset: applied 521-byte security.ima to /usr/bin/xcmsdb
+xset: applied 521-byte security.ima to /usr/bin/dpkg-statoverride
+xset: applied 521-byte security.ima to /usr/bin/koi8rxterm
+xset: applied 521-byte security.ima to /usr/bin/debconf-show
+xset: applied 521-byte security.ima to /usr/bin/ls
+xset: applied 521-byte security.ima to /usr/bin/python3.12
+xset: applied 521-byte security.ima to /usr/bin/update-mime-database
+xset: applied 521-byte security.ima to /usr/bin/prlimit
+xset: applied 521-byte security.ima to /usr/bin/uxterm
+xset: applied 521-byte security.ima to /usr/bin/umount
+xset: applied 521-byte security.ima to /usr/bin/chmod
+xset: applied 521-byte security.ima to /usr/bin/sha384sum
+xset: applied 521-byte security.ima to /usr/bin/mount
+xset: applied 521-byte security.ima to /usr/bin/mkfontdir
+xset: applied 521-byte security.ima to /usr/bin/partx
+xset: applied 521-byte security.ima to /usr/bin/lsns
+xset: applied 521-byte security.ima to /usr/bin/rmdir
+xset: applied 521-byte security.ima to /usr/bin/xsetmode
+xset: applied 521-byte security.ima to /usr/bin/hpycctl
+xset: applied 521-byte security.ima to /usr/bin/lsmem
+xset: applied 521-byte security.ima to /usr/bin/dpkg-divert
+xset: applied 521-byte security.ima to /usr/bin/debconf-escape
+xset: applied 521-byte security.ima to /usr/bin/sensible-browser
+xset: applied 521-byte security.ima to /usr/bin/select-editor
+xset: applied 521-byte security.ima to /usr/bin/localectl
+xset: applied 521-byte security.ima to /usr/bin/sessreg
+xset: applied 521-byte security.ima to /usr/bin/dmesg
+xset: applied 521-byte security.ima to /usr/bin/systemd-machine-id-setup
+xset: applied 521-byte security.ima to /usr/bin/pwd
+xset: applied 521-byte security.ima to /usr/bin/xauth
+xset: applied 521-byte security.ima to /usr/bin/systemd-path
+xset: applied 521-byte security.ima to /usr/bin/vdir
+xset: applied 521-byte security.ima to /usr/bin/fc-cat
+xset: applied 521-byte security.ima to /usr/bin/namei
+xset: applied 521-byte security.ima to /usr/bin/fc-conflist
+xset: applied 521-byte security.ima to /usr/bin/utmpdump
+xset: applied 521-byte security.ima to /usr/bin/mkdir
+xset: applied 521-byte security.ima to /usr/bin/dpkg-realpath
+xset: applied 521-byte security.ima to /usr/bin/dir
+xset: applied 521-byte security.ima to /usr/bin/Xorg
+xset: applied 521-byte security.ima to /usr/bin/resizepart
+xset: applied 521-byte security.ima to /usr/bin/systemd-cat
+xset: applied 521-byte security.ima to /usr/bin/py3clean
+xset: applied 521-byte security.ima to /usr/bin/sensible-terminal
+xset: applied 521-byte security.ima to /usr/bin/openbox
+xset: applied 521-byte security.ima to /usr/bin/systemd-sysusers
+xset: applied 521-byte security.ima to /usr/bin/systemd-firstboot
+xset: applied 521-byte security.ima to /usr/bin/lscpu
+xset: applied 521-byte security.ima to /usr/bin/dpkg-split
+xset: applied 521-byte security.ima to /usr/bin/sleep
+xset: applied 521-byte security.ima to /usr/bin/fonttosfnt
+xset: applied 521-byte security.ima to /usr/bin/openbox-session
+xset: applied 521-byte security.ima to /usr/bin/xkbevd
+xset: applied 521-byte security.ima to /usr/bin/rev
+xset: applied 521-byte security.ima to /usr/bin/xkbwatch
+xset: applied 521-byte security.ima to /usr/bin/xkeystone
+xset: applied 521-byte security.ima to /usr/bin/xrandr
+xset: applied 521-byte security.ima to /usr/bin/obxprop
+xset: applied 521-byte security.ima to /usr/bin/systemd-cryptsetup
+xset: applied 521-byte security.ima to /usr/bin/sync
+xset: applied 521-byte security.ima to /usr/bin/systemd-id128
+xset: applied 521-byte security.ima to /usr/bin/debconf-copydb
+xset: applied 521-byte security.ima to /usr/bin/kernel-install
+xset: applied 521-byte security.ima to /usr/bin/perl
+xset: applied 521-byte security.ima to /usr/bin/echo
+xset: applied 521-byte security.ima to /usr/bin/systemctl
+xset: applied 521-byte security.ima to /usr/bin/mcookie
+xset: applied 521-byte security.ima to /usr/bin/xsetpointer
+xset: applied 521-byte security.ima to /usr/bin/tender-desktop
+xset: applied 521-byte security.ima to /usr/bin/hardlink
+xset: applied 521-byte security.ima to /usr/bin/chgrp
+xset: applied 521-byte security.ima to /usr/bin/stat
+xset: applied 521-byte security.ima to /usr/bin/rename.ul
+xset: applied 521-byte security.ima to /usr/bin/xrdb
+xset: applied 521-byte security.ima to /usr/bin/systemd-run
+xset: applied 521-byte security.ima to /usr/bin/ucf
+xset: applied 521-byte security.ima to /usr/bin/sensible-pager
+xset: applied 521-byte security.ima to /usr/bin/xinit
+xset: applied 521-byte security.ima to /usr/bin/findmnt
+xset: applied 521-byte security.ima to /usr/bin/dircolors
+xset: applied 521-byte security.ima to /usr/bin/ionice
+xset: applied 521-byte security.ima to /usr/bin/journalctl
+xset: applied 521-byte security.ima to /usr/bin/numfmt
+xset: applied 521-byte security.ima to /usr/bin/cp
+xset: applied 521-byte security.ima to /usr/bin/ucs2any
+xset: applied 521-byte security.ima to /usr/bin/fc-validate
+xset: applied 521-byte security.ima to /usr/bin/ucfq
+xset: applied 521-byte security.ima to /usr/bin/mktemp
+xset: applied 521-byte security.ima to /usr/bin/varlinkctl
+xset: applied 521-byte security.ima to /usr/bin/startx
+xset: applied 521-byte security.ima to /usr/bin/dpkg-maintscript-helper
+xset: applied 521-byte security.ima to /usr/bin/tar
+xset: applied 521-byte security.ima to /usr/bin/arch
+xset: applied 521-byte security.ima to /usr/bin/xkbbell
+xset: applied 521-byte security.ima to /usr/bin/lslocks
+xset: applied 521-byte security.ima to /usr/bin/lsblk
+xset: applied 521-byte security.ima to /usr/bin/pathchk
+xset: applied 521-byte security.ima to /usr/bin/fc-pattern
+xset: applied 521-byte security.ima to /usr/bin/runcon
+xset: applied 521-byte security.ima to /usr/bin/debconf-set-selections
+xset: applied 521-byte security.ima to /usr/bin/pydoc3.12
+xset: applied 521-byte security.ima to /usr/bin/x86_64-linux-gnu-cpp-13
+xset: applied 521-byte security.ima to /usr/bin/choom
+xset: applied 521-byte security.ima to /usr/bin/bdftruncate
+xset: applied 521-byte security.ima to /usr/bin/wdctl
+xset: applied 521-byte security.ima to /usr/bin/csplit
+xset: applied 521-byte security.ima to /usr/bin/xsetroot
+xset: applied 521-byte security.ima to /usr/bin/lcf
+xset: applied 521-byte security.ima to /usr/bin/mkfontscale
+xset: applied 521-byte security.ima to /usr/bin/setarch
+xset: applied 521-byte security.ima to /usr/bin/gtf
+xset: applied 521-byte security.ima to /usr/bin/more
+xset: applied 521-byte security.ima to /usr/bin/dd
+xset: applied 521-byte security.ima to /usr/bin/fmt
+xset: applied 521-byte security.ima to /usr/bin/uname
+xset: applied 521-byte security.ima to /usr/bin/fc-scan
+xset: applied 521-byte security.ima to /usr/bin/fc-match
+xset: applied 521-byte security.ima to /usr/bin/hpyc-sdk-example
+xset: applied 521-byte security.ima to /usr/bin/stdbuf
+xset: applied 521-byte security.ima to /usr/bin/mknod
+xset: applied 521-byte security.ima to /usr/bin/delpart
+xset: applied 521-byte security.ima to /usr/bin/sha224sum
+xset: applied 521-byte security.ima to /usr/bin/chcon
+xset: applied 521-byte security.ima to /usr/bin/true
+xset: applied 521-byte security.ima to /usr/bin/xhost
+xset: applied 521-byte security.ima to /usr/bin/basenc
+xset: applied 521-byte security.ima to /usr/bin/xkbvleds
+xset: applied 521-byte security.ima to /usr/bin/xterm
+xset: applied 521-byte security.ima to /usr/bin/linux-panic
+xset: applied 521-byte security.ima to /usr/bin/pr
+xset: applied 521-byte security.ima to /usr/bin/false
+xset: applied 521-byte security.ima to /usr/bin/fc-cache
+xset: applied 521-byte security.ima to /usr/bin/addpart
+xset: applied 521-byte security.ima to /usr/bin/lslogins
+xset: applied 521-byte security.ima to /usr/bin/systemd-sysext
+xset: applied 521-byte security.ima to /usr/bin/xmodmap
+xset: applied 521-byte security.ima to /usr/bin/dpkg-trigger
+xset: applied 521-byte security.ima to /usr/bin/systemd-tmpfiles
+xset: applied 521-byte security.ima to /usr/bin/systemd-notify
+xset: applied 521-byte security.ima to /usr/bin/ln
+xset: applied 521-byte security.ima to /usr/bin/join
+xset: applied 521-byte security.ima to /usr/bin/systemd-socket-activate
+xset: applied 521-byte security.ima to /usr/bin/debconf-apt-progress
+xset: applied 521-byte security.ima to /usr/bin/hostnamectl
+xset: applied 521-byte security.ima to /usr/bin/df
+xset: applied 521-byte security.ima to /usr/bin/mv
+xset: applied 521-byte security.ima to /usr/bin/pygettext3.12
+xset: applied 521-byte security.ima to /usr/bin/systemd-ask-password
+xset: applied 521-byte security.ima to /usr/bin/gdm-control
+xset: applied 521-byte security.ima to /usr/bin/lsipc
+xset: applied 521-byte security.ima to /usr/bin/systemd-cgtop
+xset: applied 521-byte security.ima to /usr/bin/systemd-mount
+xset: applied 521-byte security.ima to /usr/bin/obamenu
+xset: applied 521-byte security.ima to /usr/bin/networkctl
+xset: applied 521-byte security.ima to /usr/bin/systemd-cryptenroll
+xset: applied 521-byte security.ima to /usr/bin/systemd-repart
+xset: applied 521-byte security.ima to /usr/bin/xvidtune
+xset: applied 521-byte security.ima to /usr/bin/nice
+xset: applied 521-byte security.ima to /usr/bin/timedatectl
+xset: applied 521-byte security.ima to /usr/bin/getopt
+xset: applied 521-byte security.ima to /usr/bin/ptx
+xset: applied 521-byte security.ima to /usr/bin/lxterm
+xset: applied 521-byte security.ima to /usr/bin/touch
+xset: applied 521-byte security.ima to /usr/bin/iceauth
+xset: applied 521-byte security.ima to /usr/bin/whereis
+xset: applied 521-byte security.ima to /usr/bin/bdftopcf
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmemusage.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libresolv.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/liblcms2.so.2.0.14
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXmu.so.6.2.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmtdev.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcap-ng.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libnss_files.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmenuw.so.6.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libz.so.1.3
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libhwy_test.so.1.0.7
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libheif/plugins/libheif-aomdec.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/ff.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/j2k.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/pnm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/lzma.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/gif.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/bz2.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/id3.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/jxl.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/xpm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/svg.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/webp.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/ico.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/lbm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/ps.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/tga.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/zlib.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/ani.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/qoi.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/jpeg.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/png.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/heif.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/xbm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/argb.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/tiff.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/loaders/bmp.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/filters/testfilter.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/filters/colormod.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/imlib2/filters/bumpmap.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXfixes.so.3.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/glib-2.0/gio-launch-desktop
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/glib-2.0/gio-querymodules
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgraphite2.so.3.2.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpthread.so.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libavahi-common.so.3.5.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-util.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libkrb5.so.3.3
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libreadline.so.8.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmd.so.0.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libhistory.so.8.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libacl.so.1.1.2302
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgnutls.so.30.37.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgpg-error.so.0.34.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-glx.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXt.so.6.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libspectre.so.1.1.12
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libhogweed.so.6.8
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libicui18n.so.74.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/utempter/utempter
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmvec.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libexpatw.so.1.9.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libwebp.so.7.1.8
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libidn2.so.0.4.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXrender.so.1.3.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXpm.so.4.11.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libfontenc.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libEGL.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libseccomp.so.2.5.5
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libaom.so.3.8.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXft.so.2.3.6
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpciaccess.so.0.11.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libudev.so.1.7.8
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXfont2.so.2.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libssl.so.3
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libtic.so.6.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libopenjp2.so.2.5.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libisl.so.23.3.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libX11.so.6.4.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libSM.so.6.0.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libsmartcols.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/engines-3/afalg.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/engines-3/padlock.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/engines-3/loader_attic.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/openbox-xdg-autostart
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcairo.so.2.11800.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdatrie.so.1.4.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libhwy.so.1.0.7
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-render.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libicuuc.so.74.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libanl.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/Fcntl/Fcntl.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/Hash/Util/Util.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/File/Glob/Glob.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/POSIX/POSIX.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/re/re.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/List/Util/Util.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/IO/IO.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/attributes/attributes.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl-base/auto/Cwd/Cwd.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0.5200.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libicutu.so.74.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmpc.so.3.3.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgmp.so.10.5.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcups.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXmuu.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdbus-1.so.3.32.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libicuio.so.74.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpamc.so.0.82.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpaper.so.1.1.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpango-1.0.so.0.5200.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpixman-1.so.0.42.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdevmapper.so.1.02.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libthread_db.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXi.so.6.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libLerc.so.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libstartup-notification-1.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libjbig2dec.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdl.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libjson-c.so.5.3.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1.125.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/openbox-autostart
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libunistring.so.5.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgif.so.7.2.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXinerama.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libharfbuzz.so.0.60830.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libncursesw.so.6.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpanelw.so.6.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgbm.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/librsvg-2.so.2.50.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpcprofile.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcom_err.so.2.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libobrender.so.32.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgthread-2.0.so.0.8000.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libLLVM.so.20.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libunwind-ptrace.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxkbfile.so.1.0.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpng16.so.16.43.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libtinfo.so.6.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libsensors.so.5.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdrop_ambient.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmpfr.so.6.2.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdb-5.3.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libhwy_contrib.so.1.0.7
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpam_misc.so.0.82.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpangocairo-1.0.so.0.5200.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libevdev.so.2.3.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libc_malloc_debug.so.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libnss_dns.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libsystemd.so.0.38.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/perl5/5.38/auto/Locale/gettext/gettext.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libapparmor.so.1.17.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libijs-0.35.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libnettle.so.8.8
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdrm_intel.so.1.125.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libargon2.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpam.so.0.85.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-pnm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ani.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ico.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-xpm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tiff.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-xbm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tga.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-qtif.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-gif.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-icns.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-bmp.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libavahi-client.so.3.2.9
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libfontconfig.so.1.12.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/krb5/plugins/preauth/spake.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.3
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libmount.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libunwind-coredump.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXrandr.so.2.2.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libjxl.so.0.7.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libjxl_threads.so.0.7.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.3
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libattr.so.1.1.2502
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libselinux.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdeflate.so.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpangoxft-1.0.so.0.5200.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libjpeg.so.8.2.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP771.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/LATIN-GREEK.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM851.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM864.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/T.61.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-2.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1137.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/NATS-SEFI.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GEORGIAN-PS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1097.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM861.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1255.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/TCVN5712-1.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-AT-DE.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM863.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM280.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ARMSCII-8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM855.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM880.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM905.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-9.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_10367-BOX.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1258.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM273.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM9030.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM278.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/UHC.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1253.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM4899.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM937.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1130.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/HP-ROMAN9.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/KOI8-T.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GOST_19768-74.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/KOI8-R.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/libJISX0213.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EUC-CN.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/HP-TURKISH8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM857.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EUC-JP.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM870.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/KOI-8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/SAMI-WS2.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EUC-JP-MS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM4517.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1250.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IEC_P27-1.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM9066.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM933.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GEORGIAN-ACADEMY.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_6937.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1154.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1164.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/JOHAB.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/libKSC.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM866NAV.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1047.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1123.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/KOI8-RU.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO-2022-JP.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-PT.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO-2022-KR.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GBBIG5.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GREEK7.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/libISOIR165.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-IT.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1254.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/VISCII.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/LATIN-GREEK-1.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/MIK.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-6.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_2033.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM9448.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM277.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-CA-FR.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM856.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/INIS-CYRILLIC.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ASMO_449.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1256.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/SJIS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM902.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM500.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/HP-GREEK8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO-IR-197.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/MACINTOSH.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM4909.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-IS-FRISS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM891.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1156.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/NATS-DANO.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM866.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1166.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1125.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-11.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-4.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM424.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_5428.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/SHIFT_JISX0213.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CWI.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GBK.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/libJIS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM930.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1252.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/DEC-MCS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM868.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1132.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1251.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/MAC-SAMI.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EUC-TW.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-14.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-UK.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1025.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM862.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/HP-ROMAN8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM256.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1124.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO646.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM901.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM437.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISIRI-3342.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1146.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1158.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP1257.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM852.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1122.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/libCNS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM869.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-10.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-3.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM918.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1399.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-9E.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/UNICODE.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EUC-KR.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1364.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM12712.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_11548-1.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/MAC-CENTRALEUROPE.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/KOI8-U.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GREEK7-OLD.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO-IR-209.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GBGBK.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-FR.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GB18030.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1161.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-ES.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM921.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-AT-DE-A.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ANSI_X3.110.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1147.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1008.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/HP-THAI8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP774.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP770.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM420.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-ES-S.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/UTF-16.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM943.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/MAC-UK.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM904.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/RK1048.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM874.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM935.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM875.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/UTF-7.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM037.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM297.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1388.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/libGB.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1141.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/INIS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM290.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1145.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1162.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1133.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/UTF-32.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP775.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM858.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM865.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM281.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1046.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP737.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO-2022-JP-3.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM850.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM038.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1160.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP772.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP932.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/TIS-620.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-FI-SE.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-US.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1004.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1142.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO-2022-CN.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM275.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1167.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM274.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM939.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM285.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1140.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/MAC-IS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM922.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP10007.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/BIG5HKSCS.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1143.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/BRF.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-DK-NO.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1008_420.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM4971.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_5427.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM423.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-7.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-ES-A.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/INIS-8.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/BIG5.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM871.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/TSCII.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EUC-JISX0213.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM860.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ECMA-CYRILLIC.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM5347.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1148.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM284.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1129.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1153.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO-2022-CN-EXT.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_5427-EXT.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-16.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/GREEK-CCITT.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CSN_369103.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/CP773.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1157.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM903.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1371.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1112.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1149.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM803.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-5.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1155.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM932.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO_6937-2.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM16804.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-FI-SE-A.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/PT154.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1026.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/EBCDIC-DK-NO-A.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-1.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1144.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-15.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1163.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/ISO8859-13.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gconv/IBM1390.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgs.so.10.02
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libfreetype.so.6.20.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libnsl.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-pkcs11.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-tpm2.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-fido2.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libGL.so.1.7.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libfdisk.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libtiff.so.6.0.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libutil.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXxf86vm.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/librt.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libheif.so.1.17.6
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libkeyutils.so.1.10
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libaudit.so.1.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libutempter.so.1.2.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libid3tag.so.0.3.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXext.so.6.4.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libobt.so.2.0.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/systemd/libsystemd-core-255.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/systemd/libsystemd-shared-255.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libbrotlienc.so.1.1.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libicutest.so.74.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/gbm/dri_gbm.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libformw.so.6.4
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libicudata.so.74.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libdrm.so.2.125.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libthai.so.0.3.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libnss_compat.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXcursor.so.1.0.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libImlib2.so.1.12.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libunwind-x86_64.so.8.0.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libunwind.so.8.0.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libXaw7.so.7.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libfribidi.so.0.4.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libBrokenLocale.so.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libpsx.so.2.66
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libelf-0.190.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libp11-kit.so.0.3.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libm.so.6
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcairo-gobject.so.2.11800.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libc.so.6
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libidn.so.12.6.5
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/dri/libdril_dri.so
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libedit.so.2.0.72
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxcvt.so.0.1.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libwebpdemux.so.2.0.14
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libgdk_pixbuf-2.0.so.0.4200.10
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libnss_hesiod.so.2
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libcap.so.2.66
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libjbig.so.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libkmod.so.2.4.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libsharpyuv.so.0.0.1
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libEGL_mesa.so.0.0.0
+xset: applied 521-byte security.ima to /usr/lib/x86_64-linux-gnu/libICE.so.6.3.0
+xset: applied 521-byte security.ima to /usr/lib/kernel/install.d/50-depmod.install
+xset: applied 521-byte security.ima to /usr/lib/kernel/install.d/90-uki-copy.install
+xset: applied 521-byte security.ima to /usr/lib/kernel/install.d/55-initrd.install
+xset: applied 521-byte security.ima to /usr/lib/kernel/install.d/90-loaderentry.install
+xset: applied 521-byte security.ima to /usr/lib/init/init-d-script
+xset: applied 521-byte security.ima to /usr/lib/python3.12/timeit.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/pdb.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/base64.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/encodings/rot_13.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/pydoc.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/tarfile.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/test/regrtest.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/test/support/smtpd.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/profile.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/cProfile.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/tabnanny.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/platform.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/quopri.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/trace.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/smtplib.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/uu.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/cgi.py
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_lsprof.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_testbuffer.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_bz2.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_xxtestfuzz.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_multibytecodec.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_codecs_tw.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_posixshmem.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_xxinterpchannels.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_zoneinfo.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_testsinglephase.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_codecs_kr.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_lzma.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_testimportmultiple.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_ctypes_test.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/readline.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/mmap.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_testinternalcapi.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_curses.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_curses_panel.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_queue.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/ossaudiodev.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_codecs_iso2022.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/resource.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_testclinic.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/termios.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/xxlimited.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_decimal.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_dbm.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_contextvars.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_multiprocessing.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_xxsubinterpreters.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_codecs_cn.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/xxsubtype.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_codecs_jp.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/xxlimited_35.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_testmultiphase.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/audioop.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_crypt.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_codecs_hk.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_testcapi.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/lib-dynload/_hashlib.cpython-312-x86_64-linux-gnu.so
+xset: applied 521-byte security.ima to /usr/lib/python3.12/webbrowser.py
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-fsck
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-sulogin-shell
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-tpm2-setup
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-fsckd
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-storagetm
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-time-wait-sync
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-cgroups-agent
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-sysctl
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-network-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-sysv-install
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-shutdown
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-pstore
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-pcrlock
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-sysupdate
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-sleep
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-localed
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-reply-password
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-boot-check-no-failures
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-growfs
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-pcrextend
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-initctl
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-socket-proxyd
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-quotacheck
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-timedated
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-backlight
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-rfkill
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-user-sessions
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-update-done
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-battery-check
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-logind
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-bsod
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-networkd-wait-online
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-networkd
+xset: applied 521-byte security.ima to /usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-modules-load
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-volatile-root
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-makefs
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-update-utmp
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-veritysetup
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-measure
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-hibernate-resume
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-hibernate-resume-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-fstab-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-system-update-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-run-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-getty-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-cryptsetup-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-integritysetup-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-gpt-auto-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-rc-local-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-veritysetup-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-debug-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/system-generators/systemd-sysv-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-xdg-autostart-condition
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-hostnamed
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-remount-fs
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-integritysetup
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-binfmt
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-user-runtime-dir
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-executor
+xset: applied 521-byte security.ima to /usr/lib/systemd/user-generators/systemd-xdg-autostart-generator
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-journald
+xset: applied 521-byte security.ima to /usr/lib/systemd/systemd-random-seed
+xset: applied 521-byte security.ima to /usr/lib/udev/fido_id
+xset: applied 521-byte security.ima to /usr/lib/udev/v4l_id
+xset: applied 521-byte security.ima to /usr/lib/udev/mtd_probe
+xset: applied 521-byte security.ima to /usr/lib/udev/cdrom_id
+xset: applied 521-byte security.ima to /usr/lib/udev/iocost
+xset: applied 521-byte security.ima to /usr/lib/udev/ata_id
+xset: applied 521-byte security.ima to /usr/lib/udev/scsi_id
+xset: applied 521-byte security.ima to /usr/lib/udev/dmi_memory_id
+xset: applied 521-byte security.ima to /usr/lib/xorg/Xorg
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libshadowfb.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libshadow.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/extensions/libglx.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libint10.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libfbdevhw.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/drivers/fbdev_drv.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/drivers/modesetting_drv.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libexa.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libglamoregl.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/input/inputtest_drv.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/input/evdev_drv.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libwfb.so
+xset: applied 521-byte security.ima to /usr/lib/xorg/modules/libvgahw.so
+xset: applied 521-byte security.ima to /usr/libexec/tender-desktop-session
+xset: applied 521-byte security.ima to /usr/libexec/tender-privd
+xset: applied 521-byte security.ima to /usr/libexec/dpkg/dpkg-db-backup
+xset: applied 521-byte security.ima to /usr/libexec/dpkg/dpkg-db-keeper
+xset: applied 521-byte security.ima to /usr/libexec/coreutils/libstdbuf.so
+xset: applied 521-byte security.ima to /usr/libexec/tender-xinitrc
+xset: applied 521-byte security.ima to /usr/libexec/gcc/x86_64-linux-gnu/13/cc1
+xset: applied 521-byte security.ima to /usr/libexec/tender-restricted-shell
+xset: applied 521-byte security.ima to /usr/libexec/tender-desktop-terminal
+xset: applied 521-byte security.ima to /sbin/xset
+xset: applied 521-byte security.ima to /sbin/kexec
+xset: applied 521-byte security.ima to /bin/busybox
+xset: applied 521-byte security.ima to /lib/x86_64-linux-gnu/libcryptsetup.so.12.10.0
+xset: applied 521-byte security.ima to /etc/xdg/openbox/environment
+xset: applied 521-byte security.ima to /etc/xdg/openbox/autostart
+xset: applied 521-byte security.ima to /etc/cron.daily/dpkg
+xset: applied 521-byte security.ima to /etc/X11/Xreset
+xset: applied 521-byte security.ima to /etc/X11/xinit/xinitrc
+xset: applied 521-byte security.ima to /etc/X11/xinit/xserverrc
+xset: applied 521-byte security.ima to /etc/X11/Xsession
+xset: applied 521-byte security.ima to /etc/init.d/x11-common
+[   15.616656] audit: type=1807 audit(1797681821.454:2): action=appraise func=BPRM_CHECK appraise_type=imasig res=1
+[   15.618900] audit: type=1807 audit(1797681821.455:3): action=appraise func=MMAP_CHECK appraise_type=imasig res=1
+[   15.623004] ima: policy update completed
+[   15.624862] audit: type=1802 audit(1797681821.462:4): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=kernel op=policy_update cause=completed comm="init" res=1 errno=0
+[H[JTender Safeguard - mainline Linux with X11 desktop
+Kernel: 7.4.0-rc6-tender-safeguard
+
+linux-panic: loading crash kernel
+linux-panic: crash kernel loaded
+linux-panic: ready
+[   16.790347] hpyc: mode -> enforce
+[   16.845999] hpyc: protect pid 1115
+[   16.854002] hpyc: 
+[   16.854508] protect 1115 -> pid 1115
+[   16.857004] 
+[   16.884881] hpyc: 
+[   16.885119] hpycd 1.1.0 启动：mode=enforce kernel=yes rules=4
+[   16.887117] 
+hpycd: ready (kernel sensors + file scanner + SDK)
+
+Commands: hpycctl status | hpycctl events | linux-panic status
+          tender-root (then: hpycctl scan /tmp | poweroff -f)
+          tender-desktop (X11 + openbox on the VGA console, vt1)
+Mode: restricted root, Ring 0 operations blocked (ID=0)
+No network service is started; no persistent root disk is used.
+
+[   17.799742] tender-root: supervisor ready with 1 admin account(s)
+sh: can't access tty; job control turned off
+restricted# hpycctl status
+{"ok":true,"version":"1.1.0","mode":"enforce","kernel":true,"uptime_sec":1,"events":6,"files_scanned":0,"infected":0,"rules":4,"protected":[{"pid":1115,"exe":"/usr/sbin/hpycd"}]}
+restricted# hpycctl scan /tmp
+{"ok":false,"error":"需要 tender-root 完整 root 权限"}
+restricted# linux-panic status
+VERSION=2.0.0
+KERNEL_RELEASE=7.4.0-rc6-tender-safeguard
+CONFIG_KEXEC=yes
+CONFIG_CRASH_DUMP=yes
+CRASHKERNEL=crashkernel=512M
+CRASH_MEMORY=536870912
+PRELOADED=yes
+READY=yes
+restricted# awk '/^CapEff/{print ($2=="0000000000000000")?"ZERO_OK_STEP1":"ZERO_
+BAD_STEP1"}' /proc/self/status
+ZERO_OK_STEP1
+restricted# sed -i s/root/guest/ /etc/tender-safeguard/admins 2>/dev/null; echo 
+TAMPER_SED=$?
+TAMPER_SED=1
+restricted# cat /etc/tender-safeguard/admins
+root
+restricted# mount -t tmpfs probe /mnt 2>/dev/null; echo MOUNT_RC=$?
+MOUNT_RC=32
+restricted# kexec -p -u 2>/dev/null; echo KEXEC_RC=$?
+KEXEC_RC=255
+restricted# tender-root
+[   18.696084] tender-root: granted uid=0 pid=1152
+tender-root: full root session; type exit to return to the restricted shell
+sh: can't access tty; job control turned off
+full-root# awk '/^CapEff/{print ($2=="0000000000000000")?"FULL_BAD_STEP3":"FULL_
+OK_STEP3"}' /proc/self/status
+FULL_OK_STEP3
+full-root# hpycctl scan /tmp
+{"ok":true,"scanned":0,"infected":0,"quarantined":0,"errors":0,"hits":[]}
+full-root# chpst -u guest tender-root; echo DENY_RC=$?
+[   19.069437] tender-root: denied uid=1000 pid=1157
+tender-root: refused: this account is not an administrator (/etc/tender-safeguard/admins)
+DENY_RC=1
+full-root# exit
+0000000000000000")?"ZERO_OK_STEP5":"ZERO_BAD_STEP5"}' /proc/self/status
+[   19.118187] tender-root: closed uid=0 status=0
+restricted# awk '/^CapEff/{print ($2=="0000000000000000")?"ZERO_OK_STEP5":"ZERO_
+BAD_STEP5"}' /proc/self/status
+ZERO_OK_STEP5
+restricted# printf '#!/bin/sh\necho UNSIGNED_RAN\n' > /tmp/u.sh
+restricted# chmod +x /tmp/u.sh; /tmp/u.sh; echo URC=$?
+sh: /tmp/u.sh: Permission denied
+[   19.197983] audit: type=1800 audit(1797681825.036:5): pid=1161 uid=0 auid=4294967295 ses=4294967295 subj=kernel op=appraise_data cause=IMA-signature-required comm="sh" name="/tmp/u.sh" dev="rootfs" ino=9998 res=0 errno=-61
+URC=126
+restricted# touch /tmp/desktop-demo
+restricted# tender-desktop
+[   19.264769] tender-root: desktop granted uid=0 pid=1163
+tender-desktop: starting Xorg on vt1 (display :0)
+[   20.487349] xauth (1179) used greatest stack depth: 12872 bytes left
+xauth:  file /root/.Xauthority does not exist
+xauth: (stdin):1:  bad display name "tender-safeguard:0" in "add" command
+
+
+X.Org X Server 1.21.1.11
+X Protocol Version 11, Revision 0
+Current Operating System: Linux tender-safeguard 7.4.0-rc6-tender-safeguard #1 SMP PREEMPT_DYNAMIC Sun Dec  6 22:33:56 UTC 2026 x86_64
+Kernel command line: console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce
+xorg-server 2:21.1.12-1ubuntu1.9 (For technical support please see http://www.ubuntu.com/support) 
+Current version of pixman: 0.42.2
+	Before reporting problems, check http://wiki.x.org
+	to make sure that you have the latest version.
+Markers: (--) probed, (**) from config file, (==) default setting,
+	(++) from command line, (!!) notice, (II) informational,
+	(WW) warning, (EE) error, (NI) not implemented, (??) unknown.
+(++) Log file: "/tmp/Xorg.0.log", Time: Sat Dec 19 12:03:47 2026
+(==) Using system config directory "/usr/share/X11/xorg.conf.d"
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+tender-desktop: X ready on :0; starting openbox and a terminal
+DESKTOP_OK
+[   27.195120] random: crng init done
+qemu-system-x86_64: terminating on signal 15 from pid 32866 (/root/.pyenv/versions/3.14.8/bin/python3)
