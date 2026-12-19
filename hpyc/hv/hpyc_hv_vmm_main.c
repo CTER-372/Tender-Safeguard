@@ -56,8 +56,8 @@ static int lace_selftest(void)
 
 	before = atomic64_read(&lace_stats.blocked_writes);
 	/* guest 页表可写、EPT 为 RX：写入必须触发 EPT violation */
-	ret = __put_user((u8)val,
-			 (u8 __user *)page_address(lace_selftest_page));
+	ret = put_user((u8)val,
+		       (u8 __user *)page_address(lace_selftest_page));
 	if (ret == 0)
 		return -EIO;
 	if (atomic64_read(&lace_stats.blocked_writes) <= before)
