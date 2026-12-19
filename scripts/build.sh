@@ -495,19 +495,40 @@ chmod 0444 "$ROOTFS/etc/ima/policy"
 # be signed too: the appraisal policy appraises files mapped with PROT_EXEC
 # (MMAP_CHECK), so an unsigned .so would refuse to load under
 # ima_appraise=enforce.
+# The signing service rejects a handful of shipped files outright: uploads
+# beyond its size limit (~24MB) fail with a broken pipe, and the systemd
+# helper binaries (never exec'ed - this system boots BusyBox init) come back
+# 404.  Exclude exactly those paths from the manifest; everything else the
+# rootfs can exec or mmap stays CTER-signed.  Exclusions are asserted below
+# (NEEDED scan) so a signature gap that the runtime would actually load fails
+# the build instead of the boot.
 exec_list="$WORK_DIR/exec-files.list"
 find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima/sigs" -prune \
 	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/gconv" -prune \
+	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libLLVM.so.20.1" -prune \
+	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so" -prune \
+	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libgs.so.10.02" -prune \
+	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libicudata.so.74.2" -prune \
+	-o -path "$ROOTFS/usr/libexec/gcc/x86_64-linux-gnu/13/cc1" -prune \
+	-o -path "$ROOTFS/usr/lib/systemd/systemd-growfs" -prune \
+	-o -path "$ROOTFS/usr/lib/systemd/systemd-pcrextend" -prune \
+	-o -path "$ROOTFS/usr/lib/systemd/systemd-networkd-wait-online" -prune \
 	-o -type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$exec_list"
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
+# Fail the build if any excluded file is actually loadable by a signed one
+# (the MMAP_CHECK appraisal would refuse to map it under ima_appraise=enforce).
+python3 "$ROOT/scripts/verify-sign-exempt.py" --root "$ROOTFS" \
+	|| die "excluded signing-service files are loadable at runtime"
 SIGN_TOKENS="${SIGN_TOKENS:-$ROOT/.tender-sign-tokens}"
 [[ -r "$SIGN_TOKENS" ]] || die "missing signing-service tokens: $SIGN_TOKENS"
 manifest="$ROOTFS/etc/ima/sigs/manifest"
 : > "$manifest"
+# The ima-sig cache lives in OUTPUT_DIR (survives /tmp cleanups) and is keyed
+# by content hash, so re-runs only re-upload files whose bytes changed.
 python3 "$ROOT/scripts/sign-online.py" \
 	--list "$exec_list" --root "$ROOTFS" \
 	--tokens "$SIGN_TOKENS" --sigs "$ROOTFS/etc/ima/sigs" \
-	--manifest "$manifest" --cache "$WORK_DIR/ima-sig-cache" \
+	--manifest "$manifest" --cache "$OUTPUT_DIR/ima-sig-cache" \
 	|| die "online signing failed"
 signed=$(wc -l < "$manifest")
 chmod 0444 "$manifest"
