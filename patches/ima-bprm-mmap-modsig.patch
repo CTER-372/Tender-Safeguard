@@ -1,5 +1,6 @@
---- a/security/integrity/ima/ima_main.c	2026-12-20 00:13:02.945817057 +0800
-+++ b/security/integrity/ima/ima_main.c	2026-12-20 00:13:02.948817082 +0800
+diff -ruN a/security/integrity/ima/ima_main.c b/security/integrity/ima/ima_main.c
+--- a/security/integrity/ima/ima_main.c	2026-12-07 06:33:56.000000000 +0800
++++ b/security/integrity/ima/ima_main.c	2026-12-20 01:04:06.733097801 +0800
 @@ -20,6 +20,7 @@
  #include <linux/binfmts.h>
  #include <linux/kernel_read_file.h>
@@ -79,3 +80,14 @@
  	if ((mask & MAY_WRITE) && test_bit(IMA_DIGSIG, &iint->atomic_flags) &&
  	     !(iint->flags & IMA_NEW_FILE))
  		rc = -EACCES;
+diff -ruN a/security/integrity/ima/ima_policy.c b/security/integrity/ima/ima_policy.c
+--- a/security/integrity/ima/ima_policy.c	2026-12-07 06:33:56.000000000 +0800
++++ b/security/integrity/ima/ima_policy.c	2026-12-20 01:04:14.339158241 +0800
+@@ -1312,6 +1312,7 @@
+ 				     IMA_FSNAME | IMA_FS_SUBTYPE |
+ 				     IMA_GID | IMA_EGID |
+ 				     IMA_FGROUP | IMA_DIGSIG_REQUIRED |
++				     IMA_MODSIG_ALLOWED |
+ 				     IMA_PERMIT_DIRECTIO | IMA_VALIDATE_ALGOS |
+ 				     IMA_CHECK_BLACKLIST | IMA_VERITY_REQUIRED |
+ 				     IMA_SIGV3_REQUIRED))
