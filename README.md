@@ -6,7 +6,7 @@
 
 同时集成 [CTER-372/HPYC](https://github.com/CTER-372/HPYC)（上游提交 `37cb3b6d484e9409a9b0d01eb8488899fc9c0d76`），**全量集成**：内建 syscall/进程与内存访问传感器、Generic Netlink 控制面、文件/内存扫描、完整性巡检、隔离、事件日志、`hpycctl` 和 C SDK，以及宿主微虚拟化层（probe + VMX root + EPT W^X）。HV 与内核合成为单一复合对象 `hpyc_hv`，**默认接管**：模块初始化即对所有在线 CPU 执行 VMXON + VMLAUNCH，内核代码/rodata 由 EPT 映射为 W^X；非 VMX 硬件在 CPUID 门处优雅回退普通启动。传入内核命令行 `hpyc_hv.allow_takeover=0` 可禁用接管。
 
-**信任链**：内建 CTER-PKI（`CONFIG_CTER_PKI_LOADER`），root CA 与内核模块签名、用户态程序签名证书锚点随内核嵌入并在启动时校验。内核映像由 CTER root 密钥做 Authenticode 签名（Secure Boot 可验证），用户态程序由 CTER 用户态签名密钥签发，IMA（`ima_appraise=enforce`）在 exec/mmap 时强制校验 `imasig` 签名。`CONFIG_MODULES` 关闭，全部驱动内建，不存在可加载模块面。
+**信任链**：内建 CTER-PKI（`CONFIG_CTER_PKI_LOADER`），root CA 与内核模块签名、用户态程序签名证书锚点随内核嵌入并在启动时校验。内核映像由 CTER root 密钥做 Authenticode 签名（Secure Boot 可验证），用户态程序由 CTER 用户态签名密钥签发，IMA（`ima_appraise=enforce`）在 exec/mmap 时强制校验 **appended modsig**（CMS/PKCS#7 签名块直接追加在文件尾部，随 cpio initramfs 一起分发，不依赖 xattr）。`patches/ima-bprm-mmap-modsig.patch` 使 exec/mmap 评估路径（`buf == NULL`）读取文件全文以定位并验证尾部签名。带 SubjectKeyIdentifier 的用户态签名叶子证书（`ima-x509.der`）是 `.ima` keyring 锚点，签名者与锚点一致保证验证链终止于 CTER root。`CONFIG_MODULES` 关闭，全部驱动内建，不存在可加载模块面。
 
 > **授权备注**：linux-panic 2.0.0 已获得完整授权，可以完整版本内置载入本发行版。
 

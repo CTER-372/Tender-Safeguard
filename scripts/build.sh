@@ -75,34 +75,6 @@ ensure_pkg() {
 	done
 }
 
-# Build ima-evm-utils 1.5 from source.  The distro evmctl (1.4) segfaults in
-# this sandbox against libcrypto 3.x, and only the 1.5 build emits the imasig
-# blobs we ship.  Pin the source by sha256 and build into CACHE_DIR so the
-# result is reused across rebuilds.
-EVMCTL=""
-EVMCTL_LD=""
-build_evmctl() {
-	local evm_src="$CACHE_DIR/ima-evm-utils-1.5"
-	local evm_bin="$evm_src/src/.libs/evmctl"
-	local evm_lib="$evm_src/src/.libs/libimaevm.so.4"
-	if [[ -x "$evm_bin" && -e "$evm_lib" ]]; then
-		EVMCTL="$evm_bin"
-		EVMCTL_LD="$evm_src/src/.libs"
-		return 0
-	fi
-	ensure_pkg autoconf automake libtool pkg-config libkeyutils-dev
-	extract "ima-evm-utils_1.5.orig.tar.gz" "$evm_src" AUTHORS
-	(
-		cd "$evm_src"
-		./autogen.sh >/dev/null
-		./configure --prefix=/usr --disable-static >/dev/null
-		make -j"$JOBS" >/dev/null
-	)
-	[[ -x "$evm_bin" && -e "$evm_lib" ]] || die "evmctl build failed"
-	EVMCTL="$evm_bin"
-	EVMCTL_LD="$evm_src/src/.libs"
-}
-
 for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
 	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
 	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
@@ -137,10 +109,6 @@ fetch "kexec-tools-$KEXEC_VERSION.tar.xz" \
 fetch "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" \
 	"https://github.com/CTER-372/Linux-panic-config/archive/$PANIC_COMMIT.tar.gz" \
 	'cf1a45587f5a8fc665be692a6ff7ae428cd7b1cb9ff2e1899654296be70e6320'
-fetch "ima-evm-utils_1.5.orig.tar.gz" \
-	"https://deb.debian.org/debian/pool/main/i/ima-evm-utils/ima-evm-utils_1.5.orig.tar.gz" \
-	'de59f63ec63c81baa9403cb37f0609b4f5bb83ae60f4f18732ba65cdbd79605a'
-
 KERNEL_SRC="$WORK_DIR/linux-$KERNEL_VERSION"
 BUSYBOX_SRC="$WORK_DIR/busybox-$BUSYBOX_VERSION"
 KEXEC_SRC="$WORK_DIR/kexec-tools-$KEXEC_VERSION"
@@ -211,6 +179,17 @@ grep -q 'obj-$(CONFIG_HPYC_KMOD)' "$KERNEL_SRC/drivers/Makefile" ||
 if [[ ! -f "$PANIC_SRC/.tender-safeguard-patched" ]]; then
 	patch -d "$PANIC_SRC" -p1 < "$ROOT/patches/linux-panic-crash-init.patch"
 	touch "$PANIC_SRC/.tender-safeguard-patched"
+fi
+
+# The stock kernel only reads appended modsigs when the LSM hook hands IMA an
+# in-memory buffer (kernel_read_file paths).  ima_bprm_check()/ima_mmap_file()
+# pass buf == NULL, so exec/mmap appraisal never sees the trailer.  This patch
+# makes process_measurement() read the whole file in that case, which is what
+# lets a cpio rootfs carry its own signatures (no xattrs possible).
+if [[ ! -f "$KERNEL_SRC/.tender-safeguard-ima-modsig-patched" ]]; then
+	log 'Applying IMA bprm/mmap appended-modsig patch'
+	patch -d "$KERNEL_SRC" -p1 < "$ROOT/patches/ima-bprm-mmap-modsig.patch"
+	touch "$KERNEL_SRC/.tender-safeguard-ima-modsig-patched"
 fi
 
 log 'Applying CTER-PKI loader (embedded anchors + module-signature hook)'
@@ -292,9 +271,6 @@ fi
 	make -j"$JOBS"
 )
 
-log 'Building evmctl 1.5 for imasig blob generation'
-build_evmctl
-
 log 'Building the linux-panic crash initramfs'
 rm -rf "$CRASH_ROOT"
 mkdir -p "$CRASH_ROOT"
@@ -306,7 +282,7 @@ log 'Building the privilege boundary'
 PRIV_BIN="$WORK_DIR/privilege-bin"
 rm -rf "$PRIV_BIN"
 mkdir -p "$PRIV_BIN"
-for program in tender-restricted-shell tender-privd tender-root xset; do
+for program in tender-restricted-shell tender-privd tender-root; do
 	gcc -static -Os -s -Wall -Wextra -Werror \
 		-o "$PRIV_BIN/$program" "$ROOT/src/$program.c"
 done
@@ -342,7 +318,6 @@ install -m 0755 "$KEXEC_SRC/build/sbin/kexec" "$ROOTFS/sbin/kexec"
 install -m 0755 "$PRIV_BIN/tender-restricted-shell" "$ROOTFS/usr/libexec/tender-restricted-shell"
 install -m 0755 "$PRIV_BIN/tender-privd" "$ROOTFS/usr/libexec/tender-privd"
 install -m 0755 "$PRIV_BIN/tender-root" "$ROOTFS/usr/bin/tender-root"
-install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
 install -m 0755 "$HPYC_SRC/src/hpycd" "$ROOTFS/usr/sbin/hpycd"
 install -m 0755 "$HPYC_SRC/cli/hpycctl" "$ROOTFS/usr/bin/hpycctl"
 install -m 0755 "$HPYC_SRC/sdk/example_client" "$ROOTFS/usr/bin/hpyc-sdk-example"
@@ -382,56 +357,57 @@ EOF
 printf 'root\n' > "$ROOTFS/etc/tender-safeguard/admins"
 chmod 0444 "$ROOTFS/etc/tender-safeguard/admins"
 
-log 'Installing IMA trust material and generating imasig blobs'
+log 'Installing IMA trust material and appending modsig blobs'
 # The userspace signing leaf (re-issued with a SubjectKeyIdentifier by
 # extract-certs.sh) is loaded onto the .ima keyring at boot by
 # CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH.  The appraisal policy loaded
-# from here (BPRM_CHECK + MMAP_CHECK, requiring an imasig in the security.ima
-# xattr) is what turns ima_appraise=enforce into "only CTER-signed programs may
-# run".
+# from here (BPRM_CHECK + MMAP_CHECK, appraise_type=imasig|modsig) is what
+# turns ima_appraise=enforce into "only CTER-signed programs may run".
 #
-# The appended-modsig form is deliberately NOT used: on a stock kernel
-# ima_bprm_check() passes buf=NULL for exec(), so appended signatures are never
-# read for execution appraisal — only the security.ima xattr form is enforced.
-# cpio initramfs archives cannot carry xattrs, so the raw imasig blobs are
-# generated here, shipped as regular files, and re-applied to the rootfs at
-# boot (see rootfs/init) before the policy is loaded.
-mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima" "$ROOTFS/etc/ima/sigs"
+# cpio initramfs archives cannot carry security.ima xattrs, so every shipped
+# executable carries its CMS (PKCS#7) signature as an appended modsig: the
+# trailing blob + struct module_signature header + marker.  ima_read_modsig()
+# parses the trailer and verifies the detached blob against the file content;
+# the kernel patch above is what makes exec/mmap appraisal (buf == NULL) see
+# the trailer at all.
+mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima"
 install -m 0444 "$IMA_X509_DER" "$ROOTFS/etc/keys/x509_ima.der"
 cat > "$ROOTFS/etc/ima/policy" <<'EOF'
-appraise func=BPRM_CHECK appraise_type=imasig
-appraise func=MMAP_CHECK appraise_type=imasig
+appraise func=BPRM_CHECK fowner=0 appraise_type=imasig|modsig
+appraise func=MMAP_CHECK fowner=0 appraise_type=imasig|modsig
 EOF
 chmod 0444 "$ROOTFS/etc/ima/policy"
 USER_CERT_SKID="$CERT_DIR/cter-userspace-sign-skid.pem"
 [[ -f "$USER_CERT_SKID" ]] || die "missing SKID userspace cert for signing"
-# Sign every executable regular file with the CTER userspace leaf.  /boot is
-# excluded: the kernel and crash images are Authenticode-signed (verified by
-# firmware and by kexec_file_load), not IMA-appraised.
+# Sign every executable and shared library with the CTER userspace leaf.  /boot
+# is excluded (the kernel and crash images are Authenticode-signed, verified by
+# firmware and by kexec_file_load, not IMA-appraised), as is /etc/ima itself.
 exec_list="$WORK_DIR/exec-files.list"
-find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -type f -perm /111 -print0 > "$exec_list"
+find "$ROOTFS" \
+	\( -path "$ROOTFS/boot" -o -path "$ROOTFS/etc/ima" \) -prune -o \
+	\( -type f -a \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) \) \
+	-print | sed "s|^$ROOTFS/||" > "$exec_list"
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
-manifest="$ROOTFS/etc/ima/sigs/manifest"
-: > "$manifest"
+# Fix scripts first: appending a binary trailer to a script that ends mid
+# statement would make the interpreter execute the first trailer bytes.  After
+# fixup every listed file gets [content][CMS blob][12B header][28B marker].
+python3 "$ROOT/scripts/modsig-append.py" fixup --root "$ROOTFS" --list "$exec_list"
+mkdir -p "$WORK_DIR/sigs"
 signed=0
-while IFS= read -r -d '' f; do
-	rel="${f#$ROOTFS/}"                        # e.g. bin/busybox
+while IFS= read -r rel; do
+	[[ -n "$rel" ]] || continue
+	f="$ROOTFS/$rel"
 	blob="$(printf '%s' "$rel" | tr '/' '.').sig"  # e.g. bin.busybox.sig
-	# evmctl writes the raw imasig blob to <file>.sig.  On this build host it
-	# also tries setxattr("security.ima"), which the host IMA policy rejects
-	# with EPERM and makes evmctl exit non-zero (rc 125); the .sig file is
-	# still correct, so verify the blob rather than the exit code.
-	LD_LIBRARY_PATH="$EVMCTL_LD" "$EVMCTL" ima_sign --sigfile \
-		--key "$USER_KEY" --keyid-from-cert "$USER_CERT_SKID" "$f" >/dev/null 2>&1 || true
-	[[ -s "$f.sig" ]] || die "evmctl produced no signature blob for $f"
-	install -m 0644 "$f.sig" "$ROOTFS/etc/ima/sigs/$blob"
-	rm -f "$f.sig"
-	printf '%s %s\n' "$rel" "$blob" >> "$manifest"
+	# CMS detached signature over the file content (before the trailer).  No
+	# -binary here: openssl 3.0.x then emits a blob that verifies detached.
+	openssl cms -sign -in "$f" -signer "$USER_CERT_SKID" -inkey "$USER_KEY" \
+		-outform DER -out "$WORK_DIR/sigs/$blob" >/dev/null 2>&1
+	[[ -s "$WORK_DIR/sigs/$blob" ]] || die "openssl produced no CMS blob for $f"
 	signed=$((signed + 1))
 done < "$exec_list"
-chmod 0444 "$manifest"
-chmod 0555 "$ROOTFS/etc/ima/sigs"
-printf 'Signed %d shipped executables with the CTER userspace leaf (imasig xattr blobs)\n' "$signed"
+python3 "$ROOT/scripts/modsig-append.py" append --root "$ROOTFS" \
+	--list "$exec_list" --sigs "$WORK_DIR/sigs"
+printf 'Signed %d shipped executables/libraries with the CTER userspace leaf (appended modsig)\n' "$signed"
 
 # The restricted session is uid 0 without CAP_DAC_OVERRIDE, so read-only modes
 # are what keeps the policy file and the system tree out of its reach.  A 0444

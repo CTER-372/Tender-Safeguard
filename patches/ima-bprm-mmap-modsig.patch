@@ -1,0 +1,81 @@
+--- a/security/integrity/ima/ima_main.c	2026-12-20 00:13:02.945817057 +0800
++++ b/security/integrity/ima/ima_main.c	2026-12-20 00:13:02.948817082 +0800
+@@ -20,6 +20,7 @@
+ #include <linux/binfmts.h>
+ #include <linux/kernel_read_file.h>
+ #include <linux/mount.h>
++#include <linux/mm.h>
+ #include <linux/mman.h>
+ #include <linux/slab.h>
+ #include <linux/xattr.h>
+@@ -268,6 +269,8 @@
+ 	int pcr = CONFIG_IMA_MEASURE_PCR_IDX;
+ 	struct evm_ima_xattr_data *xattr_value = NULL;
+ 	struct modsig *modsig = NULL;
++	char *file_buf = NULL;
++	loff_t file_size = 0;
+ 	int xattr_len = 0;
+ 	bool violation_check;
+ 	enum hash_algo hash_algo;
+@@ -412,17 +415,47 @@
+ 		 * template format and whether the file was already measured.
+ 		 */
+ 		if (iint->flags & IMA_MODSIG_ALLOWED) {
+-			rc = ima_read_modsig(func, buf, size, &modsig);
+-
+-			if (!rc && ima_template_has_modsig(template_desc) &&
+-			    iint->flags & IMA_MEASURED)
+-				action |= IMA_MEASURE;
++			/*
++			 * bprm_check/mmap_file appraisal arrive with buf == NULL:
++			 * there is no in-memory copy of the file.  The appended
++			 * modsig lives at the end of the file itself, so read the
++			 * whole file here to let ima_read_modsig() locate the
++			 * trailer (a cpio rootfs cannot carry security.ima xattrs).
++			 */
++			if (!buf && file && (file->f_mode & FMODE_READ)) {
++				loff_t pos = 0;
++
++				file_size = i_size_read(file_inode(file));
++				if (file_size > 0) {
++					file_buf = kvmalloc(file_size, GFP_KERNEL);
++					if (file_buf) {
++						rc = kernel_read(file, file_buf,
++								 file_size, &pos);
++						if (rc >= 0)
++							rc = (rc == file_size) ?
++								0 : -EIO;
++					} else {
++						rc = -ENOMEM;
++					}
++				}
++			}
++
++			if (!rc) {
++				rc = ima_read_modsig(func, file_buf ?: buf,
++						     file_buf ? file_size : size,
++						     &modsig);
++				if (!rc && ima_template_has_modsig(template_desc) &&
++				    iint->flags & IMA_MEASURED)
++					action |= IMA_MEASURE;
++			}
+ 		}
+ 	}
+ 
+ 	hash_algo = ima_get_hash_algo(xattr_value, xattr_len);
+ 
+-	rc = ima_collect_measurement(iint, file, buf, size, hash_algo, modsig);
++	rc = ima_collect_measurement(iint, file, file_buf ?: buf,
++				     file_buf ? file_size : size, hash_algo,
++				     modsig);
+ 	if (rc != 0 && rc != -EBADF && rc != -EINVAL)
+ 		goto out_locked;
+ 
+@@ -469,6 +502,7 @@
+ 				    "denied-hash-algorithm", rc, 0, rc);
+ 	}
+ out_locked:
++	kvfree(file_buf);
+ 	if ((mask & MAY_WRITE) && test_bit(IMA_DIGSIG, &iint->atomic_flags) &&
+ 	     !(iint->flags & IMA_NEW_FILE))
+ 		rc = -EACCES;
