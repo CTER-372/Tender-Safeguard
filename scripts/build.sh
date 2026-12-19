@@ -154,15 +154,26 @@ extract "busybox-$BUSYBOX_VERSION.tar.bz2" "$BUSYBOX_SRC" Makefile
 extract "kexec-tools-$KEXEC_VERSION.tar.xz" "$KEXEC_SRC" Makefile.in
 extract "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" "$PANIC_SRC" crash/crash_init.c
 
-# HPYC's non-HV sensor is compiled into the kernel image.  The source stays
-# in hpyc/kmod and is copied into an ephemeral kernel build tree here, so a
-# clean mainline tarball remains sufficient to reproduce the build.
+# HPYC's non-HV sensor and the optional hypervisor (probe + VMM) are compiled
+# into the kernel image.  The source stays in hpyc/kmod and hpyc/hv and is
+# copied into an ephemeral kernel build tree here, so a clean mainline tarball
+# remains sufficient to reproduce the build.
+#
+# The hypervisor is built-in but opt-in: on boot it only allocates per-CPU
+# state and exposes /proc/hpyc_hv_vmm; CPUs are taken over only when
+# allow_takeover=1 is passed or "arm" is written to /proc/hpyc_hv_vmm_ctl.
+# The original obj-m Kbuild is replaced with a built-in Makefile, since this
+# kernel is built with CONFIG_MODULES unset.
 HPYC_KERNEL_DIR="$KERNEL_SRC/drivers/hpyc"
-mkdir -p "$HPYC_KERNEL_DIR/include"
+mkdir -p "$HPYC_KERNEL_DIR/include" "$HPYC_KERNEL_DIR/hv"
 cp "$ROOT/hpyc/kmod/hpyc_main.c" "$ROOT/hpyc/kmod/hpyc_hooks.c" \
 	"$ROOT/hpyc/kmod/hpyc_scan.c" "$ROOT/hpyc/kmod/hpyc_kmod.h" \
 	"$HPYC_KERNEL_DIR/"
 cp "$ROOT/hpyc/include/hpyc_proto.h" "$HPYC_KERNEL_DIR/include/"
+cp "$ROOT/hpyc/hv/hpyc_hv_probe.c" "$ROOT/hpyc/hv/hpyc_hv_vmm_main.c" \
+	"$ROOT/hpyc/hv/hpyc_hv_ept.c" "$ROOT/hpyc/hv/hpyc_hv_vmx.c" \
+	"$ROOT/hpyc/hv/hpyc_hv_exit.S" "$ROOT/hpyc/hv/hpyc_hv_vmm.h" \
+	"$HPYC_KERNEL_DIR/hv/"
 cat > "$HPYC_KERNEL_DIR/Kconfig" <<'EOF'
 config HPYC_KMOD
 	bool "HPYC endpoint security sensors (built-in)"
@@ -170,11 +181,27 @@ config HPYC_KMOD
 	help
 	  Generic Netlink control plane and syscall sensors for HPYC.
 	  This is the non-hypervisor part of HPYC.
+
+config HPYC_HV
+	bool "HPYC hypervisor sensors (built-in, opt-in takeover)"
+	depends on X86 && PROC_FS
+	help
+	  HPYC host micro-hypervisor (VMX root + EPT kernel page protection).
+	  On load it only allocates per-CPU state and exposes /proc/hpyc_hv_vmm;
+	  CPUs are not taken over unless allow_takeover=1 is set or "arm" is
+	  written to /proc/hpyc_hv_vmm_ctl, so the default boot stays a plain
+	  kernel.
 EOF
 cat > "$HPYC_KERNEL_DIR/Makefile" <<'EOF'
 obj-$(CONFIG_HPYC_KMOD) += hpyc_kmod.o
 hpyc_kmod-y := hpyc_main.o hpyc_hooks.o hpyc_scan.o
+obj-$(CONFIG_HPYC_HV) += hv/
 ccflags-y += -I$(src)/include
+EOF
+cat > "$HPYC_KERNEL_DIR/hv/Makefile" <<'EOF'
+obj-$(CONFIG_HPYC_HV) += hpyc_hv.o
+hpyc_hv-y := hpyc_hv_probe.o hpyc_hv_vmm_main.o hpyc_hv_ept.o \
+	hpyc_hv_vmx.o hpyc_hv_exit.o
 EOF
 grep -q 'source "drivers/hpyc/Kconfig"' "$KERNEL_SRC/drivers/Kconfig" ||
 	printf '\nsource "drivers/hpyc/Kconfig"\n' >> "$KERNEL_SRC/drivers/Kconfig"
@@ -186,6 +213,9 @@ if [[ ! -f "$PANIC_SRC/.tender-safeguard-patched" ]]; then
 	touch "$PANIC_SRC/.tender-safeguard-patched"
 fi
 
+log 'Applying CTER-PKI loader (embedded anchors + module-signature hook)'
+"$ROOT/scripts/cter-pki-apply.sh" "$KERNEL_SRC" "$CERT_DIR"
+
 log "Configuring mainline Linux $KERNEL_VERSION"
 make -C "$KERNEL_SRC" defconfig >/dev/null
 (
@@ -196,7 +226,7 @@ make -C "$KERNEL_SRC" defconfig >/dev/null
 )
 for option in KEXEC CRASH_DUMP PROC_VMCORE BLK_DEV_INITRD DEVTMPFS IKCONFIG_PROC \
 	MAGIC_SYSRQ SERIAL_8250_CONSOLE VT_CONSOLE DRM_SIMPLEDRM PSTORE \
-	NET KPROBES KRETPROBES HPYC_KMOD; do
+	NET KPROBES KRETPROBES HPYC_KMOD HPYC_HV; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
 # Consumer tuning: enforce that the optimisations survived olddefconfig.
@@ -213,7 +243,8 @@ for option in SECURITY_LOCKDOWN_LSM INTEGRITY INTEGRITY_SIGNATURE \
 	INTEGRITY_ASYMMETRIC_KEYS INTEGRITY_TRUSTED_KEYRING \
 	SYSTEM_TRUSTED_KEYRING SECONDARY_TRUSTED_KEYRING INTEGRITY_PLATFORM_KEYRING \
 	IMA IMA_APPRAISE IMA_APPRAISE_MODSIG IMA_WRITE_POLICY IMA_LOAD_X509 \
-	SIGNED_PE_FILE_VERIFICATION KEXEC_SIG KEXEC_BZIMAGE_VERIFY_SIG; do
+	SIGNED_PE_FILE_VERIFICATION KEXEC_SIG KEXEC_BZIMAGE_VERIFY_SIG \
+	CTER_PKI_LOADER; do
 	grep -q "^CONFIG_${option}=y$" "$KERNEL_SRC/.config" || die "kernel option was not enabled: CONFIG_$option"
 done
 grep -q '^CONFIG_IMA_X509_PATH="/etc/keys/x509_ima.der"$' "$KERNEL_SRC/.config" \
@@ -280,13 +311,15 @@ for program in tender-restricted-shell tender-privd tender-root xset; do
 		-o "$PRIV_BIN/$program" "$ROOT/src/$program.c"
 done
 
-log 'Building HPYC userspace and SDK (non-HV)'
+log 'Building HPYC userspace and SDK (full tree: kmod/hv/tests/packaging/dkms/init)'
 HPYC_SRC="$WORK_DIR/hpyc"
 rm -rf "$HPYC_SRC"
 mkdir -p "$HPYC_SRC"
-cp -a "$ROOT/hpyc/src" "$ROOT/hpyc/cli" "$ROOT/hpyc/sdk" \
-	"$ROOT/hpyc/include" "$ROOT/hpyc/config" "$ROOT/hpyc/rules" \
-	"$ROOT/hpyc/LICENSE" "$HPYC_SRC/"
+# Copy the whole HPYC tree (userspace, kernel sources, hypervisor, tests,
+# packaging, dkms, init, rules) into the build working copy.  The kernel
+# pieces have already been integrated into the kernel tree above; here they
+# are kept as the reference sources shipped to the rootfs in /usr/src/hpyc.
+cp -a "$ROOT/hpyc/." "$HPYC_SRC/"
 HPYC_CFLAGS='-O2 -Os -Wall -Wextra -std=c11 -D_GNU_SOURCE -pthread -static'
 make -C "$HPYC_SRC/sdk" clean >/dev/null
 make -C "$HPYC_SRC/sdk" -j"$JOBS" \
@@ -325,6 +358,13 @@ install -m 0644 "$HPYC_SRC/sdk/hpyc_sdk.h" "$ROOTFS/usr/include/hpyc/hpyc_sdk.h"
 install -m 0644 "$HPYC_SRC/include/hpyc_proto.h" "$ROOTFS/usr/include/hpyc/hpyc_proto.h"
 install -m 0644 "$HPYC_SRC/sdk/libhpyc_sdk.a" "$ROOTFS/usr/lib/libhpyc_sdk.a"
 install -m 0644 "$ROOT/hpyc/LICENSE" "$ROOTFS/usr/share/licenses/HPYC-LICENSE"
+# Ship the full HPYC reference source (userspace, kernel sensors, hypervisor,
+# tests, packaging, dkms, init) under /usr/src/hpyc, plus the smoke test as a
+# diagnostic reference under /usr/share/hpyc/tests.
+mkdir -p "$ROOTFS/usr/src/hpyc"
+cp -a "$HPYC_SRC/." "$ROOTFS/usr/src/hpyc/"
+mkdir -p "$ROOTFS/usr/share/hpyc/tests"
+install -m 0644 "$HPYC_SRC/tests/smoke.sh" "$ROOTFS/usr/share/hpyc/tests/smoke.sh"
 install -m 0644 "$OUTPUT_DIR/bzImage" "$ROOTFS/boot/bzImage"
 install -m 0644 "$OUTPUT_DIR/crash-initramfs.img" "$ROOTFS/boot/crash-initramfs.img"
 install -m 0644 "$PANIC_SRC/crash/crash_init.c" "$ROOTFS/usr/src/linux-panic/crash_init.c"
@@ -410,7 +450,9 @@ for path in bin/sh sbin/kexec usr/bin/linux-panic usr/bin/tender-root \
 	etc/hpyc/hpyc.conf etc/hpyc/rules.hpyc usr/lib/libhpyc_sdk.a \
 	usr/include/hpyc/hpyc_sdk.h \
 	usr/libexec/tender-privd usr/libexec/tender-restricted-shell \
-	etc/tender-safeguard/admins; do
+	etc/tender-safeguard/admins \
+	usr/src/hpyc/hv/hpyc_hv_vmm_main.c \
+	usr/share/hpyc/tests/smoke.sh; do
 	[[ -e "$ROOTFS/$path" ]] || die "missing rootfs path: /$path"
 done
 [[ "$(stat -c %a "$ROOTFS/etc/tender-safeguard/admins")" == 444 ]] ||

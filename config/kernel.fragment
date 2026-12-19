@@ -151,6 +151,11 @@ CONFIG_INTEGRITY_ASYMMETRIC_KEYS=y
 CONFIG_INTEGRITY_TRUSTED_KEYRING=y
 CONFIG_INTEGRITY_AUDIT=y
 CONFIG_SYSTEM_TRUSTED_KEYRING=y
+# CTER-PKI loader: cter_loader.o/cter_eku.o/cter_anchors.o are compiled in and
+# cter_pki_init() runs from system_trusted_keyring_init; the embedded anchors
+# are the CTER root CA and the kernel-module-signing leaf.  The kernel/module
+# signature hook (signing.c) is applied by scripts/cter-pki-apply.sh.
+CONFIG_CTER_PKI_LOADER=y
 CONFIG_SYSTEM_BLACKLIST_KEYRING=y
 CONFIG_SECONDARY_TRUSTED_KEYRING=y
 CONFIG_INTEGRITY_PLATFORM_KEYRING=y
