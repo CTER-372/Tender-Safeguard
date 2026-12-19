@@ -215,7 +215,6 @@ static void __exit hpyc_hv_exit(void)
 module_init(hpyc_hv_init);
 module_exit(hpyc_hv_exit);
 
-MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("HPYC virtualization capability probe (read-only, Phase 0)");
-MODULE_AUTHOR("HPYC project");
-MODULE_VERSION("1.1.0");
+/* 模块元数据由 hpyc_hv_vmm_main.c 提供：probe 与 VMM 内置合并为单一
+ * hpyc_hv 复合对象，此处再声明 MODULE_* 会导致 /sys/module/hpyc_hv
+ * 下 version 等文件重复创建（sysfs duplicate filename WARNING）。 */

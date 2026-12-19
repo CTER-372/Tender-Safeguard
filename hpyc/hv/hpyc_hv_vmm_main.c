@@ -32,10 +32,10 @@ static struct proc_dir_entry *lace_status_entry;
 static struct proc_dir_entry *lace_ctl_entry;
 static DEFINE_MUTEX(lace_arm_lock);
 
-static int allow_takeover;
+static int allow_takeover = 1;
 module_param(allow_takeover, int, 0444);
 MODULE_PARM_DESC(allow_takeover,
-		 "允许 VMXON 接管当前内核（0=只加载不接管，默认 0）");
+		 "VMXON 接管策略（1=启动即接管，0=只加载不接管，默认 1）");
 
 static void lace_precheck_cpu(void *info)
 {
@@ -288,6 +288,15 @@ static int __init hpyc_hv_vmm_init(void)
 	if (!lace_status_entry || !lace_ctl_entry) {
 		ret = -ENOMEM;
 		goto err_proc;
+	}
+
+	/* 默认接管：allow_takeover=1 时启动即执行 VMXON + VMLAUNCH。
+	 * 非 VMX 硬件在 CPUID 门处优雅返回，不影响普通启动。 */
+	if (allow_takeover) {
+		ret = lace_arm();
+		if (ret)
+			pr_warn("hpyc_hv_vmm: 启动接管失败 %d（非 VMX 硬件或资源不足），继续普通启动\n",
+				ret);
 	}
 
 	pr_info("hpyc_hv_vmm: loaded (allow_takeover=%d), see /proc/hpyc_hv_vmm\n",

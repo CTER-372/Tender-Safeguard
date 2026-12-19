@@ -159,11 +159,11 @@ extract "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" "$PANIC_SRC" crash/crash_init.c
 # copied into an ephemeral kernel build tree here, so a clean mainline tarball
 # remains sufficient to reproduce the build.
 #
-# The hypervisor is built-in but opt-in: on boot it only allocates per-CPU
-# state and exposes /proc/hpyc_hv_vmm; CPUs are taken over only when
-# allow_takeover=1 is passed or "arm" is written to /proc/hpyc_hv_vmm_ctl.
-# The original obj-m Kbuild is replaced with a built-in Makefile, since this
-# kernel is built with CONFIG_MODULES unset.
+# The hypervisor is built in and takes over at boot by default
+# (allow_takeover=1 -> VMXON + VMLAUNCH during module init). Pass
+# hpyc_hv.allow_takeover=0 on the kernel command line to boot without
+# takeover. The original obj-m Kbuild is replaced with a built-in Makefile,
+# since this kernel is built with CONFIG_MODULES unset.
 HPYC_KERNEL_DIR="$KERNEL_SRC/drivers/hpyc"
 mkdir -p "$HPYC_KERNEL_DIR/include" "$HPYC_KERNEL_DIR/hv"
 cp "$ROOT/hpyc/kmod/hpyc_main.c" "$ROOT/hpyc/kmod/hpyc_hooks.c" \
@@ -183,14 +183,14 @@ config HPYC_KMOD
 	  This is the non-hypervisor part of HPYC.
 
 config HPYC_HV
-	bool "HPYC hypervisor sensors (built-in, opt-in takeover)"
+	bool "HPYC hypervisor sensors (built-in, default takeover)"
 	depends on X86 && PROC_FS
 	help
 	  HPYC host micro-hypervisor (VMX root + EPT kernel page protection).
-	  On load it only allocates per-CPU state and exposes /proc/hpyc_hv_vmm;
-	  CPUs are not taken over unless allow_takeover=1 is set or "arm" is
-	  written to /proc/hpyc_hv_vmm_ctl, so the default boot stays a plain
-	  kernel.
+	  Takes over at boot by default (allow_takeover=1): module init performs
+	  VMXON + VMLAUNCH on every online CPU. Non-VMX machines fall back to a
+	  plain boot; hpyc_hv.allow_takeover=0 on the kernel command line disables
+	  takeover entirely.
 EOF
 cat > "$HPYC_KERNEL_DIR/Makefile" <<'EOF'
 obj-$(CONFIG_HPYC_KMOD) += hpyc_kmod.o
