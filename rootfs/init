@@ -11,28 +11,11 @@ mount -t tmpfs tmpfs /run 2>/dev/null || true
 mkdir -p /dev/pts
 mount -t devpts devpts /dev/pts 2>/dev/null || true
 
-# Apply the shipped imasig blobs as security.ima xattrs on the rootfs.  cpio
-# initramfs archives cannot preserve xattrs, so the blobs are generated at
-# build time, shipped in /etc/ima/sigs, and installed here — before the
-# appraisal policy is loaded, while no enforcement is active.  Fail closed: if
-# any blob cannot be applied, refuse to load the enforcement policy, since
-# under ima_appraise=enforce a missing signature would otherwise deny every
-# subsequent exec and brick the boot.
+# The signatures ship as appended PKCS#7 modsigs on the files themselves, so no
+# xattr restoration is needed at boot.  Mount securityfs so the appraisal
+# policy below can be written, then load it while we still hold the full root
+# token.
 mount -t securityfs securityfs /sys/kernel/security 2>/dev/null || true
-apply_failed=0
-if [ -r /etc/ima/sigs/manifest ]; then
-	while IFS=' ' read -r rel blob; do
-		[ -z "$rel" ] && continue
-		/sbin/xset "/$rel" "/etc/ima/sigs/$blob" || {
-			echo "ima: FAILED to apply security.ima for /$rel" >&2
-			apply_failed=1
-		}
-	done < /etc/ima/sigs/manifest
-fi
-if [ "$apply_failed" != "0" ]; then
-	echo "ima: xattr apply failed; refusing to load enforcement policy" >&2
-	exit 1
-fi
 # Now load the IMA appraisal policy while we still hold the full root token.
 # CONFIG_IMA_WRITE_POLICY allows writing the policy, and the unsigned policy
 # is accepted because we did not enable IMA_APPRAISE_REQUIRE_POLICY_SIGS.

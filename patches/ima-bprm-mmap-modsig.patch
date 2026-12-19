@@ -1,0 +1,66 @@
+--- a/security/integrity/ima/ima_main.c
++++ b/security/integrity/ima/ima_main.c
+@@ -21,6 +21,7 @@
+ #include <linux/kernel_read_file.h>
+ #include <linux/mount.h>
+ #include <linux/mman.h>
++#include <linux/mm.h>
+ #include <linux/slab.h>
+ #include <linux/xattr.h>
+ #include <linux/ima.h>
+@@ -269,6 +270,7 @@
+ 	struct evm_ima_xattr_data *xattr_value = NULL;
+ 	struct modsig *modsig = NULL;
+ 	int xattr_len = 0;
++	char *file_buf = NULL;
+ 	bool violation_check;
+ 	enum hash_algo hash_algo;
+ 	unsigned int allowed_algos = 0;
+@@ -412,6 +414,39 @@
+ 		 * template format and whether the file was already measured.
+ 		 */
+ 		if (iint->flags & IMA_MODSIG_ALLOWED) {
++			/*
++			 * BPRM_CHECK and MMAP_CHECK invoke process_measurement()
++			 * without the file contents (buf == NULL, size == 0), but
++			 * an appended PKCS#7 modsig lives at the tail of the file
++			 * and the PKCS7 detached data (the file minus the appendix)
++			 * is referenced by pointer all the way through signature
++			 * verification.  Read the whole file into a temporary
++			 * buffer so the modsig can be located, the file digest
++			 * computed and the signature verified; the buffer is
++			 * released once appraisal is complete (out_locked).
++			 */
++			if (!buf && file) {
++				struct inode *m_inode = file_inode(file);
++				loff_t m_size = i_size_read(m_inode);
++
++				if (m_size > 0 && m_size <= MAX_RW_COUNT) {
++					file_buf = kvmalloc(m_size, GFP_KERNEL);
++					if (file_buf) {
++						loff_t m_pos = 0;
++						ssize_t m_read;
++
++						m_read = kernel_read(file, file_buf,
++								    m_size, &m_pos);
++						if (m_read == m_size) {
++							buf = file_buf;
++							size = m_size;
++						} else {
++							kvfree(file_buf);
++							file_buf = NULL;
++						}
++					}
++				}
++			}
+ 			rc = ima_read_modsig(func, buf, size, &modsig);
+ 
+ 			if (!rc && ima_template_has_modsig(template_desc) &&
+@@ -475,6 +510,7 @@
+ 	mutex_unlock(&iint->mutex);
+ 	kfree(xattr_value);
+ 	ima_free_modsig(modsig);
++	kvfree(file_buf);
+ out:
+ 	if (pathbuf)
+ 		__putname(pathbuf);

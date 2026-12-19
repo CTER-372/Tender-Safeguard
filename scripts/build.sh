@@ -248,6 +248,19 @@ if [[ ! -f "$PANIC_SRC/.tender-safeguard-patched" ]]; then
 	touch "$PANIC_SRC/.tender-safeguard-patched"
 fi
 
+# ima_bprm_check()/ima_file_mmap() call process_measurement() with buf=NULL, so
+# on a stock kernel appended PKCS#7 modsigs are never read for exec/mmap
+# appraisal - only the security.ima xattr form is enforced.  This patch makes
+# those hooks read the whole file into a temporary buffer, which is what lets
+# the shipped CMS signatures (one appended blob per executable/shared library)
+# satisfy IMA appraisal under ima_appraise=enforce.  The patch was applied
+# directly during kernel bring-up; the marker makes this step a no-op on
+# already-patched trees while keeping the recipe reproducible from scratch.
+if [[ ! -f "$KERNEL_SRC/.tender-safeguard-ima-modsig-patched" ]]; then
+	patch -d "$KERNEL_SRC" -p1 < "$ROOT/patches/ima-bprm-mmap-modsig.patch"
+	touch "$KERNEL_SRC/.tender-safeguard-ima-modsig-patched"
+fi
+
 log 'Applying CTER-PKI loader (embedded anchors + module-signature hook)'
 "$ROOT/scripts/cter-pki-apply.sh" "$KERNEL_SRC" "$CERT_DIR"
 
@@ -437,7 +450,6 @@ install -m 0755 "$PRIV_BIN/tender-restricted-shell" "$ROOTFS/usr/libexec/tender-
 install -m 0755 "$PRIV_BIN/tender-privd" "$ROOTFS/usr/libexec/tender-privd"
 install -m 0755 "$PRIV_BIN/tender-root" "$ROOTFS/usr/bin/tender-root"
 install -m 0755 "$PRIV_BIN/tender-desktop" "$ROOTFS/usr/bin/tender-desktop"
-install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
 # Merge the X11 closure into the rootfs.  This is done before the imasig
 # generation below, so every desktop executable and shared library is signed
 # with the CTER userspace leaf like everything else.
@@ -507,23 +519,25 @@ EOF
 printf 'root\n' > "$ROOTFS/etc/tender-safeguard/admins"
 chmod 0444 "$ROOTFS/etc/tender-safeguard/admins"
 
-log 'Installing IMA trust material and generating imasig blobs'
+log 'Installing IMA trust material and generating appended CMS modsigs'
 # Signatures come from the CTER online signing service
 # (https://cter-code.traesite.cn).  The CTER_Code_Signing_CA certificate is the
 # IMA trust anchor (loaded onto the .ima keyring at boot by
 # CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH): every service leaf - userspace,
 # privileged_domain, restricted_domain, system_extension - chains to that CA,
 # so one keyring key verifies all of them.  The appraisal policy loaded from
-# here (BPRM_CHECK + MMAP_CHECK, requiring an imasig in the security.ima xattr)
-# is what turns ima_appraise=enforce into "only CTER-signed programs may run".
+# here (BPRM_CHECK + MMAP_CHECK, appraise_type=imasig|modsig) turns
+# ima_appraise=enforce into "only CTER-signed programs may run".
 #
-# The appended-modsig form is deliberately NOT used: on a stock kernel
-# ima_bprm_check() passes buf=NULL for exec(), so appended signatures are never
-# read for execution appraisal - only the security.ima xattr form is enforced.
-# cpio initramfs archives cannot carry xattrs, so the raw imasig blobs are
-# generated here, shipped as regular files, and re-applied to the rootfs at
-# boot (see rootfs/init) before the policy is loaded.
-mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima" "$ROOTFS/etc/ima/sigs"
+# Signatures ship as appended PKCS#7 modsigs:
+#   [file][PKCS#7 DER][struct module_signature][~Module signature appended~\n]
+# appended in place with O_APPEND, so hard-linked busybox applets share the
+# signed tail and the bytes survive the cpio initramfs unchanged (cpio cannot
+# carry xattrs).  The kernel modsig patch makes the BPRM_CHECK/MMAP_CHECK hooks
+# read the whole file so the appended signature is located and verified.
+# Scripts get an interpreter-terminating final line first (fixup) so the
+# appended bytes are never executed.
+mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima"
 curl -sfL --retry 3 --connect-timeout 15 \
 	-o "$WORK_DIR/ct-code-signing-ca.crt" \
 	"https://cter-code.traesite.cn/static/pki/cter-code-signing-ca.crt" \
@@ -532,8 +546,8 @@ openssl x509 -in "$WORK_DIR/ct-code-signing-ca.crt" \
 	-outform DER -out "$WORK_DIR/x509_ima.der"
 install -m 0444 "$WORK_DIR/x509_ima.der" "$ROOTFS/etc/keys/x509_ima.der"
 cat > "$ROOTFS/etc/ima/policy" <<'EOF'
-appraise func=BPRM_CHECK appraise_type=imasig
-appraise func=MMAP_CHECK appraise_type=imasig
+appraise func=BPRM_CHECK appraise_type=imasig|modsig
+appraise func=MMAP_CHECK appraise_type=imasig|modsig
 EOF
 chmod 0444 "$ROOTFS/etc/ima/policy"
 # Sign every executable regular file and every shared library.  /boot is
@@ -542,46 +556,49 @@ chmod 0444 "$ROOTFS/etc/ima/policy"
 # be signed too: the appraisal policy appraises files mapped with PROT_EXEC
 # (MMAP_CHECK), so an unsigned .so would refuse to load under
 # ima_appraise=enforce.
-# The signing service rejects a handful of shipped files outright: uploads
-# beyond its size limit (~24MB) fail with a broken pipe, and the systemd
-# helper binaries (never exec'ed - this system boots BusyBox init) come back
-# 404.  Exclude exactly those paths from the manifest; everything else the
-# rootfs can exec or mmap stays CTER-signed.  Exclusions are asserted below
-# (NEEDED scan) so a signature gap that the runtime would actually load fails
-# the build instead of the boot.
+# Seven files too large for the signing service (~24MB upload limit) or absent
+# from it carry offline/user-signed CMS blobs (staged under pre-signed-sigs/);
+# they stay in the full exec list but are pruned from the online manifest.
 exec_list="$WORK_DIR/exec-files.list"
-find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima/sigs" -prune \
-	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/gconv" -prune \
-	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libLLVM.so.20.1" -prune \
-	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so" -prune \
-	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libgs.so.10.02" -prune \
-	-o -path "$ROOTFS/usr/libexec/gcc/x86_64-linux-gnu/13/cc1" -prune \
-	-o -path "$ROOTFS/usr/lib/systemd/systemd-growfs" -prune \
-	-o -path "$ROOTFS/usr/lib/systemd/systemd-pcrextend" -prune \
-	-o -path "$ROOTFS/usr/lib/systemd/systemd-networkd-wait-online" -prune \
+find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima" -prune \
 	-o -type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$exec_list"
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
-# Fail the build if any excluded file is actually loadable by a signed one
-# (the MMAP_CHECK appraisal would refuse to map it under ima_appraise=enforce).
-# Files listed in PRE_SIGNED already carry an offline/user-provided imasig
-# (staged under pre-signed-sigs/), so being loadable is fine for them.
+# Scripts get an interpreter-terminating final line before signing, so the
+# appended signature bytes are never executed.  Must precede signing: it
+# changes the content the CMS signature covers.
+python3 "$ROOT/scripts/modsig-append.py" fixup --root "$ROOTFS" --list "$exec_list" \
+	|| die "script fixup failed"
 PRE_SIGNED="${PRE_SIGNED:-$ROOT/pre-signed-sigs}"
-python3 "$ROOT/scripts/verify-sign-exempt.py" --root "$ROOTFS" \
-	--pre-signed-dir "$PRE_SIGNED" \
-	|| die "excluded signing-service files are loadable at runtime"
+# The online manifest excludes the seven pre-signed files (their blobs are
+# merged below); the full exec list is what the append step consumes.
+online_list="$WORK_DIR/online-files.list"
+if [[ -f "$PRE_SIGNED/manifest.list" ]]; then
+	prune=()
+	while read -r rel blob; do
+		[[ -n "$rel" ]] || continue
+		prune+=( -path "$ROOTFS/$rel" -prune -o )
+	done < "$PRE_SIGNED/manifest.list"
+	find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima" -prune -o \
+		"${prune[@]}" \
+		-o -type f \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) -print0 > "$online_list"
+else
+	cp "$exec_list" "$online_list"
+fi
+[[ -s "$online_list" ]] || die "no files left for the online signing manifest"
 SIGN_TOKENS="${SIGN_TOKENS:-$ROOT/.tender-sign-tokens}"
 [[ -r "$SIGN_TOKENS" ]] || die "missing signing-service tokens: $SIGN_TOKENS"
-manifest="$ROOTFS/etc/ima/sigs/manifest"
-: > "$manifest"
+sigs_dir="$WORK_DIR/sigs"
+rm -rf "$sigs_dir"
+mkdir -p "$sigs_dir"
 # The ima-sig cache lives in OUTPUT_DIR (survives /tmp cleanups) and is keyed
-# by content hash, so re-runs only re-upload files whose bytes changed.
+# by content hash, so re-runs only re-upload files whose bytes changed.  The
+# cached blobs are bare PKCS#7 DER (0x30 ...), ready for the modsig appendix.
 python3 "$ROOT/scripts/sign-online.py" \
-	--list "$exec_list" --root "$ROOTFS" \
-	--tokens "$SIGN_TOKENS" --sigs "$ROOTFS/etc/ima/sigs" \
-	--manifest "$manifest" --cache "$OUTPUT_DIR/ima-sig-cache" \
+	--list "$online_list" --root "$ROOTFS" \
+	--tokens "$SIGN_TOKENS" --sigs "$sigs_dir" \
+	--manifest "$WORK_DIR/online-manifest.list" --cache "$OUTPUT_DIR/ima-sig-cache" \
 	|| die "online signing failed"
-# Merge the offline/user-signed blobs (the files too large or otherwise
-# rejected by the CTER signing service) into the same manifest layout.  The
+# Merge the offline/user-signed blobs into the same sigs directory.  The
 # rel<->blob mapping is explicit because the blob name collapses '/' to '.'
 # and cannot be reversed from the file name alone (e.g. libLLVM.so.20.1).
 pre_signed_count=0
@@ -590,37 +607,17 @@ if [[ -f "$PRE_SIGNED/manifest.list" ]]; then
 		[[ -n "$rel" ]] || continue
 		[[ -f "$PRE_SIGNED/$blob" ]] || die "missing pre-signed blob: $blob"
 		[[ -f "$ROOTFS/$rel" ]] || die "pre-signed rel missing from rootfs: $rel"
-		install -m 0644 "$PRE_SIGNED/$blob" "$ROOTFS/etc/ima/sigs/$blob"
-		printf '%s %s\n' "$rel" "$blob" >> "$manifest"
+		install -m 0644 "$PRE_SIGNED/$blob" "$sigs_dir/$blob"
 		pre_signed_count=$((pre_signed_count + 1))
 	done < "$PRE_SIGNED/manifest.list"
 fi
-signed=$(wc -l < "$manifest")
-# An IMA xattr value is [version][type] + payload, where DIGSIG=0x03 at
-# version 0x02 identifies a detached CMS/PKCS#7 signature.  The CTER signing
-# service (and the offline pre-signed blobs) return bare CMS DER (0x30 ...),
-# which the kernel rejects in ima_inode_setxattr, so prepend the header to
-# every shipped blob.  The cache keeps the raw CMS so re-runs stay cheap and
-# the header application is idempotent.
-python3 - "$ROOTFS/etc/ima/sigs" <<'PYEOF'
-import os
-import sys
-
-hdr = b"\x02\x03"
-d = sys.argv[1]
-for name in os.listdir(d):
-    if not name.endswith(".sig"):
-        continue
-    p = os.path.join(d, name)
-    with open(p, "rb") as fh:
-        data = fh.read()
-    if data[:2] == hdr:
-        continue
-    with open(p, "wb") as fh:
-        fh.write(hdr + data)
-PYEOF
-chmod 0444 "$manifest"
-chmod 0555 "$ROOTFS/etc/ima/sigs"
+# Append every blob to its file in place (O_APPEND keeps the inode, so all
+# hard links see the signed tail).  Idempotent: files already ending with the
+# marker are skipped.
+python3 "$ROOT/scripts/modsig-append.py" append --root "$ROOTFS" \
+	--list "$exec_list" --sigs "$sigs_dir" \
+	|| die "modsig append failed"
+signed=$(wc -l < "$exec_list")
 printf 'Signed %d shipped executables and shared libraries via the CTER online signing service\n' "$signed"
 printf 'Merged %d offline pre-signed blobs (signing-service rejects)\n' "$pre_signed_count"
 
