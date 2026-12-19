@@ -79,6 +79,9 @@ for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
 	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
 	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
 done
+# grub-mkrescue only emits the UEFI boot image (efi.img) when the
+# x86_64-efi modules are installed; without them the signed-ESP step fails.
+[[ -d /usr/lib/grub/x86_64-efi ]] || die "grub-efi-amd64-bin is required (no /usr/lib/grub/x86_64-efi)"
 mkdir -p "$CACHE_DIR" "$WORK_DIR" "$OUTPUT_DIR"
 
 log 'Extracting CTER signing material'
