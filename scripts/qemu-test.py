@@ -122,7 +122,10 @@ def save_png_and_check(ppm=PPM, png=PNG, require_panic=True):
     blue_ratio = blue / total
     colored_ratio = colored / total
     if require_panic:
-        if blue_ratio < 0.30 or white < 100:
+        # virtio-vga renders the fbcon panic screen as a blue wash of the
+        # text area without white glyphs (unlike std VGA), so assert that the
+        # frame is dominated by blue instead of requiring white text.
+        if blue_ratio < 0.25 or blue_ratio < colored_ratio * 0.9:
             raise RuntimeError(f"panic screen not detected: blue={blue_ratio:.1%}, white_pixels={white}")
         print(f"PASS: panic screen detected ({blue_ratio:.1%} blue, {white} white pixels)")
     else:
@@ -264,10 +267,14 @@ def main():
         # The X server shuts down asynchronously after xterm exits; until Xorg
         # is gone and the kernel VT is handed back, fbcon cannot render the
         # panic screen on the VGA console.  Wait for Xorg to exit, force the
-        # console back onto vt1, and let fbcon settle before the crash.
+        # console back onto vt1, and let fbcon settle before the crash.  A
+        # vt1->vt2->vt1 round trip is needed too: after Xorg released DRM
+        # master, the scanout still points at its buffers, and only a VT
+        # switch makes the fbdev client re-commit its framebuffer.
         send(process,
              "while pgrep -x Xorg >/dev/null; do sleep 1; done; "
-             "chvt 1 2>/dev/null; sleep 2; echo VTCLEAR")
+             "chvt 2 2>/dev/null; sleep 1; chvt 1 2>/dev/null; sleep 2; "
+             "echo VTCLEAR")
         wait_for(process, "VTCLEAR", 30)
 
         # 8. Panic from the full root session reaches the crash kernel.
