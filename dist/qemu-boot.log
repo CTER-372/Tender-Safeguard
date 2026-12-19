@@ -1,0 +1,1927 @@
+[    0.000000] Linux version 7.4.0-rc6-tender-safeguard (builder@tender-safeguard) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Sun Dec  6 22:33:56 UTC 2026
+[    0.000000] Command line: console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdffff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffe0000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 3.0.0 present.
+[    0.000000] DMI: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] last_pfn = 0x7ffe0 max_arch_pfn = 0x400000000
+[    0.000000] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.000000] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000000] found SMP MP-table at [mem 0x000f5480-0x000f548f]
+[    0.000000] RAMDISK: [mem 0x74f09000-0x7ffdffff]
+[    0.000000] ACPI: Early table checksum verification disabled
+[    0.000000] ACPI: RSDP 0x00000000000F5290 000014 (v00 BOCHS )
+[    0.000000] ACPI: RSDT 0x000000007FFE1CAD 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACP 0x000000007FFE1B59 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: DSDT 0x000000007FFE0040 001B19 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACS 0x000000007FFE0000 000040
+[    0.000000] ACPI: APIC 0x000000007FFE1BCD 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: HPET 0x000000007FFE1C4D 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: WAET 0x000000007FFE1C85 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: Reserving FACP table memory at [mem 0x7ffe1b59-0x7ffe1bcc]
+[    0.000000] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe1b58]
+[    0.000000] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.000000] ACPI: Reserving APIC table memory at [mem 0x7ffe1bcd-0x7ffe1c4c]
+[    0.000000] ACPI: Reserving HPET table memory at [mem 0x7ffe1c4d-0x7ffe1c84]
+[    0.000000] ACPI: Reserving WAET table memory at [mem 0x7ffe1c85-0x7ffe1cac]
+[    0.000000] No NUMA configuration found
+[    0.000000] Faking a node at [mem 0x0000000000000000-0x000000007ffdffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x74f05780-0x74f08fff]
+[    0.000000] crashkernel reserved: 0x0000000054000000 - 0x0000000074000000 (512 MB)
+[    0.000000] ACPI: PM-Timer IO Port: 0x608
+[    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.000000] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.000000] CPU topo: Max. logical packages:   1
+[    0.000000] CPU topo: Max. logical nodes:      1
+[    0.000000] CPU topo: Num. nodes per package:  1
+[    0.000000] CPU topo: Max. logical dies:       1
+[    0.000000] CPU topo: Max. dies per package:   1
+[    0.000000] CPU topo: Max. threads per core:   1
+[    0.000000] CPU topo: Num. cores per package:     2
+[    0.000000] CPU topo: Num. threads per package:   2
+[    0.000000] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.000000] [gap 0x80000000-0xfffbffff] available for PCI devices
+[    0.000000] Booting paravirtualized kernel on bare hardware
+[    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.000000]   DMA32    [mem 0x0000000001000000-0x000000007ffdffff]
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.000000]   node   0: [mem 0x0000000000100000-0x000000007ffdffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffdffff]
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.000000] setup_percpu: NR_CPUS:64 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.000000] percpu: Embedded 43 pages/cpu s145944 r0 d30184 u1048576
+[    0.000000] Kernel command line: console=tty0 console=ttyS0 crashkernel=512M ima_appraise=enforce
+[    0.000000] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.000000] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 524158
+[    0.000000] Policy zone: DMA32
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: full
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.000000] Console: colour VGA+ 80x25
+[    0.000000] printk: legacy console [tty0] enabled
+[    0.000000] printk: console [ttyS0] enabled
+[    0.000000] ACPI: Core revision 20260408
+[    0.000000] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.003000] APIC: Switch to symmetric I/O mode setup
+[    0.006000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.014000] tsc: Unable to calibrate against PIT
+[    0.014000] tsc: using HPET reference calibration
+[    0.014000] tsc: Detected 2796.446 MHz processor
+[    0.000467] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x284f236f172, max_idle_ns: 440795288398 ns
+[    0.000980] Calibrating delay loop (skipped), value calculated using timer frequency.. 5592.89 BogoMIPS (lpj=2796446)
+[    0.004470] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.004640] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.004998] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.005567] Spectre V2 : Mitigation: Retpolines
+[    0.005773] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.005991] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.008418] x86/fpu: x87 FPU will use FXSAVE
+[    0.104462] pid_max: default: 32768 minimum: 301
+[    0.112985] Yama: becoming mindful.
+[    0.113292] SELinux:  Initializing.
+[    0.117697] VFS: Disk quotas dquot_6.6.0
+[    0.117929] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.118922] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.119206] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.127876] VFS: Finished mounting rootfs on nullfs
+[    0.252549] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.263480] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.264570] signal: max sigframe size: 1440
+[    0.266037] rcu: Hierarchical SRCU implementation.
+[    0.266260] rcu: 	Max phase no-delay instances is 400.
+[    0.268770] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.274516] smp: Bringing up secondary CPUs ...
+[    0.281266] smpboot: x86: Booting SMP configuration:
+[    0.281433] .... node  #0, CPUs:      #1
+[    0.354462] smp: Brought up 1 node, 2 CPUs
+[    0.354971] smpboot: Total of 2 processors activated (11186.76 BogoMIPS)
+[    0.364778] Memory: 1315700K/2096632K available (18141K kernel code, 1658K rwdata, 6004K rodata, 2860K init, 792K bss, 777680K reserved, 0K cma-reserved)
+[    0.373398] devtmpfs: initialized
+[    0.383064] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.384123] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.388238] PM: RTC time: 14:44:29, date: 2026-12-19
+[    0.392642] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.394613] audit: initializing netlink subsys (disabled)
+[    0.397867] audit: type=2000 audit(1797691469.411:1): state=initialized audit_enabled=0 res=1
+[    0.401789] thermal_sys: Registered thermal governor 'step_wise'
+[    0.402167] cpuidle: using governor menu
+[    0.406173] PCI: Using configuration type 1 for base access
+[    0.406633] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    0.406854] mtrr: your CPUs had inconsistent variable MTRR settings
+[    0.406990] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    0.407096] mtrr: probably your BIOS does not setup all CPUs.
+[    0.407194] mtrr: corrected configuration.
+[    0.408772] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.413202] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.413302] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.420854] ACPI: Added _OSI(Module Device)
+[    0.420854] ACPI: Added _OSI(Processor Device)
+[    0.420854] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.436483] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.452138] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    0.456660] ACPI: Interpreter enabled
+[    0.458443] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.458552] ACPI: Using IOAPIC for interrupt routing
+[    0.459034] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.459326] PCI: Using E820 reservations for host bridge windows
+[    0.460660] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.493296] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.494388] acpi PNP0A03:00: fail to add MMCONFIG information, can't access extended configuration space under this bridge
+[    0.497661] PCI host bridge to bus 0000:00
+[    0.498074] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.498266] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.498320] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.498414] pci_bus 0000:00: root bus resource [mem 0x80000000-0xfebfffff window]
+[    0.498478] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.498657] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.498956] acpi PNP0A03:00: OS native features: SHPCHotplug- PCIeHotplug- PME- AER- DPC- LTR-
+[    0.501377] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.505751] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.506890] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.507458] pci 0000:00:01.1: BAR 4 [io  0xc040-0xc04f]
+[    0.507589] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.507659] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.507735] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.507874] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.509363] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.509794] pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    0.510300] pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    0.511082] pci 0000:00:02.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    0.511760] pci 0000:00:02.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    0.512237] pci 0000:00:02.0: BAR 2 [mem 0xfebb0000-0xfebb0fff]
+[    0.512323] pci 0000:00:02.0: ROM [mem 0xfeba0000-0xfebaffff pref]
+[    0.512632] pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.513543] pci 0000:00:03.0: [8086:100e] type 00 class 0x020000 conventional PCI endpoint
+[    0.514183] pci 0000:00:03.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    0.514855] pci 0000:00:03.0: BAR 1 [io  0xc000-0xc03f]
+[    0.514932] pci 0000:00:03.0: ROM [mem 0xfeb00000-0xfeb7ffff pref]
+[    0.525440] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.526328] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.527039] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.527634] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.528115] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.531999] iommu: Default domain type: Translated
+[    0.532116] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.533014] SCSI subsystem initialized
+[    0.535611] ACPI: bus type USB registered
+[    0.536030] usbcore: registered new interface driver usbfs
+[    0.536307] usbcore: registered new interface driver hub
+[    0.536472] usbcore: registered new device driver usb
+[    0.536769] pps_core: LinuxPPS API ver. 1 registered
+[    0.536850] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.537576] PTP clock support registered
+[    0.538920] Advanced Linux Sound Architecture Driver Initialized.
+[    0.547428] NetLabel: Initializing
+[    0.547517] NetLabel:  domain hash size = 128
+[    0.547566] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.548360] NetLabel:  unlabeled traffic allowed by default
+[    0.553271] PCI: Using ACPI for IRQ routing
+[    0.554415] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    0.554633] e820: register RAM buffer resource [mem 0x7ffe0000-0x7fffffff]
+[    0.556341] pci 0000:00:02.0: vgaarb: setting as boot VGA device
+[    0.556576] pci 0000:00:02.0: vgaarb: bridge control possible
+[    0.556679] pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    0.556874] vgaarb: loaded
+[    0.558245] hpet: 3 channels of 0 reserved for per-cpu timers
+[    0.558545] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    0.558669] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    0.564567] clocksource: Switched to clocksource tsc-early
+[    0.595920] pnp: PnP ACPI init
+[    0.600295] pnp: PnP ACPI: found 5 devices
+[    0.605854] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.606711] NET: Registered PF_INET protocol family
+[    0.608275] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.614843] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.615140] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.615321] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.615623] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    0.616433] TCP: Hash tables configured (established 16384 bind 16384)
+[    0.617399] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.618964] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.621535] RPC: Registered named UNIX socket transport module.
+[    0.622039] RPC: Registered udp transport module.
+[    0.622114] RPC: Registered tcp transport module.
+[    0.622161] RPC: Registered tcp-with-tls transport module.
+[    0.622206] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.626135] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.626241] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.626298] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.626351] pci_bus 0000:00: resource 7 [mem 0x80000000-0xfebfffff window]
+[    0.626402] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.627064] pci 0000:00:01.0: PIIX3: Enabling Passive Release
+[    0.627549] pci 0000:00:00.0: Limiting direct PCI/PCI transfers
+[    0.627817] PCI: CLS 0 bytes, default 64
+[    0.628512] NET: Registered PF_INET6 protocol family
+[    0.635732] Segment Routing with IPv6
+[    0.636051] In-situ OAM (IOAM) with IPv6
+[    0.642794] Unpacking initramfs...
+[    0.646820] Initialise system trusted keyrings
+[    0.652354] CTER-PKI: embedded anchors verified (root + kernel-module-sign)
+[    0.652700] Key type blacklist registered
+[    0.653906] workingset: timestamp_bits=56 (anon: 51) max_order=19 bucket_order=0 (anon: 0)
+[    0.658027] Key type nfs_keyring registered
+[    0.659795] NFS: Registering the id_resolver key type
+[    0.660010] Key type id_resolver registered
+[    0.660112] Key type id_legacy registered
+[    0.660322] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.660523] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.675382] integrity: Platform Keyring initialized
+[    0.677215] Key type asymmetric registered
+[    0.677374] Asymmetric key parser 'x509' registered
+[    0.677984] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 250)
+[    0.678858] io scheduler mq-deadline registered
+[    0.679023] io scheduler kyber registered
+[    0.683543] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    0.685286] ACPI: button: Power Button [PWRF]
+[    0.692259] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.698504] 00:04: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.713943] Non-volatile memory driver v1.3
+[    0.716972] ACPI: bus type drm_connector registered
+[    0.719040] bochs-drm 0000:00:02.0: vgaarb: deactivate vga console
+[    0.721026] Console: switching to colour dummy device 80x25
+[    0.726646] [drm] Found bochs VGA, ID 0xb0c5.
+[    0.726743] [drm] Framebuffer size 16384 kB @ 0xfd000000, mmio @ 0xfebb0000.
+[    0.736888] [drm] Initialized bochs-drm 1.0.0 for 0000:00:02.0 on minor 0
+[    0.764163] fbcon: bochs-drmdrmfb (fb0) is primary device
+[    0.799154] Console: switching to colour frame buffer device 160x50
+[    0.817577] bochs-drm 0000:00:02.0: [drm] fb0: bochs-drmdrmfb frame buffer device
+[    0.849156] loop: module loaded
+[    0.863203] scsi host0: ata_piix
+[    0.867017] scsi host1: ata_piix
+[    0.867996] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc040 irq 14 lpm-pol 0
+[    0.868140] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc048 irq 15 lpm-pol 0
+[    0.870370] e100: Intel(R) PRO/100 Network Driver
+[    0.870500] e100: Copyright(c) 1999-2006 Intel Corporation
+[    0.871419] e1000: Intel(R) PRO/1000 Network Driver
+[    0.871518] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    1.034533] ata2: found unknown device (class 0)
+[    1.044686] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    1.083207] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    1.116678] sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    1.129422] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    1.149469] sr 1:0:0:0: Attached scsi generic sg0 type 5
+[    1.152374] ACPI: \_SB_.LNKC: Enabled at IRQ 11
+[    1.653690] e1000 0000:00:03.0 eth0: (PCI:33MHz:32-bit) 52:54:00:12:34:56
+[    1.665554] e1000 0000:00:03.0 eth0: Intel(R) PRO/1000 Network Connection
+[    1.667162] e1000e: Intel(R) PRO/1000 Network Driver
+[    1.667280] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    1.667544] sky2: driver version 1.30
+[    1.679503] usbcore: registered new interface driver usblp
+[    1.679802] usbcore: registered new interface driver usb-storage
+[    1.683667] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.685542] tsc: Refined TSC clocksource calibration: 2799.973 MHz
+[    1.688195] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x285c27088fa, max_idle_ns: 440795248295 ns
+[    1.711671] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.715058] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.724510] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    1.730191] clocksource: Switched to clocksource tsc
+[    1.733093] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    1.740194] rtc_cmos PNP0B00:00: registered as rtc0
+[    1.747064] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    1.750783] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    1.757247] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.760048] hid: raw HID events driver (C) Jiri Kosina
+[    1.765707] usbcore: registered new interface driver usbhid
+[    1.768973] usbhid: USB HID core driver
+[    1.813182] hpyc: loaded, proto v1, mode=enforce
+[    1.816285] hpyc_hv_probe: loaded, see /proc/hpyc_hv
+[    1.818770] hpyc_hv_vmm: cpu0 不具备 VT-x/EPT 条件
+[    1.820519] hpyc_hv_vmm: 启动接管失败 -95（非 VMX 硬件或资源不足），继续普通启动
+[    1.822318] hpyc_hv_vmm: loaded (allow_takeover=1), see /proc/hpyc_hv_vmm
+[    1.855171] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[    1.855171] Please contact the netfilter-devel mailing list if you still need this.
+[    1.879796] Initializing XFRM netlink socket
+[    1.886415] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    1.900223] NET: Registered PF_PACKET protocol family
+[    1.904537] Key type dns_resolver registered
+[    1.925447] IPI shorthand broadcast: enabled
+[    1.996342] sched_clock: Marking stable (2010064492, -14173813)->(2008168018, -12277339)
+[    2.004667] registered taskstats version 1
+[    2.007568] Loading compiled-in X.509 certificates
+[    2.046726] cryptomgr_probe (69) used greatest stack depth: 15344 bytes left
+[    2.061627] Loaded X.509 cert 'CTER: 6d64ea924f5334e1'
+[    2.071821] Loaded X.509 cert 'CTER Code: CTER_Kernel_Module_Signing: 208b676581bef12c'
+[    2.074267] Loaded X.509 cert 'CTER: 17b01fa826166a9e'
+[    2.077280] Loaded X.509 cert 'CTER Code: CTER_Userspace_Program_Signing: 08cf7d8641f4e98f'
+[    2.117204] zswap: loaded using pool lz4
+[    2.126631] Demotion targets for Node 0: null
+[    2.139971] ima: No TPM chip found, activating TPM-bypass!
+[    2.143634] Loading compiled-in module X.509 certificates
+[    2.145596] ima: Allocated hash algorithm: sha1
+[    2.150593] ima: No architecture policies found
+[    2.154408] PM:   Magic number: 6:634:738
+[    2.160544] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    2.165343] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    2.168127] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    2.171987] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    2.175626] ALSA device list:
+[    2.177434]   No soundcards found.
+[    2.532409] clocksource: Watchdog remote CPU 1 read timed out
+[    8.782583] Freeing initrd memory: 181084K
+[    8.786240] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    8.790011] cfg80211: failed to load regulatory.db
+[    8.795490] integrity: Loading X.509 certificate: /etc/keys/x509_ima.der
+[    8.797653] integrity: Problem loading X.509 certificate -126
+[    8.875995] Freeing unused kernel image (initmem) memory: 2860K
+[    8.878147] Write protecting the kernel read-only data: 24576k
+[    8.881815] Freeing unused kernel image (text/rodata gap) memory: 288K
+[    8.883609] Freeing unused kernel image (rodata/data gap) memory: 140K
+[    8.995145] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    8.996600] Run /init as init process
+[    9.135934] mount (71) used greatest stack depth: 13104 bytes left
+[    9.187984] mount (72) used greatest stack depth: 13048 bytes left
+xset: setxattr(/init, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /init
+xset: setxattr(/usr/share/python3/runtime.d/public_modules.rtinstall, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/python3/runtime.d/public_modules.rtinstall
+xset: setxattr(/usr/share/python3/runtime.d/public_modules.rtremove, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/python3/runtime.d/public_modules.rtremove
+xset: setxattr(/usr/share/python3/py3versions.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/python3/py3versions.py
+xset: setxattr(/usr/share/debconf/fix_db.pl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/debconf/fix_db.pl
+xset: setxattr(/usr/share/bug/xserver-xorg-core/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/xserver-xorg-core/script
+xset: setxattr(/usr/share/bug/dpkg, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/dpkg
+xset: setxattr(/usr/share/bug/libgl1-mesa-dri/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/libgl1-mesa-dri/script
+xset: setxattr(/usr/share/bug/libegl-mesa0/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/libegl-mesa0/script
+xset: setxattr(/usr/share/bug/libgbm1/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/libgbm1/script
+xset: setxattr(/usr/share/debconf/frontend, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/debconf/frontend
+xset: setxattr(/usr/share/console-setup/kbdnames-maker, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/console-setup/kbdnames-maker
+xset: setxattr(/usr/share/bug/mesa-libgallium/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/mesa-libgallium/script
+xset: setxattr(/usr/share/bug/libglx-mesa0/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/libglx-mesa0/script
+xset: setxattr(/usr/share/sensible-utils/bin/realpath, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/sensible-utils/bin/realpath
+xset: setxattr(/usr/share/bug/systemd/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/systemd/script
+xset: setxattr(/usr/share/bug/udev/script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/udev/script
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_14, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_14
+xset: setxattr(/usr/share/sensible-utils/bin/gettext, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/sensible-utils/bin/gettext
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_06, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_06
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_13, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_13
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_16, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_16
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_07, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_07
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_05, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_05
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/testsuite, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/testsuite
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_15, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_15
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_04, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_04
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_12, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_12
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_18, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_18
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_11, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_11
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_10, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_10
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_02, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_02
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_03, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_03
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_19, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_19
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_17, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_17
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_01, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_01
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_20, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_20
+xset: setxattr(/usr/share/initramfs-tools/hooks/udev, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/initramfs-tools/hooks/udev
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_09, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_09
+xset: setxattr(/usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_08, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/doc/ucf/examples/ucf_helper_functions/tests/test_08
+xset: setxattr(/usr/share/initramfs-tools/scripts/panic/console_setup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/initramfs-tools/scripts/panic/console_setup
+xset: setxattr(/usr/share/initramfs-tools/scripts/init-top/console_setup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/initramfs-tools/scripts/init-top/console_setup
+xset: setxattr(/usr/share/initramfs-tools/hooks/console_setup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/initramfs-tools/hooks/console_setup
+xset: setxattr(/usr/share/initramfs-tools/scripts/init-bottom/udev, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/initramfs-tools/scripts/init-bottom/udev
+xset: setxattr(/usr/share/initramfs-tools/scripts/init-top/udev, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/initramfs-tools/scripts/init-top/udev
+xset: setxattr(/usr/share/ucf/ucf_helper_functions.sh, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/ucf/ucf_helper_functions.sh
+xset: setxattr(/usr/share/gdb/auto-load/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33-gdb.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/gdb/auto-load/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33-gdb.py
+xset: setxattr(/usr/src/hpyc/sdk/example_client, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/src/hpyc/sdk/example_client
+xset: setxattr(/usr/sbin/dpkg-preconfigure, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/dpkg-preconfigure
+xset: setxattr(/usr/sbin/swapoff, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/swapoff
+xset: setxattr(/usr/sbin/fstab-decode, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/fstab-decode
+xset: setxattr(/usr/share/libgcrypt20/clean-up-unmanaged-libraries, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/libgcrypt20/clean-up-unmanaged-libraries
+xset: setxattr(/usr/sbin/pivot_root, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/pivot_root
+xset: setxattr(/usr/share/gdb/auto-load/usr/lib/x86_64-linux-gnu/libisl.so.23.3.0-gdb.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/gdb/auto-load/usr/lib/x86_64-linux-gnu/libisl.so.23.3.0-gdb.py
+xset: setxattr(/usr/sbin/blkzone, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/blkzone
+xset: setxattr(/usr/sbin/runuser, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/runuser
+xset: setxattr(/usr/src/hpyc/src/hpycd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/src/hpyc/src/hpycd
+xset: setxattr(/usr/sbin/update-fonts-alias, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/update-fonts-alias
+xset: setxattr(/usr/sbin/fsck, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/fsck
+xset: setxattr(/usr/sbin/blockdev, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/blockdev
+xset: setxattr(/usr/sbin/swapon, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/swapon
+xset: setxattr(/usr/sbin/chcpu, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/chcpu
+xset: setxattr(/usr/sbin/chmem, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/chmem
+xset: setxattr(/usr/sbin/fsck.cramfs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/fsck.cramfs
+xset: setxattr(/usr/sbin/ctrlaltdel, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/ctrlaltdel
+xset: setxattr(/usr/sbin/start-stop-daemon, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/start-stop-daemon
+xset: setxattr(/usr/sbin/fstrim, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/fstrim
+xset: setxattr(/usr/sbin/ldattach, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/ldattach
+xset: setxattr(/usr/sbin/tarcat, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/tarcat
+xset: setxattr(/usr/sbin/update-fonts-dir, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/update-fonts-dir
+xset: setxattr(/usr/sbin/zramctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/zramctl
+xset: setxattr(/usr/sbin/fsck.minix, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/fsck.minix
+xset: setxattr(/usr/sbin/blkid, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/blkid
+xset: setxattr(/usr/sbin/blkdiscard, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/blkdiscard
+xset: setxattr(/usr/share/bug/libcryptsetup12, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/share/bug/libcryptsetup12
+xset: setxattr(/usr/sbin/agetty, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/agetty
+xset: setxattr(/usr/sbin/update-fonts-scale, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/update-fonts-scale
+xset: setxattr(/usr/sbin/isosize, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/isosize
+xset: setxattr(/usr/src/hpyc/cli/hpycctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/src/hpyc/cli/hpycctl
+xset: setxattr(/usr/sbin/switch_root, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/switch_root
+xset: setxattr(/usr/sbin/findfs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/findfs
+xset: setxattr(/usr/sbin/dpkg-reconfigure, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/dpkg-reconfigure
+xset: setxattr(/usr/sbin/swaplabel, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/swaplabel
+xset: setxattr(/usr/sbin/mkfs.minix, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/mkfs.minix
+xset: setxattr(/usr/sbin/rmt-tar, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/rmt-tar
+xset: setxattr(/usr/sbin/sulogin, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/sulogin
+xset: setxattr(/usr/sbin/hpycd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/hpycd
+xset: setxattr(/usr/sbin/wipefs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/wipefs
+xset: setxattr(/usr/sbin/losetup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/losetup
+xset: setxattr(/usr/sbin/mkfs.cramfs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/mkfs.cramfs
+xset: setxattr(/usr/sbin/mkfs.bfs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/mkfs.bfs
+xset: setxattr(/usr/bin/rm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/rm
+xset: setxattr(/usr/bin/fc-list, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-list
+xset: setxattr(/usr/bin/cat, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/cat
+xset: setxattr(/usr/bin/setxkbmap, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/setxkbmap
+xset: setxattr(/usr/bin/fc-query, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-query
+xset: setxattr(/usr/sbin/mkswap, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/mkswap
+xset: setxattr(/usr/bin/py3compile, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/py3compile
+xset: setxattr(/usr/bin/date, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/date
+xset: setxattr(/usr/bin/xkbcomp, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xkbcomp
+xset: setxattr(/usr/bin/systemd-inhibit, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-inhibit
+xset: setxattr(/usr/bin/systemd-hwdb, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-hwdb
+xset: setxattr(/usr/bin/systemd-tty-ask-password-agent, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-tty-ask-password-agent
+xset: setxattr(/usr/bin/systemd-stdio-bridge, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-stdio-bridge
+xset: setxattr(/usr/bin/chown, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/chown
+xset: setxattr(/usr/bin/base64, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/base64
+xset: setxattr(/usr/bin/xset, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xset
+xset: setxattr(/usr/bin/sensible-editor, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sensible-editor
+xset: setxattr(/usr/bin/ipcmk, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ipcmk
+xset: setxattr(/usr/bin/link, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/link
+xset: setxattr(/usr/bin/su, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/su
+xset: setxattr(/usr/bin/base32, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/base32
+xset: setxattr(/usr/bin/xrefresh, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xrefresh
+xset: setxattr(/usr/bin/debconf-communicate, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/debconf-communicate
+xset: setxattr(/usr/bin/systemd-ac-power, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-ac-power
+xset: setxattr(/usr/bin/setpriv, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/setpriv
+xset: setxattr(/usr/bin/loginctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/loginctl
+xset: setxattr(/usr/bin/printenv, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/printenv
+xset: setxattr(/usr/bin/ucfr, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ucfr
+xset: setxattr(/usr/bin/xgamma, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xgamma
+xset: setxattr(/usr/bin/b2sum, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/b2sum
+xset: setxattr(/usr/bin/tender-root, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/tender-root
+xset: setxattr(/usr/bin/systemd-escape, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-escape
+xset: setxattr(/usr/bin/update-alternatives, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/update-alternatives
+xset: setxattr(/usr/bin/dpkg-query, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dpkg-query
+xset: setxattr(/usr/sbin/mkfs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/sbin/mkfs
+xset: setxattr(/usr/bin/xstdcmap, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xstdcmap
+xset: setxattr(/usr/bin/xkbprint, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xkbprint
+xset: setxattr(/usr/bin/systemd-creds, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-creds
+xset: setxattr(/usr/bin/systemd-analyze, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-analyze
+xset: setxattr(/usr/bin/systemd-detect-virt, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-detect-virt
+xset: setxattr(/usr/bin/uclampset, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/uclampset
+xset: setxattr(/usr/bin/systemd-cgls, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-cgls
+xset: setxattr(/usr/bin/showrgb, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/showrgb
+xset: setxattr(/usr/bin/debconf, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/debconf
+xset: setxattr(/usr/bin/setterm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/setterm
+xset: setxattr(/usr/bin/mountpoint, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mountpoint
+xset: setxattr(/usr/bin/pinky, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/pinky
+xset: setxattr(/usr/bin/perl5.38.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/perl5.38.2
+xset: setxattr(/usr/bin/xcmsdb, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xcmsdb
+xset: setxattr(/usr/bin/systemd-delta, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-delta
+xset: setxattr(/usr/bin/busctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/busctl
+xset: setxattr(/usr/bin/udevadm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/udevadm
+xset: setxattr(/usr/bin/koi8rxterm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/koi8rxterm
+xset: setxattr(/usr/bin/debconf-show, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/debconf-show
+xset: setxattr(/usr/bin/ls, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ls
+xset: setxattr(/usr/bin/dpkg-statoverride, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dpkg-statoverride
+xset: setxattr(/usr/bin/update-mime-database, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/update-mime-database
+xset: setxattr(/usr/bin/prlimit, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/prlimit
+xset: setxattr(/usr/bin/chmod, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/chmod
+xset: setxattr(/usr/bin/stty, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/stty
+xset: setxattr(/usr/bin/mount, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mount
+xset: setxattr(/usr/bin/sha384sum, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sha384sum
+xset: setxattr(/usr/bin/partx, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/partx
+xset: setxattr(/usr/bin/mkfontdir, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mkfontdir
+xset: setxattr(/usr/bin/rmdir, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/rmdir
+xset: setxattr(/usr/bin/uxterm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/uxterm
+xset: setxattr(/usr/bin/xsetmode, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xsetmode
+xset: setxattr(/usr/bin/lsns, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lsns
+xset: setxattr(/usr/bin/lsmem, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lsmem
+xset: setxattr(/usr/bin/debconf-escape, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/debconf-escape
+xset: setxattr(/usr/bin/sensible-browser, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sensible-browser
+xset: setxattr(/usr/bin/dpkg-divert, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dpkg-divert
+xset: setxattr(/usr/bin/hpycctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/hpycctl
+xset: setxattr(/usr/bin/localectl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/localectl
+xset: setxattr(/usr/bin/sessreg, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sessreg
+xset: setxattr(/usr/bin/umount, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/umount
+xset: setxattr(/usr/bin/dmesg, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dmesg
+xset: setxattr(/usr/bin/select-editor, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/select-editor
+xset: setxattr(/usr/bin/xauth, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xauth
+xset: setxattr(/usr/bin/systemd-path, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-path
+xset: setxattr(/usr/bin/namei, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/namei
+xset: setxattr(/usr/bin/fc-conflist, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-conflist
+xset: setxattr(/usr/bin/utmpdump, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/utmpdump
+xset: setxattr(/usr/bin/mkdir, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mkdir
+xset: setxattr(/usr/bin/dpkg-realpath, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dpkg-realpath
+xset: setxattr(/usr/bin/dir, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dir
+xset: setxattr(/usr/bin/Xorg, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/Xorg
+xset: setxattr(/usr/bin/resizepart, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/resizepart
+xset: setxattr(/usr/bin/systemd-cat, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-cat
+xset: setxattr(/usr/bin/py3clean, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/py3clean
+xset: setxattr(/usr/bin/sensible-terminal, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sensible-terminal
+xset: setxattr(/usr/bin/openbox, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/openbox
+xset: setxattr(/usr/bin/systemd-sysusers, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-sysusers
+xset: setxattr(/usr/bin/systemd-firstboot, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-firstboot
+xset: setxattr(/usr/bin/lscpu, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lscpu
+xset: setxattr(/usr/bin/dpkg-split, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dpkg-split
+xset: setxattr(/usr/bin/sleep, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sleep
+xset: setxattr(/usr/bin/fonttosfnt, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fonttosfnt
+xset: setxattr(/usr/bin/openbox-session, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/openbox-session
+xset: setxattr(/usr/bin/xkbevd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xkbevd
+xset: setxattr(/usr/bin/rev, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/rev
+xset: setxattr(/usr/bin/xkbwatch, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xkbwatch
+xset: setxattr(/usr/bin/xkeystone, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xkeystone
+xset: setxattr(/usr/bin/fc-cat, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-cat
+xset: setxattr(/usr/bin/obxprop, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/obxprop
+xset: setxattr(/usr/bin/systemd-cryptsetup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-cryptsetup
+xset: setxattr(/usr/bin/sync, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sync
+xset: setxattr(/usr/bin/systemd-id128, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-id128
+xset: setxattr(/usr/bin/xrandr, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xrandr
+xset: setxattr(/usr/bin/kernel-install, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/kernel-install
+xset: setxattr(/usr/bin/debconf-copydb, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/debconf-copydb
+xset: setxattr(/usr/bin/vdir, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/vdir
+xset: setxattr(/usr/bin/systemd-machine-id-setup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-machine-id-setup
+xset: setxattr(/usr/bin/pwd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/pwd
+xset: setxattr(/usr/bin/xsetpointer, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xsetpointer
+xset: setxattr(/usr/bin/mcookie, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mcookie
+xset: setxattr(/usr/bin/echo, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/echo
+xset: setxattr(/usr/bin/hardlink, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/hardlink
+xset: setxattr(/usr/bin/tender-desktop, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/tender-desktop
+xset: setxattr(/usr/bin/chgrp, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/chgrp
+xset: setxattr(/usr/bin/systemctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemctl
+xset: setxattr(/usr/bin/systemd-run, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-run
+xset: setxattr(/usr/bin/ucf, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ucf
+xset: setxattr(/usr/bin/sensible-pager, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sensible-pager
+xset: setxattr(/usr/bin/rename.ul, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/rename.ul
+xset: setxattr(/usr/bin/findmnt, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/findmnt
+xset: setxattr(/usr/bin/xinit, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xinit
+xset: setxattr(/usr/bin/stat, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/stat
+xset: setxattr(/usr/bin/xrdb, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xrdb
+xset: setxattr(/usr/bin/numfmt, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/numfmt
+xset: setxattr(/usr/bin/journalctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/journalctl
+xset: setxattr(/usr/bin/ucs2any, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ucs2any
+xset: setxattr(/usr/bin/cp, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/cp
+xset: setxattr(/usr/bin/dircolors, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dircolors
+xset: setxattr(/usr/bin/fc-validate, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-validate
+xset: setxattr(/usr/bin/varlinkctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/varlinkctl
+xset: setxattr(/usr/bin/ucfq, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ucfq
+xset: setxattr(/usr/bin/dpkg-maintscript-helper, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dpkg-maintscript-helper
+xset: setxattr(/usr/bin/startx, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/startx
+xset: setxattr(/usr/bin/mktemp, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mktemp
+xset: setxattr(/usr/bin/ionice, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ionice
+xset: setxattr(/usr/bin/lslocks, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lslocks
+xset: setxattr(/usr/bin/tar, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/tar
+xset: setxattr(/usr/bin/xkbbell, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xkbbell
+xset: setxattr(/usr/bin/pathchk, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/pathchk
+xset: setxattr(/usr/bin/runcon, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/runcon
+xset: setxattr(/usr/bin/fc-pattern, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-pattern
+xset: setxattr(/usr/bin/debconf-set-selections, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/debconf-set-selections
+xset: setxattr(/usr/bin/lsblk, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lsblk
+xset: setxattr(/usr/bin/choom, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/choom
+xset: setxattr(/usr/bin/bdftruncate, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/bdftruncate
+xset: setxattr(/usr/bin/wdctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/wdctl
+xset: setxattr(/usr/bin/csplit, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/csplit
+xset: setxattr(/usr/bin/xsetroot, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xsetroot
+xset: setxattr(/usr/bin/lcf, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lcf
+xset: setxattr(/usr/bin/x86_64-linux-gnu-cpp-13, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/x86_64-linux-gnu-cpp-13
+xset: setxattr(/usr/bin/arch, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/arch
+xset: setxattr(/usr/bin/python3.12, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/python3.12
+xset: setxattr(/usr/bin/pydoc3.12, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/pydoc3.12
+xset: setxattr(/usr/bin/perl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/perl
+xset: setxattr(/usr/bin/setarch, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/setarch
+xset: setxattr(/usr/bin/fmt, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fmt
+xset: setxattr(/usr/bin/fc-scan, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-scan
+xset: setxattr(/usr/bin/fc-match, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-match
+xset: setxattr(/usr/bin/hpyc-sdk-example, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/hpyc-sdk-example
+xset: setxattr(/usr/bin/stdbuf, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/stdbuf
+xset: setxattr(/usr/bin/mknod, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mknod
+xset: setxattr(/usr/bin/delpart, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/delpart
+xset: setxattr(/usr/bin/uname, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/uname
+xset: setxattr(/usr/bin/dd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dd
+xset: setxattr(/usr/bin/chcon, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/chcon
+xset: setxattr(/usr/bin/xhost, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xhost
+xset: setxattr(/usr/bin/basenc, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/basenc
+xset: setxattr(/usr/bin/mkfontscale, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mkfontscale
+xset: setxattr(/usr/bin/true, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/true
+xset: setxattr(/usr/bin/xkbvleds, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xkbvleds
+xset: setxattr(/usr/bin/gtf, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/gtf
+xset: setxattr(/usr/bin/linux-panic, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/linux-panic
+xset: setxattr(/usr/bin/pr, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/pr
+xset: setxattr(/usr/bin/more, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/more
+xset: setxattr(/usr/bin/fc-cache, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/fc-cache
+xset: setxattr(/usr/bin/xterm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xterm
+xset: setxattr(/usr/bin/false, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/false
+xset: setxattr(/usr/bin/sha224sum, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/sha224sum
+xset: setxattr(/usr/bin/systemd-sysext, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-sysext
+xset: setxattr(/usr/bin/systemd-notify, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-notify
+xset: setxattr(/usr/bin/addpart, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/addpart
+xset: setxattr(/usr/bin/ln, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ln
+xset: setxattr(/usr/bin/lslogins, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lslogins
+xset: setxattr(/usr/bin/dpkg-trigger, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/dpkg-trigger
+xset: setxattr(/usr/bin/join, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/join
+xset: setxattr(/usr/bin/systemd-socket-activate, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-socket-activate
+xset: setxattr(/usr/bin/hostnamectl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/hostnamectl
+xset: setxattr(/usr/bin/df, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/df
+xset: setxattr(/usr/bin/mv, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/mv
+xset: setxattr(/usr/bin/systemd-tmpfiles, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-tmpfiles
+xset: setxattr(/usr/bin/xmodmap, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xmodmap
+xset: setxattr(/usr/bin/pygettext3.12, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/pygettext3.12
+xset: setxattr(/usr/bin/systemd-ask-password, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-ask-password
+xset: setxattr(/usr/bin/obamenu, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/obamenu
+xset: setxattr(/usr/bin/debconf-apt-progress, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/debconf-apt-progress
+xset: setxattr(/usr/bin/systemd-mount, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-mount
+xset: setxattr(/usr/bin/lsipc, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lsipc
+xset: setxattr(/usr/bin/gdm-control, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/gdm-control
+xset: setxattr(/usr/bin/systemd-cryptenroll, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-cryptenroll
+xset: setxattr(/usr/bin/systemd-cgtop, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-cgtop
+xset: setxattr(/usr/bin/getopt, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/getopt
+xset: setxattr(/usr/bin/networkctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/networkctl
+xset: setxattr(/usr/bin/ptx, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/ptx
+xset: setxattr(/usr/bin/nice, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/nice
+xset: setxattr(/usr/bin/lxterm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/lxterm
+xset: setxattr(/usr/bin/iceauth, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/iceauth
+xset: setxattr(/usr/bin/xvidtune, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/xvidtune
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmemusage.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmemusage.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libresolv.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libresolv.so.2
+xset: setxattr(/usr/bin/whereis, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/whereis
+xset: setxattr(/usr/bin/touch, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/touch
+xset: setxattr(/usr/bin/systemd-repart, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/systemd-repart
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXmu.so.6.2.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXmu.so.6.2.0
+xset: setxattr(/usr/bin/bdftopcf, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/bdftopcf
+xset: setxattr(/usr/bin/timedatectl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/bin/timedatectl
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmtdev.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmtdev.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcap-ng.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcap-ng.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libhwy_test.so.1.0.7, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libhwy_test.so.1.0.7
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libz.so.1.3, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libz.so.1.3
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmenuw.so.6.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmenuw.so.6.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libheif/plugins/libheif-aomdec.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libheif/plugins/libheif-aomdec.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/j2k.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/j2k.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/ff.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/ff.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/lzma.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/lzma.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/pnm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/pnm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/id3.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/id3.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/gif.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/gif.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/liblcms2.so.2.0.14, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/liblcms2.so.2.0.14
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libnss_files.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libnss_files.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/bz2.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/bz2.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/jxl.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/jxl.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/webp.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/webp.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/svg.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/svg.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/lbm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/lbm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/ico.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/ico.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/zlib.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/zlib.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/tga.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/tga.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/xpm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/xpm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/ani.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/ani.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/ps.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/ps.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/argb.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/argb.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/qoi.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/qoi.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/png.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/png.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/jpeg.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/jpeg.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/xbm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/xbm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/heif.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/heif.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/bmp.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/bmp.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/loaders/tiff.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/loaders/tiff.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/filters/colormod.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/filters/colormod.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/filters/testfilter.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/filters/testfilter.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/imlib2/filters/bumpmap.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/imlib2/filters/bumpmap.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/glib-2.0/gio-querymodules, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/glib-2.0/gio-querymodules
+xset: setxattr(/usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libavahi-common.so.3.5.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libavahi-common.so.3.5.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-util.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-util.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXfixes.so.3.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXfixes.so.3.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/glib-2.0/gio-launch-desktop, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/glib-2.0/gio-launch-desktop
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpthread.so.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpthread.so.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmd.so.0.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmd.so.0.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libreadline.so.8.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libreadline.so.8.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgraphite2.so.3.2.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgraphite2.so.3.2.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libacl.so.1.1.2302, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libacl.so.1.1.2302
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libhistory.so.8.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libhistory.so.8.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgpg-error.so.0.34.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgpg-error.so.0.34.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-glx.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-glx.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libspectre.so.1.1.12, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libspectre.so.1.1.12
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libhogweed.so.6.8, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libhogweed.so.6.8
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libkrb5.so.3.3, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libkrb5.so.3.3
+xset: setxattr(/usr/lib/x86_64-linux-gnu/utempter/utempter, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/utempter/utempter
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libidn2.so.0.4.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libidn2.so.0.4.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libwebp.so.7.1.8, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libwebp.so.7.1.8
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXt.so.6.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXt.so.6.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXrender.so.1.3.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXrender.so.1.3.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXpm.so.4.11.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXpm.so.4.11.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libEGL.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libEGL.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libseccomp.so.2.5.5, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libseccomp.so.2.5.5
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libexpatw.so.1.9.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libexpatw.so.1.9.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgnutls.so.30.37.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgnutls.so.30.37.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libudev.so.1.7.8, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libudev.so.1.7.8
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXfont2.so.2.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXfont2.so.2.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libfontenc.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libfontenc.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpciaccess.so.0.11.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpciaccess.so.0.11.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmvec.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmvec.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libopenjp2.so.2.5.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libopenjp2.so.2.5.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libtic.so.6.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libtic.so.6.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXft.so.2.3.6, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXft.so.2.3.6
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libSM.so.6.0.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libSM.so.6.0.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libX11.so.6.4.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libssl.so.3, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libssl.so.3
+xset: setxattr(/usr/lib/x86_64-linux-gnu/engines-3/padlock.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/engines-3/padlock.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/engines-3/loader_attic.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/engines-3/loader_attic.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/engines-3/afalg.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/engines-3/afalg.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdatrie.so.1.4.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdatrie.so.1.4.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/openbox-xdg-autostart, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/openbox-xdg-autostart
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-render.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-render.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libhwy.so.1.0.7, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libhwy.so.1.0.7
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libanl.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libanl.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libsmartcols.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libsmartcols.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/Hash/Util/Util.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/Hash/Util/Util.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcairo.so.2.11800.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcairo.so.2.11800.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/Fcntl/Fcntl.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/Fcntl/Fcntl.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/File/Glob/Glob.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/File/Glob/Glob.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/IO/IO.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/IO/IO.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/attributes/attributes.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/attributes/attributes.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/Cwd/Cwd.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/Cwd/Cwd.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0.5200.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0.5200.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmpc.so.3.3.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmpc.so.3.3.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/List/Util/Util.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/List/Util/Util.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgmp.so.10.5.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgmp.so.10.5.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXmuu.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXmuu.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcups.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcups.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/re/re.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/re/re.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl-base/auto/POSIX/POSIX.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl-base/auto/POSIX/POSIX.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libisl.so.23.3.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libisl.so.23.3.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXau.so.6.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpaper.so.1.1.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpaper.so.1.1.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdevmapper.so.1.02.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdevmapper.so.1.02.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpamc.so.0.82.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpamc.so.0.82.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXi.so.6.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXi.so.6.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libthread_db.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libthread_db.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpixman-1.so.0.42.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpixman-1.so.0.42.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpango-1.0.so.0.5200.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpango-1.0.so.0.5200.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libjbig2dec.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libjbig2dec.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdl.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdl.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libstartup-notification-1.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libstartup-notification-1.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libjson-c.so.5.3.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libjson-c.so.5.3.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libLerc.so.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libLerc.so.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1.125.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1.125.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libaom.so.3.8.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libaom.so.3.8.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdbus-1.so.3.32.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdbus-1.so.3.32.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgif.so.7.2.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgif.so.7.2.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/openbox-autostart, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/openbox-autostart
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libharfbuzz.so.0.60830.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libharfbuzz.so.0.60830.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXinerama.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXinerama.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpanelw.so.6.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpanelw.so.6.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpcprofile.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpcprofile.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libGLX.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libncursesw.so.6.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libncursesw.so.6.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libunistring.so.5.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libunistring.so.5.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgthread-2.0.so.0.8000.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgthread-2.0.so.0.8000.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgbm.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgbm.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libobrender.so.32.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libobrender.so.32.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxkbfile.so.1.0.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxkbfile.so.1.0.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpng16.so.16.43.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpng16.so.16.43.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcom_err.so.2.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcom_err.so.2.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libtinfo.so.6.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libtinfo.so.6.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmpfr.so.6.2.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmpfr.so.6.2.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libunwind-ptrace.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libunwind-ptrace.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libsensors.so.5.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libsensors.so.5.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdrop_ambient.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdrop_ambient.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpam_misc.so.0.82.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpam_misc.so.0.82.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpangocairo-1.0.so.0.5200.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpangocairo-1.0.so.0.5200.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libnss_dns.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libnss_dns.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libevdev.so.2.3.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libevdev.so.2.3.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libc_malloc_debug.so.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libc_malloc_debug.so.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/perl5/5.38/auto/Locale/gettext/gettext.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/perl5/5.38/auto/Locale/gettext/gettext.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libijs-0.35.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libijs-0.35.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libnettle.so.8.8, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libnettle.so.8.8
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libsystemd.so.0.38.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libsystemd.so.0.38.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdrm_intel.so.1.125.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdrm_intel.so.1.125.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpam.so.0.85.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpam.so.0.85.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-pnm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-pnm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ani.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ani.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdb-5.3.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdb-5.3.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libapparmor.so.1.17.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libapparmor.so.1.17.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libargon2.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libargon2.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-xbm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-xbm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tga.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tga.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-qtif.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-qtif.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-xpm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-xpm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-gif.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-gif.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ico.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-ico.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-icns.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-icns.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-bmp.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-bmp.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tiff.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-tiff.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libfontconfig.so.1.12.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libfontconfig.so.1.12.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libavahi-client.so.3.2.9, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libavahi-client.so.3.2.9
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libhwy_contrib.so.1.0.7, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libhwy_contrib.so.1.0.7
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgcc_s.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.3, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.3
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libunwind-coredump.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libunwind-coredump.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libjxl_threads.so.0.7.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libjxl_threads.so.0.7.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/krb5/plugins/preauth/spake.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/krb5/plugins/preauth/spake.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXrandr.so.2.2.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXrandr.so.2.2.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libattr.so.1.1.2502, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libattr.so.1.1.2502
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libselinux.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libselinux.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxml2.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxml2.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdeflate.so.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdeflate.so.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpangoxft-1.0.so.0.5200.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpangoxft-1.0.so.0.5200.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libjpeg.so.8.2.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libjpeg.so.8.2.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libmount.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/librsvg-2.so.2.50.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/librsvg-2.so.2.50.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.3, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.3
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libnsl.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libnsl.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libjxl.so.0.7.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libjxl.so.0.7.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-tpm2.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-tpm2.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libfreetype.so.6.20.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libfreetype.so.6.20.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-pkcs11.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-pkcs11.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-fido2.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/cryptsetup/libcryptsetup-token-systemd-fido2.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXxf86vm.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXxf86vm.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libtiff.so.6.0.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libtiff.so.6.0.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libGL.so.1.7.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libGL.so.1.7.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/librt.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/librt.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libkeyutils.so.1.10, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libkeyutils.so.1.10
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libaudit.so.1.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libaudit.so.1.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libutempter.so.1.2.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libutempter.so.1.2.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libfdisk.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libfdisk.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libid3tag.so.0.3.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libid3tag.so.0.3.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXext.so.6.4.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXext.so.6.4.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libobt.so.2.0.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libobt.so.2.0.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libutil.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libutil.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libbrotlienc.so.1.1.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libbrotlienc.so.1.1.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libformw.so.6.4, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libformw.so.6.4
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libdrm.so.2.125.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libdrm.so.2.125.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libthai.so.0.3.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libthai.so.0.3.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/gbm/dri_gbm.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/gbm/dri_gbm.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXcursor.so.1.0.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXcursor.so.1.0.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libnss_compat.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libnss_compat.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libImlib2.so.1.12.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libImlib2.so.1.12.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libunwind-x86_64.so.8.0.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libunwind-x86_64.so.8.0.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libunwind.so.8.0.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libunwind.so.8.0.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libfribidi.so.0.4.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libfribidi.so.0.4.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libXaw7.so.7.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libXaw7.so.7.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libBrokenLocale.so.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libBrokenLocale.so.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libpsx.so.2.66, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libpsx.so.2.66
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libelf-0.190.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libelf-0.190.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/systemd/libsystemd-core-255.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/systemd/libsystemd-core-255.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libm.so.6, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libm.so.6
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcairo-gobject.so.2.11800.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcairo-gobject.so.2.11800.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libp11-kit.so.0.3.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libp11-kit.so.0.3.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libidn.so.12.6.5, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libidn.so.12.6.5
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcrypto.so.3, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libedit.so.2.0.72, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libedit.so.2.0.72
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libxcvt.so.0.1.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libxcvt.so.0.1.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libwebpdemux.so.2.0.14, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libwebpdemux.so.2.0.14
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgdk_pixbuf-2.0.so.0.4200.10, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgdk_pixbuf-2.0.so.0.4200.10
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libnss_hesiod.so.2, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libnss_hesiod.so.2
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libcap.so.2.66, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libcap.so.2.66
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libjbig.so.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libjbig.so.0
+xset: setxattr(/usr/lib/x86_64-linux-gnu/dri/libdril_dri.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/dri/libdril_dri.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0.0.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libsharpyuv.so.0.0.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libheif.so.1.17.6, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libheif.so.1.17.6
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libc.so.6, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libc.so.6
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+xset: setxattr(/usr/lib/kernel/install.d/90-uki-copy.install, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/kernel/install.d/90-uki-copy.install
+xset: setxattr(/usr/lib/kernel/install.d/55-initrd.install, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/kernel/install.d/55-initrd.install
+xset: setxattr(/usr/lib/kernel/install.d/90-loaderentry.install, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/kernel/install.d/90-loaderentry.install
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libICE.so.6.3.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libICE.so.6.3.0
+xset: setxattr(/usr/lib/kernel/install.d/50-depmod.install, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/kernel/install.d/50-depmod.install
+xset: setxattr(/usr/lib/init/init-d-script, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/init/init-d-script
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libkmod.so.2.4.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libkmod.so.2.4.1
+xset: setxattr(/usr/lib/python3.12/encodings/rot_13.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/encodings/rot_13.py
+xset: setxattr(/usr/lib/python3.12/base64.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/base64.py
+xset: setxattr(/usr/lib/python3.12/timeit.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/timeit.py
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libEGL_mesa.so.0.0.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libEGL_mesa.so.0.0.0
+xset: setxattr(/usr/lib/python3.12/pdb.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/pdb.py
+xset: setxattr(/usr/lib/x86_64-linux-gnu/systemd/libsystemd-shared-255.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/systemd/libsystemd-shared-255.so
+xset: setxattr(/usr/lib/python3.12/test/regrtest.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/test/regrtest.py
+xset: setxattr(/usr/lib/python3.12/test/support/smtpd.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/test/support/smtpd.py
+xset: setxattr(/usr/lib/python3.12/pydoc.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/pydoc.py
+xset: setxattr(/usr/lib/python3.12/tarfile.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/tarfile.py
+xset: setxattr(/usr/lib/python3.12/tabnanny.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/tabnanny.py
+xset: setxattr(/usr/lib/python3.12/quopri.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/quopri.py
+xset: setxattr(/usr/lib/python3.12/trace.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/trace.py
+xset: setxattr(/usr/lib/python3.12/cProfile.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/cProfile.py
+xset: setxattr(/usr/lib/python3.12/smtplib.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/smtplib.py
+xset: setxattr(/usr/lib/python3.12/platform.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/platform.py
+xset: setxattr(/usr/lib/python3.12/uu.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/uu.py
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_lsprof.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_lsprof.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_testbuffer.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_testbuffer.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_bz2.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_bz2.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_xxtestfuzz.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_xxtestfuzz.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/profile.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/profile.py
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_codecs_tw.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_codecs_tw.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/cgi.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/cgi.py
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_xxinterpchannels.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_xxinterpchannels.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_posixshmem.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_posixshmem.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_testsinglephase.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_testsinglephase.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_multibytecodec.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_multibytecodec.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/readline.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/readline.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_ctypes_test.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_ctypes_test.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_testimportmultiple.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_testimportmultiple.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_lzma.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_lzma.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_zoneinfo.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_zoneinfo.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_testinternalcapi.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_testinternalcapi.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_curses.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_curses.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_codecs_kr.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_codecs_kr.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/mmap.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/mmap.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_queue.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_queue.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/ossaudiodev.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/ossaudiodev.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/resource.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/resource.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_codecs_iso2022.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_codecs_iso2022.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_dbm.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_dbm.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_curses_panel.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_curses_panel.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_testclinic.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_testclinic.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_decimal.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_decimal.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/termios.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/termios.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_xxsubinterpreters.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_xxsubinterpreters.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/xxlimited.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/xxlimited.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_codecs_cn.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_codecs_cn.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/xxlimited_35.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/xxlimited_35.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_multiprocessing.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_multiprocessing.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/audioop.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/audioop.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_crypt.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_crypt.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/xxsubtype.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/xxsubtype.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_contextvars.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_contextvars.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_codecs_jp.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_codecs_jp.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_testmultiphase.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_testmultiphase.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/systemd/systemd-fsck, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-fsck
+xset: setxattr(/usr/lib/systemd/systemd-sulogin-shell, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-sulogin-shell
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_testcapi.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_testcapi.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_codecs_hk.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_codecs_hk.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_hashlib.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_hashlib.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/systemd/systemd-tpm2-setup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-tpm2-setup
+xset: setxattr(/usr/lib/systemd/systemd-storagetm, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-storagetm
+xset: setxattr(/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-x86_64-linux-gnu.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-x86_64-linux-gnu.so
+xset: setxattr(/usr/lib/systemd/systemd-network-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-network-generator
+xset: setxattr(/usr/lib/systemd/systemd-fsckd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-fsckd
+xset: setxattr(/usr/lib/systemd/systemd-cgroups-agent, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-cgroups-agent
+xset: setxattr(/usr/lib/systemd/systemd-time-wait-sync, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-time-wait-sync
+xset: setxattr(/usr/lib/systemd/systemd-sysctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-sysctl
+xset: setxattr(/usr/lib/python3.12/webbrowser.py, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/python3.12/webbrowser.py
+xset: setxattr(/usr/lib/systemd/systemd-pstore, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-pstore
+xset: setxattr(/usr/lib/systemd/systemd-shutdown, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-shutdown
+xset: setxattr(/usr/lib/systemd/systemd-sysv-install, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-sysv-install
+xset: setxattr(/usr/lib/systemd/systemd-reply-password, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-reply-password
+xset: setxattr(/usr/lib/systemd/systemd-sysupdate, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-sysupdate
+xset: setxattr(/usr/lib/systemd/systemd-boot-check-no-failures, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-boot-check-no-failures
+xset: setxattr(/usr/lib/systemd/systemd-quotacheck, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-quotacheck
+xset: setxattr(/usr/lib/systemd/systemd-pcrlock, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-pcrlock
+xset: setxattr(/usr/lib/systemd/systemd-localed, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-localed
+xset: setxattr(/usr/lib/systemd/systemd-timedated, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-timedated
+xset: setxattr(/usr/lib/systemd/systemd-initctl, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-initctl
+xset: setxattr(/usr/lib/systemd/systemd-sleep, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-sleep
+xset: setxattr(/usr/lib/systemd/systemd-battery-check, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-battery-check
+xset: setxattr(/usr/lib/systemd/systemd-rfkill, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-rfkill
+xset: setxattr(/usr/lib/systemd/systemd-socket-proxyd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-socket-proxyd
+xset: setxattr(/usr/lib/systemd/systemd-logind, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-logind
+xset: setxattr(/usr/lib/systemd/systemd-update-done, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-update-done
+xset: setxattr(/usr/lib/systemd/systemd-backlight, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-backlight
+xset: setxattr(/usr/lib/systemd/systemd-bsod, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-bsod
+xset: setxattr(/usr/lib/systemd/systemd-modules-load, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-modules-load
+xset: setxattr(/usr/lib/systemd/systemd-volatile-root, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-volatile-root
+xset: setxattr(/usr/lib/systemd/systemd-makefs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-makefs
+xset: setxattr(/usr/lib/systemd/systemd-user-sessions, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-user-sessions
+xset: setxattr(/usr/lib/systemd/systemd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd
+xset: setxattr(/usr/lib/systemd/systemd-veritysetup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-veritysetup
+xset: setxattr(/usr/lib/systemd/systemd-networkd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-networkd
+xset: setxattr(/usr/lib/systemd/systemd-measure, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-measure
+xset: setxattr(/usr/lib/systemd/systemd-hibernate-resume, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-hibernate-resume
+xset: setxattr(/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-hibernate-resume-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-hibernate-resume-generator
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-run-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-run-generator
+xset: setxattr(/usr/lib/systemd/systemd-update-utmp, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-update-utmp
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-system-update-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-system-update-generator
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-integritysetup-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-integritysetup-generator
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-rc-local-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-rc-local-generator
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-veritysetup-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-veritysetup-generator
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-gpt-auto-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-gpt-auto-generator
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-sysv-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-sysv-generator
+xset: setxattr(/usr/lib/systemd/systemd-hostnamed, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-hostnamed
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-fstab-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-fstab-generator
+xset: setxattr(/usr/lib/systemd/systemd-remount-fs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-remount-fs
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-cryptsetup-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-cryptsetup-generator
+xset: setxattr(/usr/lib/systemd/systemd-binfmt, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-binfmt
+xset: setxattr(/usr/lib/systemd/systemd-integritysetup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-integritysetup
+xset: setxattr(/usr/lib/systemd/systemd-xdg-autostart-condition, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-xdg-autostart-condition
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-getty-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-getty-generator
+xset: setxattr(/usr/lib/systemd/user-generators/systemd-xdg-autostart-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/user-generators/systemd-xdg-autostart-generator
+xset: setxattr(/usr/lib/systemd/systemd-user-runtime-dir, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-user-runtime-dir
+xset: setxattr(/usr/lib/systemd/systemd-random-seed, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-random-seed
+xset: setxattr(/usr/lib/systemd/systemd-executor, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-executor
+xset: setxattr(/usr/lib/systemd/system-generators/systemd-debug-generator, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/system-generators/systemd-debug-generator
+xset: setxattr(/usr/lib/systemd/systemd-journald, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-journald
+xset: setxattr(/usr/lib/udev/iocost, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/iocost
+xset: setxattr(/usr/lib/udev/scsi_id, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/scsi_id
+xset: setxattr(/usr/lib/udev/fido_id, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/fido_id
+xset: setxattr(/usr/lib/udev/cdrom_id, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/cdrom_id
+xset: setxattr(/usr/lib/udev/ata_id, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/ata_id
+xset: setxattr(/usr/lib/xorg/modules/libshadowfb.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libshadowfb.so
+xset: setxattr(/usr/lib/xorg/modules/libshadow.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libshadow.so
+xset: setxattr(/usr/lib/udev/v4l_id, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/v4l_id
+xset: setxattr(/usr/lib/udev/mtd_probe, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/mtd_probe
+xset: setxattr(/usr/lib/xorg/modules/extensions/libglx.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/extensions/libglx.so
+xset: setxattr(/usr/lib/xorg/modules/libfbdevhw.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libfbdevhw.so
+xset: setxattr(/usr/lib/xorg/modules/drivers/fbdev_drv.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/drivers/fbdev_drv.so
+xset: setxattr(/usr/lib/xorg/modules/libint10.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libint10.so
+xset: setxattr(/usr/lib/udev/dmi_memory_id, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/udev/dmi_memory_id
+xset: setxattr(/usr/lib/xorg/modules/drivers/modesetting_drv.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/drivers/modesetting_drv.so
+xset: setxattr(/usr/lib/xorg/modules/input/evdev_drv.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/input/evdev_drv.so
+xset: setxattr(/usr/lib/xorg/modules/libglamoregl.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libglamoregl.so
+xset: setxattr(/usr/lib/xorg/modules/libwfb.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libwfb.so
+xset: setxattr(/usr/lib/xorg/modules/libvgahw.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libvgahw.so
+xset: setxattr(/usr/libexec/tender-desktop-session, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/tender-desktop-session
+xset: setxattr(/usr/lib/xorg/Xorg, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/Xorg
+xset: setxattr(/usr/libexec/dpkg/dpkg-db-backup, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/dpkg/dpkg-db-backup
+xset: setxattr(/usr/lib/xorg/modules/libexa.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/libexa.so
+xset: setxattr(/usr/libexec/tender-privd, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/tender-privd
+xset: setxattr(/usr/libexec/tender-desktop-terminal, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/tender-desktop-terminal
+xset: setxattr(/usr/lib/xorg/modules/input/inputtest_drv.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/xorg/modules/input/inputtest_drv.so
+xset: setxattr(/usr/libexec/tender-restricted-shell, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/tender-restricted-shell
+xset: setxattr(/usr/libexec/dpkg/dpkg-db-keeper, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/dpkg/dpkg-db-keeper
+xset: setxattr(/usr/libexec/coreutils/libstdbuf.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/coreutils/libstdbuf.so
+xset: setxattr(/etc/xdg/openbox/environment, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/xdg/openbox/environment
+xset: setxattr(/etc/xdg/openbox/autostart, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/xdg/openbox/autostart
+xset: setxattr(/etc/cron.daily/dpkg, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/cron.daily/dpkg
+xset: setxattr(/etc/X11/Xreset, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/X11/Xreset
+xset: setxattr(/etc/X11/xinit/xinitrc, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/X11/xinit/xinitrc
+xset: setxattr(/lib/x86_64-linux-gnu/libcryptsetup.so.12.10.0, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /lib/x86_64-linux-gnu/libcryptsetup.so.12.10.0
+xset: setxattr(/etc/X11/xinit/xserverrc, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/X11/xinit/xserverrc
+xset: setxattr(/etc/X11/Xsession, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/X11/Xsession
+xset: setxattr(/sbin/kexec, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /sbin/kexec
+xset: setxattr(/etc/init.d/x11-common, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /etc/init.d/x11-common
+xset: setxattr(/usr/libexec/tender-xinitrc, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/tender-xinitrc
+xset: setxattr(/sbin/xset, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /sbin/xset
+xset: setxattr(/bin/busybox, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /bin/busybox
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libLLVM.so.20.1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libLLVM.so.20.1
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so
+xset: setxattr(/usr/lib/x86_64-linux-gnu/libgs.so.10.02, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/x86_64-linux-gnu/libgs.so.10.02
+xset: setxattr(/usr/libexec/gcc/x86_64-linux-gnu/13/cc1, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/libexec/gcc/x86_64-linux-gnu/13/cc1
+xset: setxattr(/usr/lib/systemd/systemd-growfs, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-growfs
+xset: setxattr(/usr/lib/systemd/systemd-pcrextend, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-pcrextend
+xset: setxattr(/usr/lib/systemd/systemd-networkd-wait-online, security.ima): Invalid argument (errno=22)
+ima: FAILED to apply security.ima for /usr/lib/systemd/systemd-networkd-wait-online
+ima: xattr apply failed; refusing to load enforcement policy
+[   14.044466] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000100
+[   14.045004] CPU: 0 UID: 0 PID: 1 Comm: init Not tainted 7.4.0-rc6-tender-safeguard #1 PREEMPT(full) 
+[   14.045138] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   14.045343] Call Trace:
+[   14.045857]  <TASK>
+[   14.046062]  vpanic+0x32b/0x3c0
+[   14.046331]  panic+0x5e/0x60
+[   14.046370]  do_exit+0x8dc/0xa60
+[   14.046407]  do_group_exit+0x2b/0x80
+[   14.046444]  __x64_sys_exit_group+0x13/0x20
+[   14.046494]  x64_sys_call+0x1962/0x1970
+[   14.046533]  do_syscall_64+0xdf/0x4c0
+[   14.046572]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   14.046730] RIP: 0033:0x467bbd
+[   14.046950] Code: 48 89 c3 e9 07 9b f9 ff 0f 1f 44 00 00 f3 0f 1e fa 48 c7 c6 e0 ff ff ff ba e7 00 00 00 eb 07 66 0f 1f 44 00 00 f4 89 d0 0f 05 <48> 3d 00 f0 ff ff 76 f3 f7 d8 64 89 06 eb ec 0f 1f 40 00 f3 0f 1e
+[   14.047143] RSP: 002b:00007ffdd302ed38 EFLAGS: 00000202 ORIG_RAX: 00000000000000e7
+[   14.047232] RAX: ffffffffffffffda RBX: 00007ffdd3030f04 RCX: 0000000000467bbd
+[   14.047304] RDX: 00000000000000e7 RSI: ffffffffffffffe0 RDI: 0000000000000001
+[   14.047367] RBP: 0000000000000004 R08: 00007ffdd302ee20 R09: 0000000000000128
+[   14.047426] R10: 0000000000000000 R11: 0000000000000202 R12: 00007ffdd302f0f8
+[   14.047484] R13: 00007ffdd302f110 R14: 0000000000000000 R15: 0000000000000001
+[   14.047595]  </TASK>
+[   14.064983] Kernel Offset: 0x28200000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+[   14.066371] ---[ end Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000100 ]---
+qemu-system-x86_64: terminating on signal 15 from pid 18619 (/root/.pyenv/versions/3.14.8/bin/python3)

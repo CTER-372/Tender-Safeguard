@@ -596,6 +596,29 @@ if [[ -f "$PRE_SIGNED/manifest.list" ]]; then
 	done < "$PRE_SIGNED/manifest.list"
 fi
 signed=$(wc -l < "$manifest")
+# An IMA xattr value is [version][type] + payload, where DIGSIG=0x03 at
+# version 0x02 identifies a detached CMS/PKCS#7 signature.  The CTER signing
+# service (and the offline pre-signed blobs) return bare CMS DER (0x30 ...),
+# which the kernel rejects in ima_inode_setxattr, so prepend the header to
+# every shipped blob.  The cache keeps the raw CMS so re-runs stay cheap and
+# the header application is idempotent.
+python3 - "$ROOTFS/etc/ima/sigs" <<'PYEOF'
+import os
+import sys
+
+hdr = b"\x02\x03"
+d = sys.argv[1]
+for name in os.listdir(d):
+    if not name.endswith(".sig"):
+        continue
+    p = os.path.join(d, name)
+    with open(p, "rb") as fh:
+        data = fh.read()
+    if data[:2] == hdr:
+        continue
+    with open(p, "wb") as fh:
+        fh.write(hdr + data)
+PYEOF
 chmod 0444 "$manifest"
 chmod 0555 "$ROOTFS/etc/ima/sigs"
 printf 'Signed %d shipped executables and shared libraries via the CTER online signing service\n' "$signed"
