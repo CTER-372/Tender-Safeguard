@@ -103,6 +103,33 @@ build_evmctl() {
 	EVMCTL_LD="$evm_src/src/.libs"
 }
 
+# Build libxml2 without ICU support.  Ubuntu's libxml2 links libicuuc, whose
+# libicudata data file is too large for the CTER online signing service, so the
+# stock .so cannot ship under IMA enforce.  Rebuild from source with the ICU
+# code paths disabled; the SONAME stays libxml2.so.2 so existing NEEDED entries
+# (libobt, librsvg, update-mime-database) keep resolving.  Build deps beyond the
+# toolchain are not needed (-without-icu also drops the pkg-config icu probe).
+XML2_LIB=""
+build_xml2() {
+	local src="$CACHE_DIR/libxml2-2.9.14"
+	local lib="$src/.libs/libxml2.so.2"
+	if [[ -e "$lib" ]]; then
+		XML2_LIB="$lib"
+		return 0
+	fi
+	extract "libxml2-2.9.14.tar.xz" "$src" configure
+	(
+		cd "$src"
+		./configure --prefix=/usr --disable-static \
+			--without-icu --without-python --without-lzma --without-zlib \
+			--without-html --without-http --without-ftp --without-legacy \
+			--without-docbook >/dev/null
+		make -j"$JOBS" >/dev/null
+	)
+	[[ -e "$lib" ]] || die "libxml2 build failed"
+	XML2_LIB="$lib"
+}
+
 for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
 	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
 	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
@@ -140,6 +167,14 @@ fetch "linux-panic-${PANIC_COMMIT:0:7}.tar.gz" \
 fetch "ima-evm-utils_1.5.orig.tar.gz" \
 	"https://deb.debian.org/debian/pool/main/i/ima-evm-utils/ima-evm-utils_1.5.orig.tar.gz" \
 	'de59f63ec63c81baa9403cb37f0609b4f5bb83ae60f4f18732ba65cdbd79605a'
+# libxml2 is rebuilt without ICU below: the distro build links libicuuc and
+# drags libicudata (29MB) into the runtime closure, which the CTER signing
+# service rejects as too large.  A --without-icu libxml2 keeps the same SONAME
+# (libxml2.so.2) so libobt/librsvg/update-mime-database link unchanged, and lets
+# us delete the whole ICU stack from the rootfs.
+fetch "libxml2-2.9.14.tar.xz" \
+	"https://download.gnome.org/sources/libxml2/2.9/libxml2-2.9.14.tar.xz" \
+	'60d74a257d1ccec0475e749cba2f21559e48139efba6ff28224357c7c798dfee'
 
 KERNEL_SRC="$WORK_DIR/linux-$KERNEL_VERSION"
 BUSYBOX_SRC="$WORK_DIR/busybox-$BUSYBOX_VERSION"
@@ -407,6 +442,18 @@ install -m 0755 "$PRIV_BIN/xset" "$ROOTFS/sbin/xset"
 # generation below, so every desktop executable and shared library is signed
 # with the CTER userspace leaf like everything else.
 cp -a "$DESKTOP_STAGE/." "$ROOTFS/"
+# Replace the distro libxml2 (which pulls libicuuc -> libicudata into the
+# runtime closure) with the ICU-free build, then drop the whole ICU stack.
+# Without this, openbox's libobt -> libxml2 -> libicuuc -> libicudata chain
+# would require signing a 29MB data file that the CTER signing service refuses.
+build_xml2
+find "$ROOTFS/usr/lib/x86_64-linux-gnu" -maxdepth 1 -name 'libxml2.so*' -delete
+install -m 0755 "$XML2_LIB" \
+	"$ROOTFS/usr/lib/x86_64-linux-gnu/libxml2.so.2"
+ln -sfn libxml2.so.2 \
+	"$ROOTFS/usr/lib/x86_64-linux-gnu/libxml2.so"
+find "$ROOTFS/usr/lib/x86_64-linux-gnu" -maxdepth 1 \
+	-name 'libicu*.so*' -delete
 # No ldconfig runs inside the initramfs, and the /lib64 loader symlink is
 # generated at package-install time on the build host.  Recreate it here:
 # every dynamically linked binary carries PT_INTERP
@@ -508,7 +555,6 @@ find "$ROOTFS" -path "$ROOTFS/boot" -prune -o -path "$ROOTFS/etc/ima/sigs" -prun
 	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libLLVM.so.20.1" -prune \
 	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so" -prune \
 	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libgs.so.10.02" -prune \
-	-o -path "$ROOTFS/usr/lib/x86_64-linux-gnu/libicudata.so.74.2" -prune \
 	-o -path "$ROOTFS/usr/libexec/gcc/x86_64-linux-gnu/13/cc1" -prune \
 	-o -path "$ROOTFS/usr/lib/systemd/systemd-growfs" -prune \
 	-o -path "$ROOTFS/usr/lib/systemd/systemd-pcrextend" -prune \

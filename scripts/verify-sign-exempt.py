@@ -16,7 +16,6 @@ EXEMPT = [
     "usr/lib/x86_64-linux-gnu/libLLVM.so.20.1",
     "usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so",
     "usr/lib/x86_64-linux-gnu/libgs.so.10.02",
-    "usr/lib/x86_64-linux-gnu/libicudata.so.74.2",
     "usr/libexec/gcc/x86_64-linux-gnu/13/cc1",
     "usr/lib/systemd/systemd-growfs",
     "usr/lib/systemd/systemd-pcrextend",
