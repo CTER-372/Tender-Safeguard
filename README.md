@@ -4,7 +4,9 @@
 
 集成 [CTER-372/Linux-panic-config](https://github.com/CTER-372/Linux-panic-config) 的 **linux-panic 2.0.0**（GPL-2.0-only，固定提交 `c62644f67e92f87613961fa93fcc3aa6efe472e2`）。正常内核启动后自动通过 kexec 预载崩溃内核；发生 panic 时，崩溃内核使用独立 initramfs 显示蓝屏并停机。`patches/linux-panic-crash-init.patch` 修复了上游标题居中时空格填充的越界读取。
 
-同时集成 [CTER-372/HPYC](https://github.com/CTER-372/HPYC) 的非虚拟化能力（上游提交 `37cb3b6d484e9409a9b0d01eb8488899fc9c0d76`）：内建 syscall/进程与内存访问传感器、Generic Netlink 控制面、文件/内存扫描、完整性巡检、隔离、事件日志、`hpycctl` 和 C SDK。**HV/EPT/VMX 虚拟化部分未构建、未接入 ISO、未启动**（`hpyc/hv` 仅作为上游源码快照保留）。
+同时集成 [CTER-372/HPYC](https://github.com/CTER-372/HPYC)（上游提交 `37cb3b6d484e9409a9b0d01eb8488899fc9c0d76`），**全量集成**：内建 syscall/进程与内存访问传感器、Generic Netlink 控制面、文件/内存扫描、完整性巡检、隔离、事件日志、`hpycctl` 和 C SDK，以及宿主微虚拟化层（probe + VMX root + EPT W^X）。HV 与内核合成为单一复合对象 `hpyc_hv`，**默认接管**：模块初始化即对所有在线 CPU 执行 VMXON + VMLAUNCH，内核代码/rodata 由 EPT 映射为 W^X；非 VMX 硬件在 CPUID 门处优雅回退普通启动。传入内核命令行 `hpyc_hv.allow_takeover=0` 可禁用接管。
+
+**信任链**：内建 CTER-PKI（`CONFIG_CTER_PKI_LOADER`），root CA 与内核模块签名、用户态程序签名证书锚点随内核嵌入并在启动时校验。内核映像由 CTER root 密钥做 Authenticode 签名（Secure Boot 可验证），用户态程序由 CTER 用户态签名密钥签发，IMA（`ima_appraise=enforce`）在 exec/mmap 时强制校验 `imasig` 签名。`CONFIG_MODULES` 关闭，全部驱动内建，不存在可加载模块面。
 
 > **授权备注**：linux-panic 2.0.0 已获得完整授权，可以完整版本内置载入本发行版。
 
@@ -48,9 +50,10 @@ make run-iso
 ```sh
 linux-panic status
 tender-root        # 打开临时完整 root 会话，exit 返回
+cat /proc/hpyc_hv_vmm   # state: armed（默认已接管）/ idle（allow_takeover=0 或非 VMX）
 ```
 
-`READY=yes` 表示 kexec、崩溃内存、崩溃 initramfs 和预载状态均正常。
+`READY=yes` 表示 kexec、崩溃内存、崩溃 initramfs 和预载状态均正常。`hpyc_hv_vmm` 的 `state: armed` 表示微虚拟化层已接管（默认行为），`idle` 表示按 `allow_takeover=0` 关闭或硬件无 VT-x。
 
 ### HPYC 使用
 
@@ -77,7 +80,21 @@ hpycctl reload
 exit
 ```
 
-HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件位于 `/run/hpyc`（内存 tmpfs），重启后清空；只读配置与规则位于 `/etc/hpyc/`。C SDK 静态库、头文件和示例分别安装在 `/usr/lib/libhpyc_sdk.a`、`/usr/include/hpyc/` 与 `/usr/bin/hpyc-sdk-example`。HPYC 的 `hv*` 命令和 VMX/EPT 模块不属于本发行版。
+HTTP 上报默认关闭，系统也不启动网络服务。事件和隔离文件位于 `/run/hpyc`（内存 tmpfs），重启后清空；只读配置与规则位于 `/etc/hpyc/`。C SDK 静态库、头文件和示例分别安装在 `/usr/lib/libhpyc_sdk.a`、`/usr/include/hpyc/` 与 `/usr/bin/hpyc-sdk-example`。
+
+### 微虚拟化层（HPYC HV）
+
+`hpyc_hv` 随内核内建并**默认接管**：启动即所有在线 CPU 进入 VMX root，内核代码/rodata 经 EPT 映射为 W^X，任何写操作触发 VM-exit 被拦截并计数，自检页写入亦被拦截。
+
+```sh
+cat /proc/hpyc_hv_vmm         # state: armed（已接管）/ idle（未接管）
+cat /proc/hpyc_hv             # 硬件能力探测结果
+echo selftest > /proc/hpyc_hv_vmm_ctl   # EPT 自检：guest 页写应被拦截
+```
+
+- 内核命令行 `hpyc_hv.allow_takeover=0` 关闭接管（`state: idle`），其余硬件参数不变；
+- 已接管状态下向 `/proc/hpyc_hv_vmm_ctl` 写 `off` 返回 `EBUSY`，退出接管只能重启（真实硬件或 KVM 嵌套虚拟化）；
+- 接管依赖真实 VT-x/EPT：实体机与 KVM 嵌套虚拟化下正常 `armed`；无 VMX 的模拟环境在 CPUID 门返回 `EOPNOTSUPP` 并回退普通启动，不触发 #GP。
 
 ## 内核优化
 
