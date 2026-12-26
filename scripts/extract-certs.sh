@@ -128,10 +128,13 @@ cat "$DEST/cter-root-ca.pem" \
     "$DEST/cter-virt-module-sign.pem" \
     "$DEST/cter-userspace-sign.pem" > "$DEST/system-trusted.pem"
 
-# DER of the SKID userspace leaf, loaded onto .ima at boot by
-# CONFIG_IMA_LOAD_X509.  The SubjectKeyIdentifier (see header comment) is what
-# makes the kernel's IMA keyid agree with the one evmctl bakes into signatures.
-openssl x509 -in "$DEST/cter-userspace-sign-skid.pem" -outform DER > "$DEST/ima-x509.der"
+# DER of the CTER root CA, loaded onto .ima at boot by CONFIG_IMA_LOAD_X509.
+# The root CA is the trust anchor for all CTER service leaves (kernel-module,
+# virt-module, userspace, privileged_domain, restricted_domain,
+# system_extension).  IMA pkcs7 verification walks the chain: the blob
+# carries the signing leaf, which chains to the root already in the .ima
+# keyring, so no intermediate CAs are needed.
+openssl x509 -in "$DEST/cter-root-ca.pem" -outform DER > "$DEST/ima-x509.der"
 [[ -s "$DEST/ima-x509.der" ]] || die "failed to write ima-x509.der"
 
 printf 'Certificates extracted to %s\n' "$DEST"

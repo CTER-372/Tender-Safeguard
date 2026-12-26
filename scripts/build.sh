@@ -75,7 +75,8 @@ ensure_pkg() {
 	done
 }
 
-for tool in gcc make bc bison flex curl tar patch cpio gzip sha256sum \
+ensure_pkg bc flex bison
+for tool in gcc make curl tar patch cpio gzip sha256sum \
 	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
 	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
 done
@@ -383,15 +384,11 @@ CTER_API_KEY="${CTER_API_KEY:-${CTER_DEV_KEY:-cter_dev_794aa618526fd06303276ec23
 CTER_LABELS_DEFAULT="userspace:bin/*,sbin/*,usr/bin/*,usr/sbin/*,usr/libexec/*,usr/lib/systemd/*;privileged_domain:usr/libexec/tender-privd;restricted_domain:usr/libexec/tender-restricted-shell"
 CTER_PRE_SIGNED="${CTER_PRE_SIGNED:-$ROOT/pre-signed-sigs}"
 mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima"
-# The online CTER Code Signing CA is the IMA keyring anchor: it chains every
-# service leaf (userspace / privileged_domain / restricted_domain /
-# system_extension), so one keyring key verifies all of them.
-curl -sfL --retry 3 --connect-timeout 15 \
-	-o "$WORK_DIR/ct-code-signing-ca.crt" \
-	"https://cter-code.traesite.cn/static/pki/cter-code-signing-ca.crt" \
-	|| die "cannot fetch the CTER code signing CA from the signing service"
-openssl x509 -in "$WORK_DIR/ct-code-signing-ca.crt" \
-	-outform DER -out "$ROOTFS/etc/keys/x509_ima.der"
+# IMA keyring anchor: the local CTER root CA (from the uploaded PFX bundles)
+# certifies every CTER signing leaf.  IMA pkcs7 verification walks the chain
+# from the signing leaf embedded in each blob to this root.
+openssl x509 -in "$CERT_DIR/cter-root-ca.pem" -outform DER \
+	-out "$ROOTFS/etc/keys/x509_ima.der"
 cat > "$ROOTFS/etc/ima/policy" <<'EOF'
 appraise func=BPRM_CHECK fowner=0 appraise_type=imasig|modsig
 appraise func=MMAP_CHECK fowner=0 appraise_type=imasig|modsig
