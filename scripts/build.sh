@@ -75,7 +75,11 @@ ensure_pkg() {
 	done
 }
 
-ensure_pkg bc flex bison
+# gelf.h is required by the kernel's objtool host build (libelf-dev on Debian).
+[[ -e /usr/include/gelf.h ]] || apt-get install -y -qq libelf-dev
+# Install build-only host tools missing from a minimal sandbox.  Keep the
+# list small: distros package these differently, and apt may fail offline.
+ensure_pkg bc flex bison cpio
 for tool in gcc make curl tar patch cpio gzip sha256sum \
 	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
 	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool (try: apt-get install -y build-essential bc bison flex grub-pc-bin grub-efi-amd64-bin xorriso sbsigntool mtools ca-certificates)"
