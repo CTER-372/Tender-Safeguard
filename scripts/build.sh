@@ -245,8 +245,12 @@ for option in SLUB_DEBUG FTRACE UPROBES FPROBE NET_9P NETCONSOLE CC_OPTIMIZE_FOR
 		die "kernel option is still active: CONFIG_$option"
 done
 
-log "Building Linux $KERNEL_VERSION with $JOBS jobs"
-make -C "$KERNEL_SRC" -j"$JOBS" bzImage
+# Use JOBS=1 for kernel builds to avoid a known kernel make race where two
+# parallel workers collide on the same target's .d dependency file.
+KERNEL_JOBS="${KERNEL_JOBS:-1}"
+
+log "Building Linux $KERNEL_VERSION with $KERNEL_JOBS jobs"
+make -C "$KERNEL_SRC" -j"$KERNEL_JOBS" bzImage
 SIGN_FILE="$KERNEL_SRC/scripts/sign-file"
 [[ -x "$SIGN_FILE" ]] || die "scripts/sign-file was not built (CONFIG_IMA_APPRAISE_MODSIG required)"
 
