@@ -380,18 +380,18 @@ log 'Installing IMA trust material and appending modsig blobs'
 # appended bytes are never executed.
 CTER_API="${CTER_API:-https://cter-code.traesite.cn/api/v1/sign}"
 CTER_API_KEY="${CTER_API_KEY:-${CTER_DEV_KEY:-cter_dev_794aa618526fd06303276ec231dca4f43db1ede95990b5dc}}"
-CTER_LABELS_DEFAULT="userspace:bin/*,sbin/*,usr/bin/*,usr/sbin/*,usr/libexec/*,usr/lib/systemd/*;privileged_domain:usr/libexec/tender-privd,usr/libexec/tender-restricted-shell;restricted_domain:"
+CTER_LABELS_DEFAULT="userspace:bin/*,sbin/*,usr/bin/*,usr/sbin/*,usr/libexec/*,usr/lib/systemd/*;privileged_domain:usr/libexec/tender-privd;restricted_domain:usr/libexec/tender-restricted-shell"
 CTER_PRE_SIGNED="${CTER_PRE_SIGNED:-$ROOT/pre-signed-sigs}"
 mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima"
-# Fetch the service's IMA keyring anchor (CTER_Code_Signing_CA) so the kernel
-# can verify the service leaves without embedding the (private) root key.
+# The online CTER Code Signing CA is the IMA keyring anchor: it chains every
+# service leaf (userspace / privileged_domain / restricted_domain /
+# system_extension), so one keyring key verifies all of them.
 curl -sfL --retry 3 --connect-timeout 15 \
 	-o "$WORK_DIR/ct-code-signing-ca.crt" \
 	"https://cter-code.traesite.cn/static/pki/cter-code-signing-ca.crt" \
 	|| die "cannot fetch the CTER code signing CA from the signing service"
 openssl x509 -in "$WORK_DIR/ct-code-signing-ca.crt" \
-	-outform DER -out "$WORK_DIR/x509_ima.der"
-install -m 0444 "$WORK_DIR/x509_ima.der" "$ROOTFS/etc/keys/x509_ima.der"
+	-outform DER -out "$ROOTFS/etc/keys/x509_ima.der"
 cat > "$ROOTFS/etc/ima/policy" <<'EOF'
 appraise func=BPRM_CHECK fowner=0 appraise_type=imasig|modsig
 appraise func=MMAP_CHECK fowner=0 appraise_type=imasig|modsig
