@@ -461,14 +461,13 @@ while IFS= read -r rel; do
 	resp=$(curl -sS --max-time 120 -X POST "$CTER_API" \
 		-H "X-API-Key: $CTER_API_KEY" -H "Content-Type: application/json" \
 		--data-binary @"$WORK_DIR/ct-req.json")
-	ok=$(python3 -c "import json,sys; d=json.loads(sys.argv[1]); print('1' if d.get('ok') else '0')" "$resp")
+	ok=$(python3 "$ROOT/scripts/ct-check.py" 1 "$resp")
 	if [[ "$ok" != "1" ]]; then
 		failed=$((failed + 1))
 		printf '  sign fail [%s -> %s]: %s\n' "$rel" "$label" "$resp" >&2
 		continue
 	fi
-	echo "$resp" | python3 -c \
-		"import json,sys,base64; d=json.load(sys.stdin); sys.stdout.buffer.write(base64.b64decode(d['sig_base64']))" \
+	echo "$resp" | python3 "$ROOT/scripts/ct-extract.py" \
 		> "$sigs_dir/$rel.sig"
 	signed=$((signed + 1))
 done < "$exec_list"
