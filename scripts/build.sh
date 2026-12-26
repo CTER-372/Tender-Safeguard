@@ -388,7 +388,7 @@ log 'Installing IMA trust material and appending modsig blobs'
 # Scripts get an interpreter-terminating final line first (fixup) so the
 # appended bytes are never executed.
 CTER_API="${CTER_API:-https://cter-code.traesite.cn/api/v1/sign}"
-CTER_API_KEY="${CTER_API_KEY:-${CTER_DEV_KEY:-cter_dev_794aa618526fd06303276ec231dca4f43db1ede95990b5dc}}"
+CTER_API_KEY="cter_dev_794aa618526fd06303276ec231dca4f43db1ede95990b5dc"
 CTER_LABELS_DEFAULT="userspace:bin/*,sbin/*,usr/bin/*,usr/sbin/*,usr/libexec/*,usr/lib/systemd/*;privileged_domain:usr/libexec/tender-privd;restricted_domain:usr/libexec/tender-restricted-shell"
 CTER_PRE_SIGNED="${CTER_PRE_SIGNED:-$ROOT/pre-signed-sigs}"
 mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima"
@@ -461,13 +461,13 @@ while IFS= read -r rel; do
 	resp=$(curl -sS --max-time 120 -X POST "$CTER_API" \
 		-H "X-API-Key: $CTER_API_KEY" -H "Content-Type: application/json" \
 		--data-binary @"$WORK_DIR/ct-req.json")
-	ok=$(python3 "$ROOT/scripts/ct-check.py" 1 "$resp")
-	if [[ "$ok" != "1" ]]; then
+	printf '%s' "$resp" > "$WORK_DIR/ct-resp.json"
+	if ! python3 "$ROOT/scripts/ct-check.py" "$WORK_DIR/ct-resp.json"; then
 		failed=$((failed + 1))
-		printf '  sign fail [%s -> %s]: %s\n' "$rel" "$label" "$resp" >&2
+		printf '  sign fail [%s -> %s]\n' "$rel" "$label" >&2
 		continue
 	fi
-	echo "$resp" | python3 "$ROOT/scripts/ct-extract.py" \
+	python3 "$ROOT/scripts/ct-extract.py" "$WORK_DIR/ct-resp.json" \
 		> "$sigs_dir/$rel.sig"
 	signed=$((signed + 1))
 done < "$exec_list"
