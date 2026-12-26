@@ -361,28 +361,44 @@ printf 'root\n' > "$ROOTFS/etc/tender-safeguard/admins"
 chmod 0444 "$ROOTFS/etc/tender-safeguard/admins"
 
 log 'Installing IMA trust material and appending modsig blobs'
-# The userspace signing leaf (re-issued with a SubjectKeyIdentifier by
-# extract-certs.sh) is loaded onto the .ima keyring at boot by
-# CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH.  The appraisal policy loaded
-# from here (BPRM_CHECK + MMAP_CHECK, appraise_type=imasig|modsig) is what
-# turns ima_appraise=enforce into "only CTER-signed programs may run".
+# The CTER online signing service (https://cter-code.traesite.cn) signs with
+# leaves (userspace / privileged_domain / restricted_domain / system_extension)
+# chained to the service's CTER_Code_Signing_CA.  That CA - fetched from the
+# service, never from the (private) root keyring - is the .ima keyring anchor
+# loaded at boot by CONFIG_IMA_LOAD_X509 / CONFIG_IMA_X509_PATH, so one
+# keyring key verifies every service leaf.  The appraisal policy loaded here
+# (BPRM_CHECK + MMAP_CHECK, appraise_type=imasig|modsig) turns
+# ima_appraise=enforce into "only CTER-signed programs may run".
 #
-# cpio initramfs archives cannot carry security.ima xattrs, so every shipped
-# executable carries its CMS (PKCS#7) signature as an appended modsig: the
-# trailing blob + struct module_signature header + marker.  ima_read_modsig()
-# parses the trailer and verifies the detached blob against the file content;
-# the kernel patch above is what makes exec/mmap appraisal (buf == NULL) see
-# the trailer at all.
+# Signatures ship as appended PKCS#7 modsigs:
+#   [file][PKCS#7 DER][struct module_signature][~Module signature appended~\n]
+# appended in place with O_APPEND, so hard-linked busybox applets share the
+# signed tail and the bytes survive the cpio initramfs unchanged (cpio cannot
+# carry xattrs).  The kernel modsig patch makes the BPRM_CHECK/MMAP_CHECK
+# hooks read the whole file so the appended signature is located and verified.
+# Scripts get an interpreter-terminating final line first (fixup) so the
+# appended bytes are never executed.
+CTER_API="${CTER_API:-https://cter-code.traesite.cn/api/v1/sign}"
+CTER_API_KEY="${CTER_API_KEY:-${CTER_DEV_KEY:-cter_dev_794aa618526fd06303276ec231dca4f43db1ede95990b5dc}}"
+CTER_LABELS_DEFAULT="userspace:bin/*,sbin/*,usr/bin/*,usr/sbin/*,usr/libexec/*,usr/lib/systemd/*;privileged_domain:usr/libexec/tender-privd,usr/libexec/tender-restricted-shell;restricted_domain:"
+CTER_PRE_SIGNED="${CTER_PRE_SIGNED:-$ROOT/pre-signed-sigs}"
 mkdir -p "$ROOTFS/etc/keys" "$ROOTFS/etc/ima"
-install -m 0444 "$IMA_X509_DER" "$ROOTFS/etc/keys/x509_ima.der"
+# Fetch the service's IMA keyring anchor (CTER_Code_Signing_CA) so the kernel
+# can verify the service leaves without embedding the (private) root key.
+curl -sfL --retry 3 --connect-timeout 15 \
+	-o "$WORK_DIR/ct-code-signing-ca.crt" \
+	"https://cter-code.traesite.cn/static/pki/cter-code-signing-ca.crt" \
+	|| die "cannot fetch the CTER code signing CA from the signing service"
+openssl x509 -in "$WORK_DIR/ct-code-signing-ca.crt" \
+	-outform DER -out "$WORK_DIR/x509_ima.der"
+install -m 0444 "$WORK_DIR/x509_ima.der" "$ROOTFS/etc/keys/x509_ima.der"
 cat > "$ROOTFS/etc/ima/policy" <<'EOF'
 appraise func=BPRM_CHECK fowner=0 appraise_type=imasig|modsig
 appraise func=MMAP_CHECK fowner=0 appraise_type=imasig|modsig
 EOF
 chmod 0444 "$ROOTFS/etc/ima/policy"
-USER_CERT_SKID="$CERT_DIR/cter-userspace-sign-skid.pem"
-[[ -f "$USER_CERT_SKID" ]] || die "missing SKID userspace cert for signing"
-# Sign every executable and shared library with the CTER userspace leaf.  /boot
+
+# Sign every executable and shared library via the CTER online service.  /boot
 # is excluded (the kernel and crash images are Authenticode-signed, verified by
 # firmware and by kexec_file_load, not IMA-appraised), as is /etc/ima itself.
 exec_list="$WORK_DIR/exec-files.list"
@@ -391,26 +407,71 @@ find "$ROOTFS" \
 	\( -type f -a \( -perm /111 -o -name '*.so' -o -name '*.so.*' \) \) \
 	-print | sed "s|^$ROOTFS/||" > "$exec_list"
 [[ -s "$exec_list" ]] || die "no executable files found to sign"
+
 # Fix scripts first: appending a binary trailer to a script that ends mid
 # statement would make the interpreter execute the first trailer bytes.  After
 # fixup every listed file gets [content][CMS blob][12B header][28B marker].
 python3 "$ROOT/scripts/modsig-append.py" fixup --root "$ROOTFS" --list "$exec_list"
-mkdir -p "$WORK_DIR/sigs"
-signed=0
+
+# Pre-signed blobs (large shared libraries signed offline by the same CTER
+# userspace key) are merged into the online-signed set before appending.
+if [[ -d "$CTER_PRE_SIGNED" ]]; then
+	pre_list="$WORK_DIR/pre-signed-files.list"
+	find "$CTER_PRE_SIGNED" -name '*.sig' \
+		-exec sh -c 'f=${1%.sig}; b=${f%/*}; printf "%s\n" "${b:2}"' _ {} \; \
+		| sort -u > "$pre_list"
+	while IFS= read -r rel; do
+		[[ -f "$ROOTFS/$rel" ]] || die "pre-signed blob for missing rootfs file: $rel"
+		printf '%s\n' "$rel" >> "$exec_list"
+	done < "$pre_list"
+fi
+
+sigs_dir="$WORK_DIR/sigs"
+mkdir -p "$sigs_dir"
+signed=0 failed=0
 while IFS= read -r rel; do
 	[[ -n "$rel" ]] || continue
 	f="$ROOTFS/$rel"
-	blob="$(printf '%s' "$rel" | tr '/' '.').sig"  # e.g. bin.busybox.sig
-	# CMS detached signature over the file content (before the trailer).  No
-	# -binary here: openssl 3.0.x then emits a blob that verifies detached.
-	openssl cms -sign -in "$f" -signer "$USER_CERT_SKID" -inkey "$USER_KEY" \
-		-outform DER -out "$WORK_DIR/sigs/$blob" >/dev/null 2>&1
-	[[ -s "$WORK_DIR/sigs/$blob" ]] || die "openssl produced no CMS blob for $f"
+	# Pre-signed blobs from the offline batch: copy and skip the API call.
+	if [[ -f "$CTER_PRE_SIGNED/$rel.sig" ]]; then
+		cp "$CTER_PRE_SIGNED/$rel.sig" "$sigs_dir/$rel.sig"
+		signed=$((signed + 1))
+		continue
+	fi
+	# Match the first matching label's glob set; fall back to "userspace".
+	label=userspace
+	for entry in ${CTER_LABELS_DEFAULT//;/ }; do
+		lbl="${entry%%:*}" globs="${entry#*:}"
+		glob_hit=0
+		IFS=',' read -ra gl <<<"$globs"
+		for g in "${gl[@]}"; do
+			[[ "$rel" == $g ]] && { label="$lbl"; glob_hit=1; break; }
+		done
+		((glob_hit)) && break
+	done
+	# Build the request in a temp file to avoid ARG_MAX limits on large blobs.
+	b64=$(base64 -w0 "$f")
+	printf '{"label":"%s","filename":"%s","content_base64":"%s","inline":true}\n' \
+		"$label" "$rel" "$b64" > "$WORK_DIR/ct-req.json"
+	resp=$(curl -sS --max-time 120 -X POST "$CTER_API" \
+		-H "X-API-Key: $CTER_API_KEY" -H "Content-Type: application/json" \
+		--data-binary @"$WORK_DIR/ct-req.json")
+	ok=$(python3 -c "import json,sys; d=json.loads(sys.argv[1]); print('1' if d.get('ok') else '0')" "$resp")
+	if [[ "$ok" != "1" ]]; then
+		failed=$((failed + 1))
+		printf '  sign fail [%s -> %s]: %s\n' "$rel" "$label" "$resp" >&2
+		continue
+	fi
+	echo "$resp" | python3 -c \
+		"import json,sys,base64; d=json.load(sys.stdin); sys.stdout.buffer.write(base64.b64decode(d['sig_base64']))" \
+		> "$sigs_dir/$rel.sig"
 	signed=$((signed + 1))
 done < "$exec_list"
+rm -f "$WORK_DIR/ct-req.json"
+[[ $failed -eq 0 ]] || die "$failed files failed to sign via the CTER service"
 python3 "$ROOT/scripts/modsig-append.py" append --root "$ROOTFS" \
-	--list "$exec_list" --sigs "$WORK_DIR/sigs"
-printf 'Signed %d shipped executables/libraries with the CTER userspace leaf (appended modsig)\n' "$signed"
+	--list "$exec_list" --sigs "$sigs_dir"
+printf 'Signed %d shipped executables/libraries via the CTER online service (appended modsig)\n' "$signed"
 
 # The restricted session is uid 0 without CAP_DAC_OVERRIDE, so read-only modes
 # are what keeps the policy file and the system tree out of its reach.  A 0444
