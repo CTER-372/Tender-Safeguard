@@ -78,7 +78,7 @@ ensure_pkg() {
 ensure_pkg bc flex bison
 for tool in gcc make curl tar patch cpio gzip sha256sum \
 	grub-mkrescue xorriso openssl sbsign sbverify mcopy mdir; do
-	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool"
+	command -v "$tool" >/dev/null 2>&1 || die "required tool not found: $tool (try: apt-get install -y build-essential bc bison flex grub-pc-bin grub-efi-amd64-bin xorriso sbsigntool mtools ca-certificates)"
 done
 # grub-mkrescue only emits the UEFI boot image (efi.img) when the
 # x86_64-efi modules are installed; without them the signed-ESP step fails.
